@@ -1,264 +1,83 @@
-# EboraAzule - Guía para Agentes de IA
+# AGENTS.md — Guía para Agentes de IA en TalaveraCity
+
+Este archivo proporciona la guía autoritativa para los agentes de programación con IA que trabajan en el repositorio **TalaveraCity**. Todas las rutas en este documento son relativas a la raíz del repositorio.
+
+## Lectura Obligatoria
+
+Antes de planificar, revisar o modificar este proyecto, lee íntegramente:
+- [`docs/GENERIC_RULES.md`](docs/GENERIC_RULES.md)
+- [`docs/MOBILE_GUIDELINES.md`](docs/MOBILE_GUIDELINES.md)
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md)
+- [`docs/HILT_DI_GUIDE.md`](docs/HILT_DI_GUIDE.md)
+
+`GENERIC_RULES.md` contiene las reglas de trabajo reutilizables. Este archivo añade las convenciones específicas de Android, el lenguaje visual **Material 3 Expressive** juvenil y el flujo de trabajo **Spec-Driven Mobile Development (SDMD)**. Ningún archivo invalida las instrucciones explícitas del usuario. Si los documentos entran en conflicto de forma que afecte al comportamiento o al alcance, aclara el conflicto antes de implementar la parte afectada.
+
+---
 
 ## Descripción General del Proyecto
 
-**EboraAzule** es una aplicación Android en Compose completamente en español que muestra eventos culturales y patrimonio (tradiciones de cerámica de Talavera). Utiliza arquitectura limpia con inyección de dependencias manual, Room para persistencia, Retrofit para APIs, y Navigation3 para enrutamiento.
+Aplicación nativa de Android moderna, juvenil e intuitiva de **uso personal informativo y turístico sobre Talavera de la Reina y su Comarca** (*Tierras de Talavera: Sierra de San Vicente, La Jara, Campana de Oropesa*), con **actualización diaria de noticias locales y comarcales**, agenda cultural y guía interactiva.
 
-**SDK Objetivo**: 37 | **SDK Mínimo**: 24 | **Kotlin**: 2.2.10
-
----
-
-## Arquitectura y Flujo de Datos
-
-### Estructura en Capas
-```
-Capa de UI (pantallas Compose)
-    ↓
-ViewModel (gestión de estado con StateFlow)
-    ↓
-Repositorio (fuente única de verdad)
-    ↓
-Capa de Datos (BD local Room + API remota Retrofit)
-```
-
-### Archivos Clave y Responsabilidades
-- **`AppContainer.kt`**: Inyección de dependencias manual—inicializa Retrofit, BD Room, y repositorio
-- **`CulturalRepository.kt`**: Orquesta datos locales/remotos; sincroniza con el feed RSS oficial del Ayuntamiento de Talavera.
-- **`NavGraph.kt`**: Toda la lógica de navegación; crea ViewModels con factory y gestiona pila de atrás
-- **`Routes.kt`**: Interfaz sellada que define 5 destinos de navegación (Welcome→LandscapeCeramic→CeramicAccess→CulturalEvents→Exploration)
-
-### Modelos de Datos y Conversiones
-- **Modelo de dominio**: `CulturalEvent` (serializable, id/título/fecha/ubicación/imagenUrl/descripción)
-- **Modelo de entidad**: `SavedEventEntity` (persistida en Room, incluye marca de tiempo `guardadoEn`)
-- **Modelo DTO**: `CulturalEventDto` (mapeo remoto, definido pero sin usar aún)
-- **Convertidores de extensión**: `toDomain()` y `toEntity()` en archivos a nivel de paquete
+- **Módulo único:** `app`
+- **Namespace / Application ID:** `com.talaveracity.app`
+- **Arquitectura:** Clean Architecture + MVVM + Unidirectional Data Flow (UDF) + Offline-First
+- **Diseño UI/UX:** **Material 3 Expressive** ("Neo-Cerámica Juvenil": formas orgánicas y asimétricas, físicas `spring`, tipografía expresiva, paleta vibrante Cobalto Eléctrico / Amarillo Alfarero / Terracota Coral / Verde Tajo, barra flotante de navegación y Bento Grids)
+- **Fuentes de Actualidad Diaria (RSS/Atom):** *La Voz del Tajo* (Talavera y Comarcas), *LOVE Talavera* y *Cover Talavera*.
+- **Exclusión Explícita de Alcance:** El escaneo de cerámica por cámara (CameraX / ML Kit / Gemini Nano) y el coleccionador de azulejos han sido **eliminados del alcance** por decisión del usuario para mantener la app ligera, rápida y 100% enfocada en información diaria, agenda y guía de la ciudad y su comarca.
+- **Stack Técnico:** Kotlin 2.2.10, AGP 9.2.1, `compileSdk = 37`, `minSdk = 24`, Jetpack Compose, Navigation 3 Type-Safe (`1.1.1`), Material 3 Adaptive (`1.2.0`), Room (`2.7.0`), Dagger Hilt (`2.55`), Retrofit (`2.12.0`), OkHttp (`4.10.0`), Coil (`2.7.0`), Google Maps Compose (`8.3.0`).
 
 ---
 
-## Flujos de Trabajo de Desarrollo
+## Comandos Oficiales
 
-### Construcción y Ejecución
-```bash
-./gradlew build                # Construcción completa con generación de código KSP
-./gradlew installDebug         # Instala APK debug en dispositivo/emulador
-./gradlew compileDebugKotlin   # Compilación rápida de Kotlin
+Ejecuta los comandos desde la raíz del repositorio utilizando el wrapper de Gradle (`gradlew.bat` en Windows / `./gradlew` en Unix):
+
+```powershell
+.\gradlew.bat :app:compileDebugKotlin   # Compilación rápida de Kotlin + KSP (Hilt/Room)
+.\gradlew.bat :app:testDebugUnitTest    # Ejecución de tests unitarios locales (JUnit 5 Platform)
+.\gradlew.bat :app:lintDebug            # Análisis estático Android Lint
+.\gradlew.bat :app:assembleDebug        # Generación del APK debug
 ```
 
-### Generación de Código (KSP)
-La construcción depende de KSP para:
-- **Room**: `androidx.room.compiler` genera DAOs
-- **Moshi**: `moshi-kotlin-codegen` genera adaptadores JSON
-
-Al agregar nuevas entidades Room o modelos Moshi, KSP regenerará automáticamente en la siguiente construcción.
-
-### Pruebas
-- **Pruebas unitarias**: `src/test/java/` (ejecutar con `./gradlew test`)
-- **Pruebas instrumentales**: `src/androidTest/java/` (ejecutar con `./gradlew connectedAndroidTest`)
-- **Pruebas UI de Compose**: Usar `androidx.compose.ui.test.junit4`
+Al reportar la salida de Gradle, mantenla concisa (resumen de éxitos o fallos). Evita saturar el registro del chat.
 
 ---
 
-## Convenciones Específicas del Proyecto
+## Flujo de Trabajo Spec-Driven Mobile Development (SDMD)
 
-### Nombres e Idioma
-- **Todo en español**: Strings de UI, nombres de variables, documentación (ej: "Eventos Culturales", "Guardar")
-- **Estructura de paquetes**: `com.example.eboraazule` con subpaquetes por capa
-- **Nombres de archivos**: Clases Kotlin en PascalCase, pantallas con sufijo "Screen"
-- **Material3 + Iconos de Compose**: Usar `androidx.compose.material.icons.rounded.*` no iconos deprecados
+Cada funcionalidad nueva o refactorización sigue un proceso estricto de **4 etapas con puertas de validación**:
 
-### Patrón de Gestión de Estado
-```kotlin
-sealed class [Característica]UiState {
-    object Cargando : [Característica]UiState()
-    data class Exito(val datos: T) : [Característica]UiState()
-    data class Error(val mensaje: String) : [Característica]UiState()
-}
-
-class [Característica]ViewModel(repo: Repositorio) : ViewModel() {
-    private val _uiState = MutableStateFlow<[Característica]UiState>(Cargando)
-    val uiState = _uiState.asStateFlow()
-    
-    fun obtenerDatos() {
-        viewModelScope.launch {
-            repositorio.obtenerDatos().fold(
-                onSuccess = { _uiState.value = Exito(it) },
-                onFailure = { _uiState.value = Error(it.message ?: "Desconocido") }
-            )
-        }
-    }
-}
+```text
+docs/features/<feature-name>/
+├── SPEC.md           # Copiado de docs/SPEC_TEMPLATE.md (QUÉ: producto, UX y reglas de negocio)
+├── PLAN.md           # Copiado de docs/PLAN_TEMPLATE.md (CÓMO: diseño técnico y arquitectura)
+└── TASKS.md          # Lista de tareas atómicas y verificables derivadas del PLAN aprobado
 ```
-**Siempre usar tipos de retorno `Result<T>`** del repositorio y manejar con `.fold()` en ViewModels.
 
-### Patrón de Navegación
-- Rutas definidas como interfaz sellada `Route : NavKey` con `@Serializable` en cada destino
-- Pasar ViewModelFactory a todas las creaciones de ViewModel en NavGraph
-- Gestión manual de pila: `backStack.add(Route.Siguiente)` y `backStack.removeAt(size-1)` para atrás
+### Secuencia de Etapas y Aprobaciones
 
-### Patrón de UI en Compose
-- Las **pantallas** son funciones `@Composable` que reciben callbacks de navegación y ViewModel
-- Usar `collectAsState()` para suscribirse a StateFlow del ViewModel
-- Factorizar componentes reutilizables en funciones `@Composable` separadas en el mismo archivo o extraídas
-- Material3 `Scaffold` con `topBar`/`bottomBar` para estructura
-- Usar `ElevatedCard` con `RoundedCornerShape(20.dp)` para estilos de tarjeta consistentes
-
-### Inyección de Dependencias (Manual, No Hilt)
-```kotlin
-val contenedor = (context.applicationContext as EboraApplication).contenedor
-val viewModel = viewModel(factory = ViewModelFactory(contenedor.repositorio))
-```
-Todas las cadenas de dependencia fluyen a través del singleton `EboraApplication.contenedor`.
+1. **Etapa 1 — Especificación (`SPEC.md`):**
+   - Define *qué* construir y *para quién*: necesidades del usuario, alcance, requisitos `RF-XX`, criterios de aceptación observables `CA-XX` (Dado/Cuando/Entonces) y tabla de comportamiento mobile de [`docs/MOBILE_GUIDELINES.md`](docs/MOBILE_GUIDELINES.md).
+   - **Prohibido incluir código, rutas de archivos o diseño de clases/tablas.**
+   - Estado: `Borrador` -> `En revisión` -> `Aprobada` (la aprobación debe provenir explícitamente del usuario).
+2. **Etapa 2 — Plan Técnico (`PLAN.md`):**
+   - Define *cómo* construirlo: contexto técnico existente verificado, componentes afectados en `com.talaveracity.app`, modelos de datos/contratos, manejo de estado UDF y errores, cambios de dependencias y estrategia de validación por cada `CA-XX`.
+   - Estado: `Borrador` -> `En revisión` -> `Aprobado` (requiere aprobación explícita del usuario).
+3. **Etapa 3 — Desglose de Tareas (`TASKS.md`):**
+   - Deriva tareas pequeñas, ordenadas y verificables directamente del plan aprobado, vinculadas a `RF-XX` / `CA-XX`.
+4. **Etapa 4 — Implementación y Validación:**
+   - Implementa únicamente lo que está dentro del alcance aprobado.
+   - Verifica cada tarea con evidencia real (tests unitarios, compilación Kotlin, comprobaciones de UI/Previews) antes de marcar `[x]`. Nunca asumas que el código funciona sin ejecutar la verificación.
 
 ---
 
-## Dependencias Críticas y Librerías
+## Reglas Arquitectónicas Nucleares (Google MAD & Material 3 Expressive)
 
-### Android Core y Compose
-- `androidx.activity:activity-compose` (1.10.1): Punto de entrada para Compose
-- `androidx.compose.bom` (2024.09.00): Gestor de versiones para Compose consistente
-- `androidx.compose.material3`: Sistema de diseño
-- `androidx.compose.material.icons.rounded`: Biblioteca de iconos
-- `androidx.lifecycle:lifecycle-runtime-compose` (2.8.7): Integración de ciclo de vida en Compose
-
-### Datos y Redes
-- `androidx.room`: Base de datos local (versión 2.7.0)
-- `com.squareup.retrofit2`: Cliente HTTP (2.12.0) con convertidor Moshi
-- `com.squareup.moshi`: Serialización JSON (1.15.2, usa codegen KSP)
-- `kotlinx.serialization`: Marco de serialización (1.9.0)
-
-### Navegación y Ciclo de Vida
-- `androidx.navigation3`: Navegación de próxima generación (1.1.1)
-- `androidx.compose.material3.adaptive`: Diseños responsivos (1.2.0)
-- `androidx.lifecycle:lifecycle-viewmodel-compose`: ViewModel en Compose (2.8.7)
-
-### Utilidades
-- `coil-compose` (2.7.0): Carga de imágenes (reemplaza Glide)
-- `play-services-location` (21.3.0): APIs de GPS/ubicación
-- `androidx.camera`: Integración Camera2 (1.5.0)
-- `accompanist-permissions` (0.37.3): Manejo de permisos
-
-### Construcción y Generación de Código
-- **KSP** (2.3.5): Procesador de anotaciones
-- **Plugin de Serialización Kotlin** (2.2.21)
-- **AGP** (9.2.0): Android Gradle Plugin
-
----
-
-## Tareas Comunes y Patrones de Implementación
-
-### Agregar una Nueva Pantalla
-1. Crear `[NombreCaracterística]Screen.kt` en `ui/screens/`
-2. Definir ruta en la interfaz sellada `Routes.kt`
-3. Crear `[NombreCaracterística]UiState` y `[NombreCaracterística]ViewModel` asociados en `ui/viewmodel/`
-4. Agregar ViewModel a la sentencia `create()` en `ViewModelFactory`
-5. Agregar entrada en `NavGraph.kt` con inyección de factory
-6. Agregar callback de navegación en pantalla existente
-
-### Obtener Datos Remotos
-1. Agregar método a interfaz `CulturalApiService` con `@GET`/`@POST`
-2. Agregar implementación mock/real en `CulturalRepository.obtenerEventos()`
-3. Envolver con `Result.success()` o `Result.failure()`
-4. ViewModel recopila con `.fold()` → actualización StateFlow
-5. UI observa con `collectAsState()`
-
-### Persistir Datos Localmente
-1. Definir clase `@Entity` en `data/local/`
-2. Crear interfaz `@Dao` con consultas en `EventDao`
-3. Agregar entidad a declaración `@Database(entities = [...])` e incrementar `version`
-4. Agregar convertidores `toDomain()`/`toEntity()`
-5. Llamar métodos DAO desde Repositorio
-
-### Manejar Permisos
-Usar `accompanist-permissions`:
-```kotlin
-val estado = rememberPermissionState(Manifest.permission.CAMERA)
-if (!estado.status.isGranted) {
-    estado.launchPermissionRequest()
-}
-```
-
----
-
-## Manejo de Errores y Mejores Prácticas
-
-### Flujo de Errores Basado en Result
-```kotlin
-repositorio.obtenerEventos().fold(
-    onSuccess = { eventos -> _uiState.value = Exito(eventos) },
-    onFailure = { error -> _uiState.value = Error(error.message ?: "Desconocido") }
-)
-```
-
-### Notas de Depuración
-- **Datos simulados**: Actualmente devuelve eventos codificados con retraso de 1500ms en `obtenerEventosSimulados()`
-- **URL base de Retrofit**: Establecida en placeholder `"https://api.example.com/"` en `AppContainer` — actualizar cuando API real esté disponible
-- **Filtrado de Logcat**: Usar `adb logcat | grep -i eboraazule`
-
----
-
-## Referencia de Organización de Archivos
-```
-app/src/
-├── main/java/com/example/eboraazule/
-│   ├── data/
-│   │   ├── local/         # Entidades Room, DAOs, convertidores
-│   │   ├── remote/        # Interfaces de servicio API, DTOs
-│   │   ├── model/         # Modelos de dominio (clases de datos inmutables)
-│   │   └── repository/    # Lógica de fuente única de verdad
-│   ├── di/                # Configuración de inyección manual AppContainer
-│   ├── ui/
-│   │   ├── screens/       # Funciones pantalla Composable
-│   │   ├── viewmodel/     # ViewModels y clases de estado de UI
-│   │   └── theme/         # Definiciones de tema Material3
-│   ├── navigation/        # Rutas, NavGraph
-│   ├── EboraApplication.kt
-│   └── MainActivity.kt
-├── res/                   # Recursos XML (colores, strings, estilos)
-└── AndroidManifest.xml
-```
-
----
-
-## Comandos Útiles
-```bash
-# Limpiar y reconstruir
-./gradlew clean build
-
-# Ejecutar linter
-./gradlew lint
-
-# Verificar dependencias
-./gradlew dependencies
-
-# Sincronizar con API de red (cuando API real esté lista)
-./gradlew build --refresh-dependencies
-
-# Formatear código Kotlin
-./gradlew ktlintFormat
-```
-
----
-
-## Puntos Clave para Agentes de IA
-
-### Antes de Hacer Cambios
-1. Leer `AppContainer.kt` para entender cómo fluyen las dependencias
-2. Revisar `Routes.kt` y `NavGraph.kt` para entender toda la estructura de navegación
-3. Estudiar el patrón UiState/ViewModel en `EventsViewModel.kt`
-4. Notar que TODO está en español (UI, código, comentarios)
-
-### Al Agregar Características
-1. Mantener consistencia con patrón Result<T> en repositorio
-2. Siempre usar ViewModelFactory al crear ViewModels
-3. Respetar la estructura de capas: UI → ViewModel → Repository → Data
-4. Escribir textos en español siguiendo el estilo existente
-
-### Evitar
-- No usar Hilt (proyecto usa inyección manual)
-- No cambiar nombres de rutas (están definidas en interfaz sellada)
-- No mezclar lógica de negocio en Composables (usar ViewModels)
-- No ignorar los convertidores `toDomain()`/`toEntity()`
-
----
-
-**Última Actualización**: 7 de Mayo de 2026 | **ID de App**: com.example.eboraazule
+- **Cero Monolitos de UI:** Ningún archivo Composable debe superar las **400 líneas**. Divide pantallas complejas en contenedor con estado (`*Screen`) + presentación sin estado (`*Content`) + subcomponentes reutilizables con *State Hoisting*.
+- **ViewModels Acotados con Hilt:** Evita *God ViewModels*. Cada pantalla o subflujo tiene su propio `@HiltViewModel` con estado acotado a su ciclo de vida.
+- **Estado UDF Inmutable:** Las clases de estado de UI (`UiState`) deben tener estrictamente propiedades `val`. Nunca uses `var` ni colecciones mutables dentro de modelos de estado. Las actualizaciones de estado deben emitirse mediante copias inmutables (`_uiState.update { it.copy(...) }`).
+- **Navegación Type-Safe (Navigation 3):** Usa objetos y `data class` `@Serializable` que implementen `NavKey` en [`Routes.kt`](app/src/main/java/com/talaveracity/app/navigation/Routes.kt). Evita rutas basadas en strings hardcodeados.
+- **Consciencia del Ciclo de Vida:** Usa siempre `collectAsStateWithLifecycle()` en los Composables al observar `StateFlow`.
+- **SavedStateHandle:** Usa `SavedStateHandle` en los ViewModels para argumentos de navegación y restauración de estado ante muerte del proceso.
+- **Diseño Material 3 Expressive Juvenil:** Emplea formas expresivas (`28.dp`–`32.dp`, píldoras, geometrías asimétricas), tipografía de alto contraste, animaciones con física de resortes (`spring(...)`), Edge-to-Edge (`WindowInsets`) y `@Preview` en todos los componentes visuales.
