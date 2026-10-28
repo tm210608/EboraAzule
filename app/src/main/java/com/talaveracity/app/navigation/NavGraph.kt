@@ -8,6 +8,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.talaveracity.app.ui.components.NavSection
 import com.talaveracity.app.ui.screens.*
 import com.talaveracity.app.ui.viewmodel.*
 
@@ -18,6 +19,32 @@ fun TalaveraCityNavGraph(
 ) {
     val context = LocalContext.current
     val backStack = rememberNavBackStack(Route.Splash)
+
+    fun navigateToSection(targetSection: NavSection) {
+        val currentRoute = backStack.lastOrNull()
+        when (targetSection) {
+            NavSection.HOY -> {
+                if (currentRoute == Route.CulturalEvents) return
+                while (backStack.size > 1) {
+                    backStack.removeAt(backStack.size - 1)
+                }
+            }
+            NavSection.MAPA -> {
+                if (currentRoute == Route.Exploration) return
+                while (backStack.size > 1) {
+                    backStack.removeAt(backStack.size - 1)
+                }
+                backStack.add(Route.Exploration)
+            }
+            NavSection.GUARDADOS -> {
+                if (currentRoute == Route.SavedNews) return
+                while (backStack.size > 1) {
+                    backStack.removeAt(backStack.size - 1)
+                }
+                backStack.add(Route.SavedNews)
+            }
+        }
+    }
     
     SharedTransitionLayout {
         NavDisplay(
@@ -51,9 +78,7 @@ fun TalaveraCityNavGraph(
                     ) {
                         CulturalEventsScreen(
                             viewModel = eventsViewModel,
-                            onExploreClick = { backStack.add(Route.Exploration) },
-                            onScanClick = { },
-                            onCollectionClick = { },
+                            onNavigateSection = ::navigateToSection,
                             onEventClick = { id -> backStack.add(Route.EventDetail(id)) },
                             sharedTransitionScope = this@SharedTransitionLayout,
                             animatedVisibilityScope = this
@@ -82,7 +107,17 @@ fun TalaveraCityNavGraph(
                     val explorationViewModel: ExplorationViewModel = hiltViewModel()
                     ExplorationScreen(
                         viewModel = explorationViewModel,
-                        onBack = { if (backStack.size > 1) backStack.removeAt(backStack.size - 1) }
+                        onBack = { if (backStack.size > 1) backStack.removeAt(backStack.size - 1) },
+                        onNavigateSection = ::navigateToSection
+                    )
+                }
+
+                entry<Route.SavedNews> {
+                    val savedViewModel: SavedViewModel = hiltViewModel()
+                    SavedNewsScreen(
+                        viewModel = savedViewModel,
+                        onNavigateSection = ::navigateToSection,
+                        onEventClick = { id -> backStack.add(Route.EventDetail(id)) }
                     )
                 }
 

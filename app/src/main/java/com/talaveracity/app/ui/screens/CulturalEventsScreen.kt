@@ -28,7 +28,9 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.talaveracity.app.domain.model.CulturalEvent
 import com.talaveracity.app.domain.model.PuntoInteres
+import com.talaveracity.app.ui.components.FloatingExpressiveNavBar
 import com.talaveracity.app.ui.components.GrecaTalavera
+import com.talaveracity.app.ui.components.NavSection
 import com.talaveracity.app.ui.viewmodel.EventosUiState
 import com.talaveracity.app.ui.viewmodel.EventsViewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -44,9 +46,7 @@ import java.util.Calendar
 @Composable
 fun CulturalEventsScreen(
     viewModel: EventsViewModel,
-    onExploreClick: () -> Unit,
-    onScanClick: () -> Unit,
-    onCollectionClick: () -> Unit,
+    onNavigateSection: (NavSection) -> Unit,
     onEventClick: (String) -> Unit,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope
@@ -72,65 +72,10 @@ fun CulturalEventsScreen(
 
     Scaffold(
         bottomBar = {
-            // Navigation Bar con efecto Glass y respeto a NavigationBarsPadding
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 12.dp)
-                    .clip(RoundedCornerShape(32.dp))
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
-                    .border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(32.dp))
-            ) {
-                NavigationBar(
-                    containerColor = Color.Transparent,
-                    tonalElevation = 0.dp,
-                    modifier = Modifier.height(72.dp)
-                ) {
-                    NavigationBarItem(
-                        selected = true,
-                        onClick = { },
-                        icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
-                        label = { Text("Inicio") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            indicatorColor = Color.Transparent
-                        )
-                    )
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = onExploreClick,
-                        icon = { Icon(Icons.Rounded.Explore, contentDescription = null) },
-                        label = { Text("Mapa") }
-                    )
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = onScanClick,
-                        icon = { 
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .background(MaterialTheme.colorScheme.primary, CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    Icons.Rounded.QrCodeScanner, 
-                                    contentDescription = "Escanear", 
-                                    tint = Color.White
-                                )
-                            }
-                        },
-                        label = { }
-                    )
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = onCollectionClick,
-                        icon = { Icon(Icons.Rounded.AutoAwesomeMotion, contentDescription = null) },
-                        label = { Text("Colección") }
-                    )
-                }
-            }
+            FloatingExpressiveNavBar(
+                currentSection = NavSection.HOY,
+                onSectionSelected = onNavigateSection
+            )
         },
         containerColor = MaterialTheme.colorScheme.surface
     ) { innerPadding ->
@@ -155,7 +100,7 @@ fun CulturalEventsScreen(
                             DimensionalHeroHeader(
                                 listState = listState,
                                 headerHeight = headerHeight,
-                                onScanClick = onScanClick,
+                                onExploreClick = { onNavigateSection(NavSection.MAPA) },
                                 sharedTransitionScope = sharedTransitionScope,
                                 animatedVisibilityScope = animatedVisibilityScope
                             )
@@ -224,7 +169,7 @@ fun CulturalEventsScreen(
                     estado.puntoCercano?.let { punto ->
                         ContextBanner(
                             punto = punto,
-                            onAction = onScanClick,
+                            onAction = { onNavigateSection(NavSection.MAPA) },
                             onDismiss = { /* Opcional: silenciar por un tiempo */ }
                         )
                     }
@@ -270,7 +215,7 @@ fun ContextBanner(
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    text = "¿Quieres escanear cerámica aquí?",
+                    text = "¿Quieres ver este punto en el mapa?",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                 )
@@ -287,7 +232,7 @@ fun ContextBanner(
                 shape = RoundedCornerShape(12.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                Text("Escanear", fontWeight = FontWeight.Black)
+                Text("Ver en mapa", fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -364,7 +309,7 @@ fun NewsCard(
 fun DimensionalHeroHeader(
     listState: LazyListState,
     headerHeight: androidx.compose.ui.unit.Dp,
-    onScanClick: () -> Unit,
+    onExploreClick: () -> Unit,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope
 ) {
@@ -428,7 +373,7 @@ fun DimensionalHeroHeader(
                     modifier = Modifier
                         .size(40.dp)
                         .sharedElement(
-                            rememberSharedContentState(key = "logo_ea"),
+                            rememberSharedContentState(key = "logo_tc"),
                             animatedVisibilityScope = animatedVisibilityScope
                         )
                         .background(
@@ -438,7 +383,7 @@ fun DimensionalHeroHeader(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "EA",
+                        "TC",
                         color = Color.White,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Black
@@ -447,15 +392,15 @@ fun DimensionalHeroHeader(
             }
 
             IconButton(
-                onClick = onScanClick,
+                onClick = onExploreClick,
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.25f))
             ) {
                 Icon(
-                    Icons.Rounded.QrCodeScanner, 
-                    contentDescription = null, 
+                    Icons.Rounded.Explore, 
+                    contentDescription = "Explorar mapa", 
                     tint = Color.White,
                     modifier = Modifier.size(28.dp)
                 )

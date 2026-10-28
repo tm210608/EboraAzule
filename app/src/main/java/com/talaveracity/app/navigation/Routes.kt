@@ -18,5 +18,8 @@ sealed interface Route : NavKey {
     data object Exploration : Route
 
     @Serializable
+    data object SavedNews : Route
+
+    @Serializable
     data class EventDetail(val eventId: String) : Route
 }

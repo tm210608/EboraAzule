@@ -1,8 +1,8 @@
 # Estado del Proyecto: TalaveraCity (SDMD)
 
-**Última actualización:** 2026-10-26  
-**Fase actual:** Fase 2 — Sistema de Diseño Material 3 Expressive ("Neo-Cerámica Juvenil") y Shell de Navegación Flotante  
-**Estado global:** Fase 1 Completada con éxito (Compilación Kotlin, Tests Unitarios y APK Debug 100% en verde)
+**Última actualización:** 2026-10-28  
+**Fase actual:** Fase 3 — Motor de Noticias Diarias (RSS Multi-fuente) y Hub Informativo con Bento Grid  
+**Estado global:** Fases 1 y 2 Completadas con éxito (Compilación Kotlin, Tests Unitarios y APK Debug 100% en verde)
 
 ---
 
@@ -22,19 +22,17 @@
 | Fase | Funcionalidad / Módulo | SPEC | PLAN | TASKS | Implementación / QA |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **01** | [Estabilización y Arquitectura MAD](features/01-estabilizacion-y-arquitectura-mad/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ✅ **COMPLETADA** |
-| **02** | [Sistema de Diseño M3 Expressive](features/02-sistema-diseno-m3-expressive/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ⏳ **Próxima en Ejecución** |
-| **03** | [Hub Descubrimiento Juvenil (Bento & RSS)](features/03-hub-descubrimiento-juvenil/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ⏸️ Pendiente Fase 2 |
+| **02** | [Sistema de Diseño M3 Expressive](features/02-sistema-diseno-m3-expressive/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ✅ **COMPLETADA** |
+| **03** | [Hub Descubrimiento Juvenil (Bento & RSS)](features/03-hub-descubrimiento-juvenil/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ⏳ **Próxima en Ejecución** |
 | **04** | [Rutas, Comarca y Audio-Guía TTS](features/04-rutas-escaner-y-pasaporte-ceramico/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ⏸️ Pendiente Fase 3 |
 
 ---
 
-## 3. Resumen de la Fase 01 (Estabilización y Arquitectura MAD) ✅
+## 3. Resumen de la Fase 02 (Sistema de Diseño M3 Expressive y Barra Flotante) ✅
 
-- [x] **TASK-01:** Subsistema de escáner y colección de cerámica eliminado completamente (cero referencias residuales; `CameraX` y `ML Kit` retirados de `build.gradle.kts`).
-- [x] **TASK-02:** Paleta en `Color.kt` restaurada (`AmarilloCeramica`, `VerdeCobre`, `Terracota`), colisión de `Typography` resuelta (eliminado `Type.kt` duplicado) y tipografía desacoplada de certificados gms.
-- [x] **TASK-03:** Inyección de dependencias con Hilt `@EntryPoint` y `goAsync()` implementada en `EventWidgetProvider.kt`.
-- [x] **TASK-04:** Manejo seguro de intents (`IntentUtils.kt`) con `runCatching` para enlaces web y Google Maps; validación de permiso `POST_NOTIFICATIONS` en `NotificationHelper.kt`.
-- [x] **TASK-05:** Tests unitarios migrados al paquete `com.talaveracity.app` bajo JUnit 5 con `junit-platform-launcher` y MockK.
+- [x] **TASK-01:** Paleta vibrante "Cobalto & Tajo" implementada en `Color.kt` con soporte de contenedores tonales `surfaceContainer*`. En `Theme.kt` se fijó `dynamicColor = false` por defecto para preservar la identidad local de Talavera.
+- [x] **TASK-02:** Creado `Shapes.kt` con escala M3 Expressive (`8.dp` a `32.dp`) y formas neo-cerámicas (`PillShape`, `HeroCardShape`, `FloatingBarShape`, `AsymmetricCardShape`). Creado `ExpressiveMotion.kt` con físicas `spring` elásticas (`SnappySpring`, `BouncySpring`, etc.). Completada la escala de 15 estilos tipográficos editoriales en `Typography.kt`.
+- [x] **TASK-03:** Implementada la barra flotante `FloatingExpressiveNavBar.kt` con 3 destinos exclusivos (**Hoy**, **Mapa**, **Guardados**). Eliminados los accesos y callbacks residuales de escaneo/colección. Creado `SavedNewsScreen.kt` y `SavedViewModel.kt` con estado reactivo inmutable. Integrado shell en `NavGraph.kt` preservando **Hoy** como raíz única de la pila de navegación.
 - **Evidencia Empírica de Validación:**
   - `.\gradlew.bat :app:compileDebugKotlin` ➔ **BUILD SUCCESSFUL**
   - `.\gradlew.bat :app:testDebugUnitTest` ➔ **BUILD SUCCESSFUL** (100% tests pasados)
@@ -44,7 +42,7 @@
 
 ## 4. Próximo Paso Inmediato
 
-Iniciar la **Fase 02** siguiendo [`docs/features/02-sistema-diseno-m3-expressive/TASKS.md`](features/02-sistema-diseno-m3-expressive/TASKS.md):
-1. **TASK-01:** Implementar tokens de diseño Material 3 Expressive ("Neo-Cerámica Juvenil": formas `28.dp`–`32.dp`, físicas `spring`, tokens de elevación y color).
-2. **TASK-02:** Diseñar e implementar la `FloatingExpressiveNavBar` (barra flotante con efecto blur y 3 destinos: *Hoy*, *Mapa y Comarca*, *Guardados*).
-3. **TASK-03:** Refactorizar el shell principal (`MainScaffoldScreen` y navegación adaptativa con Navigation 3).
+Iniciar la **Fase 03** siguiendo [`docs/features/03-hub-descubrimiento-juvenil/TASKS.md`](features/03-hub-descubrimiento-juvenil/TASKS.md):
+1. **TASK-01:** Motor de agregación RSS multi-fuente (*La Voz del Tajo Talavera y Comarcas*, *LOVE Talavera*, *Cover Talavera*) y parser enriquecido (`TalaveraRssParser.kt`).
+2. **TASK-02:** Clasificación y filtrado por ámbito (*Talavera Ciudad*, *Comarca*, *Agenda/Cultura*, *Ocio*, *Guardados*) y buscador instantáneo.
+3. **TASK-03:** Refactorización modular de la portada con Bento Grid diario y tarjetas editoriales interactivas (< 400 líneas).

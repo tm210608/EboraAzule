@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talaveracity.app.R
 import com.talaveracity.app.domain.model.PuntoInteres
+import com.talaveracity.app.ui.components.FloatingExpressiveNavBar
+import com.talaveracity.app.ui.components.NavSection
 import com.talaveracity.app.ui.viewmodel.ExplorationViewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -39,7 +41,8 @@ import com.google.maps.android.compose.*
 @Composable
 fun ExplorationScreen(
     viewModel: ExplorationViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onNavigateSection: (NavSection) -> Unit = {}
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -156,6 +159,15 @@ fun ExplorationScreen(
                     onToggleAudio = { viewModel.conmutarAudio() }
                 )
             }
+        }
+
+        // Barra Flotante de Navegación M3 Expressive
+        if (puntoSeleccionado == null) {
+            FloatingExpressiveNavBar(
+                currentSection = NavSection.MAPA,
+                onSectionSelected = onNavigateSection,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
     }
 }
