@@ -13,6 +13,10 @@ data class CachedEventEntity(
     val imageUrl: String,
     val description: String,
     val isNews: Boolean = false,
+    val sourceName: String = "Actualidad Talavera",
+    val sourceUrl: String = "",
+    val categoryTag: String = "CIUDAD",
+    val publishedTimestamp: Long = 0L,
     val cachedAt: Long = System.currentTimeMillis()
 )
 
@@ -23,7 +27,11 @@ fun CachedEventEntity.toDomain(): CulturalEvent {
         date = date,
         location = location,
         imageUrl = imageUrl,
-        description = description
+        description = description,
+        sourceName = sourceName,
+        sourceUrl = sourceUrl,
+        categoryTag = categoryTag,
+        publishedTimestamp = publishedTimestamp
     )
 }
 
@@ -35,10 +43,10 @@ fun CulturalEvent.toCachedEntity(isNews: Boolean): CachedEventEntity {
         location = location,
         imageUrl = imageUrl,
         description = description,
-        isNews = isNews
+        isNews = isNews,
+        sourceName = sourceName,
+        sourceUrl = sourceUrl,
+        categoryTag = categoryTag,
+        publishedTimestamp = publishedTimestamp
     )
 }
-
-
-
-

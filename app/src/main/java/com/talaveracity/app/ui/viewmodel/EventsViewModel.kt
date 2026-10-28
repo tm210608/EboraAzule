@@ -3,30 +3,70 @@ package com.talaveracity.app.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.talaveracity.app.domain.model.CulturalEvent
+import com.talaveracity.app.domain.model.NewsCategoryFilter
 import com.talaveracity.app.domain.model.PuntoInteres
 import com.talaveracity.app.domain.repository.CulturalRepository
 import com.google.android.gms.maps.model.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.text.Normalizer
 import javax.inject.Inject
 
 sealed class EventosUiState {
     data object Cargando : EventosUiState()
+    
     data class Exito(
-        val eventos: List<CulturalEvent>,
+        val eventos: List<CulturalEvent> = emptyList(),
         val noticiasOficiales: List<CulturalEvent> = emptyList(),
         val idsEventosGuardados: Set<String> = emptySet(),
-        val puntoCercano: PuntoInteres? = null
-    ) : EventosUiState()
+        val puntoCercano: PuntoInteres? = null,
+        val selectedFilter: NewsCategoryFilter = NewsCategoryFilter.TODO,
+        val searchQuery: String = "",
+        val isRefreshing: Boolean = false,
+        val lastUpdatedTimestamp: Long = System.currentTimeMillis()
+    ) : EventosUiState() {
+        
+        val noticiasFiltradas: List<CulturalEvent>
+            get() {
+                var list = noticiasOficiales
+
+                // Filtro por categoría o guardados
+                list = when (selectedFilter) {
+                    NewsCategoryFilter.TODO -> list
+                    NewsCategoryFilter.TALAVERA -> list.filter { it.categoryTag == "CIUDAD" }
+                    NewsCategoryFilter.COMARCA -> list.filter { it.categoryTag == "COMARCA" }
+                    NewsCategoryFilter.AGENDA -> list.filter { it.categoryTag == "CULTURA" }
+                    NewsCategoryFilter.OCIO_GASTRO -> list.filter { it.categoryTag == "OCIO_GASTRO" }
+                    NewsCategoryFilter.GUARDADOS -> list.filter { idsEventosGuardados.contains(it.id) }
+                }
+
+                // Filtro por búsqueda de texto
+                if (searchQuery.isNotBlank()) {
+                    val normalizedQuery = searchQuery.normalizeForSearch()
+                    list = list.filter { item ->
+                        item.title.normalizeForSearch().contains(normalizedQuery) ||
+                        item.description.normalizeForSearch().contains(normalizedQuery) ||
+                        item.location.normalizeForSearch().contains(normalizedQuery) ||
+                        item.sourceName.normalizeForSearch().contains(normalizedQuery)
+                    }
+                }
+
+                return list
+            }
+    }
+
     data class Error(val mensaje: String) : EventosUiState()
 }
 
 @HiltViewModel
-class EventsViewModel @Inject constructor(private val repository: CulturalRepository) : ViewModel() {
+class EventsViewModel @Inject constructor(
+    private val repository: CulturalRepository
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow<EventosUiState>(EventosUiState.Cargando)
     val uiState: StateFlow<EventosUiState> = _uiState.asStateFlow()
@@ -38,29 +78,58 @@ class EventsViewModel @Inject constructor(private val repository: CulturalReposi
 
     fun recargarTodo() {
         viewModelScope.launch {
-            _uiState.value = EventosUiState.Cargando
-            
-            val resultEventos = repository.getEvents()
-            val resultNoticias = repository.getOfficialNews()
+            val currentState = _uiState.value
+            if (currentState !is EventosUiState.Exito) {
+                _uiState.value = EventosUiState.Cargando
+            } else {
+                _uiState.update { (it as EventosUiState.Exito).copy(isRefreshing = true) }
+            }
 
-            if (resultEventos.isSuccess) {
-                val eventos = resultEventos.getOrNull() ?: emptyList()
+            val deferredNoticias = async { repository.getOfficialNews() }
+            val deferredEventos = async { repository.getEvents() }
+
+            val resultNoticias = deferredNoticias.await()
+            val resultEventos = deferredEventos.await()
+
+            if (resultNoticias.isSuccess || resultEventos.isSuccess) {
                 val noticias = resultNoticias.getOrNull() ?: emptyList()
-                
+                val eventos = resultEventos.getOrNull() ?: emptyList()
+
+                val savedIds = (_uiState.value as? EventosUiState.Exito)?.idsEventosGuardados ?: emptySet()
+                val currentFilter = (_uiState.value as? EventosUiState.Exito)?.selectedFilter ?: NewsCategoryFilter.TODO
+                val currentSearch = (_uiState.value as? EventosUiState.Exito)?.searchQuery ?: ""
+
                 _uiState.value = EventosUiState.Exito(
                     eventos = eventos,
-                    noticiasOficiales = noticias
+                    noticiasOficiales = noticias,
+                    idsEventosGuardados = savedIds,
+                    selectedFilter = currentFilter,
+                    searchQuery = currentSearch,
+                    isRefreshing = false,
+                    lastUpdatedTimestamp = System.currentTimeMillis()
                 )
-                
-                // Cargar IDs de guardados
-                repository.getSavedEvents().take(1).collect { eventosGuardados ->
-                    val actual = _uiState.value
-                    if (actual is EventosUiState.Exito) {
-                        _uiState.value = actual.copy(idsEventosGuardados = eventosGuardados.map { it.id }.toSet())
-                    }
-                }
             } else {
-                _uiState.value = EventosUiState.Error(resultEventos.exceptionOrNull()?.message ?: "Error desconocido")
+                _uiState.value = EventosUiState.Error(
+                    resultNoticias.exceptionOrNull()?.message ?: "Error al actualizar las noticias"
+                )
+            }
+        }
+    }
+
+    fun seleccionarFiltro(filter: NewsCategoryFilter) {
+        val actual = _uiState.value
+        if (actual is EventosUiState.Exito) {
+            _uiState.update {
+                (it as EventosUiState.Exito).copy(selectedFilter = filter)
+            }
+        }
+    }
+
+    fun actualizarBusqueda(query: String) {
+        val actual = _uiState.value
+        if (actual is EventosUiState.Exito) {
+            _uiState.update {
+                (it as EventosUiState.Exito).copy(searchQuery = query)
             }
         }
     }
@@ -78,7 +147,9 @@ class EventsViewModel @Inject constructor(private val repository: CulturalReposi
                 calcularDistancia(latLng, punto.coords) < punto.radioMetros
             }
             if (actual.puntoCercano != puntoMasCercano) {
-                _uiState.value = actual.copy(puntoCercano = puntoMasCercano)
+                _uiState.update {
+                    (it as EventosUiState.Exito).copy(puntoCercano = puntoMasCercano)
+                }
             }
         }
     }
@@ -98,15 +169,20 @@ class EventsViewModel @Inject constructor(private val repository: CulturalReposi
             repository.getSavedEvents().collect { eventosGuardados ->
                 val actual = _uiState.value
                 if (actual is EventosUiState.Exito) {
-                    _uiState.value = actual.copy(
-                        idsEventosGuardados = eventosGuardados.map { it.id }.toSet()
-                    )
+                    _uiState.update {
+                        (it as EventosUiState.Exito).copy(
+                            idsEventosGuardados = eventosGuardados.map { item -> item.id }.toSet()
+                        )
+                    }
                 }
             }
         }
     }
 }
 
+private val REGEX_UNACCENT = "\\p{InCombiningDiacriticalMarks}+".toRegex()
 
-
-
+fun String.normalizeForSearch(): String {
+    val temp = Normalizer.normalize(this, Normalizer.Form.NFD)
+    return REGEX_UNACCENT.replace(temp, "").trim().lowercase()
+}

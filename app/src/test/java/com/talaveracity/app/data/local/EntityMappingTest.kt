@@ -16,7 +16,11 @@ class EntityMappingTest {
             location = "Recinto Ferial",
             imageUrl = "https://example.com/image.jpg",
             description = "Feria tradicional",
-            isNews = false
+            isNews = false,
+            sourceName = "La Voz del Tajo",
+            sourceUrl = "https://lavozdeltajo.com/noticia/1",
+            categoryTag = "COMARCA",
+            publishedTimestamp = 1700000000L
         )
 
         val domain = entity.toDomain()
@@ -27,23 +31,35 @@ class EntityMappingTest {
         assertEquals("Recinto Ferial", domain.location)
         assertEquals("https://example.com/image.jpg", domain.imageUrl)
         assertEquals("Feria tradicional", domain.description)
+        assertEquals("La Voz del Tajo", domain.sourceName)
+        assertEquals("https://lavozdeltajo.com/noticia/1", domain.sourceUrl)
+        assertEquals("COMARCA", domain.categoryTag)
+        assertEquals(1700000000L, domain.publishedTimestamp)
     }
 
     @Test
-    fun `CulturalEvent se mapea correctamente a CachedEventEntity con flag isNews`() {
+    fun `CulturalEvent se mapea correctamente a CachedEventEntity con flag isNews y metadatos`() {
         val domain = CulturalEvent(
             id = "news-1",
-            title = "Nueva ruta cerámica inaugurada",
+            title = "Nueva ruta comarcal inaugurada",
             date = "Hoy",
-            location = "Talavera de la Reina",
+            location = "Sierra de San Vicente",
             imageUrl = "https://example.com/news.jpg",
-            description = "Detalles de la noticia"
+            description = "Detalles de la noticia",
+            sourceName = "LOVE Talavera",
+            sourceUrl = "https://lovetalavera.com/noticia/2",
+            categoryTag = "COMARCA",
+            publishedTimestamp = 1700000000L
         )
 
         val entity = domain.toCachedEntity(isNews = true)
 
         assertEquals("news-1", entity.id)
-        assertEquals("Nueva ruta cerámica inaugurada", entity.title)
+        assertEquals("Nueva ruta comarcal inaugurada", entity.title)
         assertTrue(entity.isNews)
+        assertEquals("LOVE Talavera", entity.sourceName)
+        assertEquals("https://lovetalavera.com/noticia/2", entity.sourceUrl)
+        assertEquals("COMARCA", entity.categoryTag)
+        assertEquals(1700000000L, entity.publishedTimestamp)
     }
 }

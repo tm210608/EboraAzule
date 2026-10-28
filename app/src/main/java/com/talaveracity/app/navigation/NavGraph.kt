@@ -79,9 +79,7 @@ fun TalaveraCityNavGraph(
                         CulturalEventsScreen(
                             viewModel = eventsViewModel,
                             onNavigateSection = ::navigateToSection,
-                            onEventClick = { id -> backStack.add(Route.EventDetail(id)) },
-                            sharedTransitionScope = this@SharedTransitionLayout,
-                            animatedVisibilityScope = this
+                            onEventClick = { id -> backStack.add(Route.EventDetail(id)) }
                         )
                     }
                 }

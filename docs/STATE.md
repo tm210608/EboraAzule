@@ -1,8 +1,8 @@
 # Estado del Proyecto: TalaveraCity (SDMD)
 
 **Última actualización:** 2026-10-28  
-**Fase actual:** Fase 3 — Motor de Noticias Diarias (RSS Multi-fuente) y Hub Informativo con Bento Grid  
-**Estado global:** Fases 1 y 2 Completadas con éxito (Compilación Kotlin, Tests Unitarios y APK Debug 100% en verde)
+**Fase actual:** Fase 4 — Rutas, Comarca y Audio-Guía Narrada  
+**Estado global:** Fases 1, 2 y 3 Completadas con éxito (Compilación Kotlin, Tests Unitarios y APK Debug 100% en verde)
 
 ---
 
@@ -23,26 +23,27 @@
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **01** | [Estabilización y Arquitectura MAD](features/01-estabilizacion-y-arquitectura-mad/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ✅ **COMPLETADA** |
 | **02** | [Sistema de Diseño M3 Expressive](features/02-sistema-diseno-m3-expressive/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ✅ **COMPLETADA** |
-| **03** | [Hub Descubrimiento Juvenil (Bento & RSS)](features/03-hub-descubrimiento-juvenil/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ⏳ **Próxima en Ejecución** |
-| **04** | [Rutas, Comarca y Audio-Guía TTS](features/04-rutas-escaner-y-pasaporte-ceramico/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ⏸️ Pendiente Fase 3 |
+| **03** | [Hub Descubrimiento Juvenil (Bento & RSS)](features/03-hub-descubrimiento-juvenil/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ✅ **COMPLETADA** |
+| **04** | [Rutas, Comarca y Audio-Guía TTS](features/04-rutas-escaner-y-pasaporte-ceramico/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ⏳ **Próxima en Ejecución** |
 
 ---
 
-## 3. Resumen de la Fase 02 (Sistema de Diseño M3 Expressive y Barra Flotante) ✅
+## 3. Resumen de la Fase 03 (Motor de Noticias Diarias y Hub Bento Grid) ✅
 
-- [x] **TASK-01:** Paleta vibrante "Cobalto & Tajo" implementada en `Color.kt` con soporte de contenedores tonales `surfaceContainer*`. En `Theme.kt` se fijó `dynamicColor = false` por defecto para preservar la identidad local de Talavera.
-- [x] **TASK-02:** Creado `Shapes.kt` con escala M3 Expressive (`8.dp` a `32.dp`) y formas neo-cerámicas (`PillShape`, `HeroCardShape`, `FloatingBarShape`, `AsymmetricCardShape`). Creado `ExpressiveMotion.kt` con físicas `spring` elásticas (`SnappySpring`, `BouncySpring`, etc.). Completada la escala de 15 estilos tipográficos editoriales en `Typography.kt`.
-- [x] **TASK-03:** Implementada la barra flotante `FloatingExpressiveNavBar.kt` con 3 destinos exclusivos (**Hoy**, **Mapa**, **Guardados**). Eliminados los accesos y callbacks residuales de escaneo/colección. Creado `SavedNewsScreen.kt` y `SavedViewModel.kt` con estado reactivo inmutable. Integrado shell en `NavGraph.kt` preservando **Hoy** como raíz única de la pila de navegación.
+- [x] **TASK-01:** Modelo `CulturalEvent` enriquecido con `sourceName`, `sourceUrl`, `categoryTag`, `publishedTimestamp` y `NewsCategoryFilter` (*Todo*, *Talavera*, *Comarca*, *Agenda*, *Ocio*, *Guardados*). Entidades Room `cached_events` y `saved_events` migradas a versión 7.
+- [x] **TASK-02:** `TalaveraRssParser` mejorado con sanitización XML, extracción de imágenes de `<media:content>` / `<enclosure>` / `<img>`, limpieza de trailers de WordPress y clasificación automática Ciudad vs. Comarca. `CulturalRepositoryImpl` actualizado con descarga concurrente de *La Voz del Tajo (Talavera + Comarcas)*, *LOVE Talavera* y *Cover Talavera*, deduplicación, ordenación cronológica y persistencia offline-first en Room.
+- [x] **TASK-03:** `EventsViewModel` ampliado con filtrado reactivo por categorías, buscador insensible a tildes y mayúsculas (`normalizeForSearch()`), sincronización reactiva continua con guardados y recarga concurrente.
+- [x] **TASK-04:** Portada `CulturalEventsScreen` refactorizada de 666 a 330 líneas, extrayendo `CulturalEventsComponents.kt` (313 líneas) con Bento Grid de Resumen Diario, barra de búsqueda tipo cápsula y chips con físicas spring, y `NewsEditorialCard.kt` (187 líneas) con botón funcional de apertura web original. Todos los componentes de UI cumplen holgadamente la regla de < 400 líneas.
 - **Evidencia Empírica de Validación:**
   - `.\gradlew.bat :app:compileDebugKotlin` ➔ **BUILD SUCCESSFUL**
-  - `.\gradlew.bat :app:testDebugUnitTest` ➔ **BUILD SUCCESSFUL** (100% tests pasados)
+  - `.\gradlew.bat :app:testDebugUnitTest` ➔ **BUILD SUCCESSFUL** (100% tests pasados, incluyendo `TalaveraRssParserTest` y `EventsViewModelTest`)
   - `.\gradlew.bat :app:assembleDebug` ➔ **BUILD SUCCESSFUL** (APK generado)
 
 ---
 
 ## 4. Próximo Paso Inmediato
 
-Iniciar la **Fase 03** siguiendo [`docs/features/03-hub-descubrimiento-juvenil/TASKS.md`](features/03-hub-descubrimiento-juvenil/TASKS.md):
-1. **TASK-01:** Motor de agregación RSS multi-fuente (*La Voz del Tajo Talavera y Comarcas*, *LOVE Talavera*, *Cover Talavera*) y parser enriquecido (`TalaveraRssParser.kt`).
-2. **TASK-02:** Clasificación y filtrado por ámbito (*Talavera Ciudad*, *Comarca*, *Agenda/Cultura*, *Ocio*, *Guardados*) y buscador instantáneo.
-3. **TASK-03:** Refactorización modular de la portada con Bento Grid diario y tarjetas editoriales interactivas (< 400 líneas).
+Iniciar la **Fase 04** siguiendo [`docs/features/04-rutas-escaner-y-pasaporte-ceramico/TASKS.md`](features/04-rutas-escaner-y-pasaporte-ceramico/TASKS.md):
+1. **TASK-01:** Actualizar catálogo de rutas por Talavera y pueblos de la comarca (*Sierra de San Vicente, La Jara, Campana de Oropesa*).
+2. **TASK-02:** Audio-guía narrada contextual ("Susurros del Tajo") para los puntos de interés patrimoniales.
+3. **TASK-03:** Pulido de transiciones, verificación de accesibilidad y release APK final.

@@ -12,6 +12,10 @@ data class SavedEventEntity(
     val location: String,
     val imageUrl: String,
     val description: String,
+    val sourceName: String = "Actualidad Talavera",
+    val sourceUrl: String = "",
+    val categoryTag: String = "CIUDAD",
+    val publishedTimestamp: Long = 0L,
     val savedAt: Long = System.currentTimeMillis()
 )
 
@@ -22,7 +26,11 @@ fun SavedEventEntity.toDomain(): CulturalEvent {
         date = date,
         location = location,
         imageUrl = imageUrl,
-        description = description
+        description = description,
+        sourceName = sourceName,
+        sourceUrl = sourceUrl,
+        categoryTag = categoryTag,
+        publishedTimestamp = publishedTimestamp
     )
 }
 
@@ -33,10 +41,10 @@ fun CulturalEvent.toEntity(): SavedEventEntity {
         date = date,
         location = location,
         imageUrl = imageUrl,
-        description = description
+        description = description,
+        sourceName = sourceName,
+        sourceUrl = sourceUrl,
+        categoryTag = categoryTag,
+        publishedTimestamp = publishedTimestamp
     )
 }
-
-
-
-

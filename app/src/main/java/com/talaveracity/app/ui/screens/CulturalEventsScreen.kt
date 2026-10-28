@@ -1,74 +1,67 @@
 package com.talaveracity.app.ui.screens
 
-import androidx.compose.animation.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
-import com.talaveracity.app.domain.model.CulturalEvent
-import com.talaveracity.app.domain.model.PuntoInteres
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.talaveracity.app.domain.model.NewsCategoryFilter
 import com.talaveracity.app.ui.components.FloatingExpressiveNavBar
-import com.talaveracity.app.ui.components.GrecaTalavera
 import com.talaveracity.app.ui.components.NavSection
+import com.talaveracity.app.ui.components.NewsEditorialCard
+import com.talaveracity.app.ui.theme.PillShape
 import com.talaveracity.app.ui.viewmodel.EventosUiState
 import com.talaveracity.app.ui.viewmodel.EventsViewModel
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberPermissionState
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.maps.model.LatLng
-import java.util.Calendar
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class,
-    ExperimentalSharedTransitionApi::class
-)
+/**
+ * Pantalla Principal Informativa de TalaveraCity ("Hoy").
+ * Diseñada para consultar en segundos la actualidad diaria de Talavera de la Reina y su Comarca.
+ */
 @Composable
 fun CulturalEventsScreen(
     viewModel: EventsViewModel,
     onNavigateSection: (NavSection) -> Unit,
-    onEventClick: (String) -> Unit,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope
+    onEventClick: (String) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val permissionState = rememberPermissionState(android.Manifest.permission.ACCESS_FINE_LOCATION)
-
-    LaunchedEffect(permissionState.status.isGranted) {
-        if (permissionState.status.isGranted) {
-            val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
-            try {
-                fusedLocationClient.lastLocation.addOnSuccessListener { location ->
-                    location?.let {
-                        viewModel.actualizarUbicacion(LatLng(it.latitude, it.longitude))
-                    }
-                }
-            } catch (e: SecurityException) {
-                // Manejar error de seguridad
-            }
-        }
-    }
 
     Scaffold(
         bottomBar = {
@@ -77,101 +70,120 @@ fun CulturalEventsScreen(
                 onSectionSelected = onNavigateSection
             )
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
         ) {
             when (val estado = uiState) {
                 is EventosUiState.Cargando -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center),
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
-                is EventosUiState.Exito -> {
-                    val listState = rememberLazyListState()
-                    val headerHeight = 420.dp
-                    
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding() + 100.dp)
-                    ) {
-                        item {
-                            DimensionalHeroHeader(
-                                listState = listState,
-                                headerHeight = headerHeight,
-                                onExploreClick = { onNavigateSection(NavSection.MAPA) },
-                                sharedTransitionScope = sharedTransitionScope,
-                                animatedVisibilityScope = animatedVisibilityScope
-                            )
-                        }
-                        
-                        item {
-                            GrecaTalavera(modifier = Modifier.padding(vertical = 8.dp))
-                        }
-                        
-                        // Sección de Actualidad (Noticias RSS)
-                        if (estado.noticiasOficiales.isNotEmpty()) {
-                            item {
-                                SectionHeader(title = "Actualidad Municipal")
-                            }
-                            item {
-                                LazyRow(
-                                    contentPadding = PaddingValues(horizontal = 20.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    items(estado.noticiasOficiales) { noticia ->
-                                        NewsCard(
-                                            noticia = noticia,
-                                            onClick = { onEventClick(noticia.id) }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        
-                        item {
-                            SectionHeader(title = "Experiencias Únicas")
-                        }
 
-                        items(estado.eventos) { evento ->
-                            GlassEventCard(
-                                event = evento,
-                                isSaved = estado.idsEventosGuardados.contains(evento.id),
-                                onSaveToggle = { viewModel.conmutarGuardadoEvento(evento) },
-                                onClick = { onEventClick(evento.id) },
-                                sharedTransitionScope = sharedTransitionScope,
-                                animatedVisibilityScope = animatedVisibilityScope
-                            )
-                        }
-                        
-                        item { Spacer(modifier = Modifier.height(32.dp)) }
-                    }
-                }
                 is EventosUiState.Error -> {
-                    ErrorContent(mensaje = estado.mensaje, onRetry = { viewModel.recargarTodo() })
+                    ErrorContent(
+                        mensaje = estado.mensaje,
+                        onRetry = { viewModel.recargarTodo() },
+                        modifier = Modifier.align(Alignment.Center)
+                    )
                 }
-            }
 
-            // Banner de Acción Rápida (Context-Aware)
-            if (uiState is EventosUiState.Exito) {
-                val estado = uiState as EventosUiState.Exito
-                AnimatedVisibility(
-                    visible = estado.puntoCercano != null,
-                    enter = slideInVertically { -it } + fadeIn(),
-                    exit = slideOutVertically { -it } + fadeOut(),
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .statusBarsPadding()
-                        .padding(16.dp)
-                ) {
-                    estado.puntoCercano?.let { punto ->
-                        ContextBanner(
-                            punto = punto,
-                            onAction = { onNavigateSection(NavSection.MAPA) },
-                            onDismiss = { /* Opcional: silenciar por un tiempo */ }
-                        )
+                is EventosUiState.Exito -> {
+                    val heroNews = estado.noticiasOficiales.firstOrNull()
+                    val comarcaNews = estado.noticiasOficiales.find { it.categoryTag == "COMARCA" }
+                        ?: estado.noticiasOficiales.getOrNull(1)
+
+                    val isDefaultView = estado.searchQuery.isBlank() &&
+                            estado.selectedFilter == NewsCategoryFilter.TODO
+
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            top = 8.dp,
+                            bottom = innerPadding.calculateBottomPadding() + 90.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        // Cabecera Editorial Superior
+                        item {
+                            TopHeaderBar(
+                                isRefreshing = estado.isRefreshing,
+                                onRefreshClick = { viewModel.recargarTodo() }
+                            )
+                        }
+
+                        // Buscador Instantáneo
+                        item {
+                            SearchBarExpressive(
+                                query = estado.searchQuery,
+                                onQueryChange = { viewModel.actualizarBusqueda(it) }
+                            )
+                        }
+
+                        // Chips de Categoría
+                        item {
+                            CategoryChipsRow(
+                                selectedFilter = estado.selectedFilter,
+                                onFilterSelected = { viewModel.seleccionarFiltro(it) }
+                            )
+                        }
+
+                        // Bento Grid Diario (visible en portada inicial sin búsqueda)
+                        if (isDefaultView && estado.noticiasOficiales.isNotEmpty()) {
+                            item {
+                                BentoDailySummary(
+                                    heroNews = heroNews,
+                                    comarcaNews = comarcaNews,
+                                    totalSaved = estado.idsEventosGuardados.size,
+                                    onNewsClick = onEventClick,
+                                    onSavedClick = { onNavigateSection(NavSection.GUARDADOS) }
+                                )
+                            }
+                        }
+
+                        // Título de la Sección de Noticias
+                        item {
+                            val sectionTitle = when {
+                                estado.searchQuery.isNotBlank() -> "Resultados de búsqueda"
+                                estado.selectedFilter != NewsCategoryFilter.TODO -> "Noticias: ${estado.selectedFilter.label}"
+                                else -> "Últimas Noticias del Día"
+                            }
+                            Text(
+                                text = sectionTitle,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+                            )
+                        }
+
+                        // Listado Editorial de Noticias
+                        if (estado.noticiasFiltradas.isEmpty()) {
+                            item {
+                                EmptyFilteredState(
+                                    onResetClick = {
+                                        viewModel.actualizarBusqueda("")
+                                        viewModel.seleccionarFiltro(NewsCategoryFilter.TODO)
+                                    }
+                                )
+                            }
+                        } else {
+                            items(estado.noticiasFiltradas, key = { it.id }) { noticia ->
+                                NewsEditorialCard(
+                                    news = noticia,
+                                    isSaved = estado.idsEventosGuardados.contains(noticia.id),
+                                    onSaveToggle = { viewModel.conmutarGuardadoEvento(noticia) },
+                                    onClick = { onEventClick(noticia.id) },
+                                    context = context,
+                                    modifier = Modifier.padding(horizontal = 20.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -180,432 +192,139 @@ fun CulturalEventsScreen(
 }
 
 @Composable
-fun ContextBanner(
-    punto: PuntoInteres,
-    onAction: () -> Unit,
-    onDismiss: () -> Unit
+private fun TopHeaderBar(
+    isRefreshing: Boolean,
+    onRefreshClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(12.dp, RoundedCornerShape(24.dp)),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        shape = RoundedCornerShape(24.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(MaterialTheme.colorScheme.primary, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color.White)
-            }
-            
-            Spacer(modifier = Modifier.width(16.dp))
-            
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Estás cerca de ${punto.titulo}",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                Text(
-                    text = "¿Quieres ver este punto en el mapa?",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                )
-            }
-            
-            IconButton(onClick = onDismiss) {
-                Icon(Icons.Rounded.Close, contentDescription = "Cerrar")
-            }
+    val dateFormat = SimpleDateFormat("EEEE, d 'de' MMMM", Locale.forLanguageTag("es-ES"))
+    val todayText = dateFormat.format(Date()).replaceFirstChar { it.uppercase() }
 
-            Spacer(modifier = Modifier.width(8.dp))
-            
-            Button(
-                onClick = onAction,
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Text("Ver en mapa", fontWeight = FontWeight.Bold)
-            }
-        }
-    }
-}
-
-@Composable
-fun NewsCard(
-    noticia: CulturalEvent,
-    onClick: () -> Unit
-) {
-    ElevatedCard(
-        modifier = Modifier
-            .width(300.dp)
-            .height(180.dp),
-        onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(20.dp)
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text(
-                    text = noticia.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Rounded.CalendarToday,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.secondary
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = noticia.date,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            
-            TextButton(
-                onClick = { /* Navegar a detalle */ },
-                modifier = Modifier.align(Alignment.End),
-                contentPadding = PaddingValues(0.dp)
-            ) {
-                Text(
-                    text = "Leer noticia",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalSharedTransitionApi::class)
-@Composable
-fun DimensionalHeroHeader(
-    listState: LazyListState,
-    headerHeight: androidx.compose.ui.unit.Dp,
-    onExploreClick: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope
-) {
-    val currentTime = remember { Calendar.getInstance() }
-    val hour = currentTime.get(Calendar.HOUR_OF_DAY)
-    
-    val greeting = when (hour) {
-        in 6..12 -> "¡Buenos días!"
-        in 13..20 -> "¡Buenas tardes!"
-        else -> "¡Buenas noches!"
-    }
-
-    // Cálculo de Parallax
-    val scrollOffset = remember { derivedStateOf { listState.firstVisibleItemScrollOffset.toFloat() } }
-    val parallaxOffset = scrollOffset.value * 0.5f
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(headerHeight)
-            .clip(RoundedCornerShape(bottomStart = 48.dp, bottomEnd = 48.dp))
-    ) {
-        AsyncImage(
-            model = "https://images.unsplash.com/photo-1543783230-050414a6003b?auto=format&fit=crop&q=80&w=2000",
-            contentDescription = null,
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    translationY = parallaxOffset
-                },
-            contentScale = ContentScale.Crop
-        )
-        
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.Black.copy(alpha = 0.7f),
-                            Color.Transparent,
-                            Color.Black.copy(alpha = 0.85f)
-                        ),
-                        startY = 0f,
-                        endY = 1200f
-                    )
-                )
-        )
-
-        // Botones superiores minimalistas - Ajustados para statusBarsPadding
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(24.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            with(sharedTransitionScope) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .sharedElement(
-                            rememberSharedContentState(key = "logo_tc"),
-                            animatedVisibilityScope = animatedVisibilityScope
-                        )
-                        .background(
-                            MaterialTheme.colorScheme.primary,
-                            shape = MaterialTheme.shapes.small
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        "TC",
-                        color = Color.White,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black
-                    )
-                }
-            }
-
-            IconButton(
-                onClick = onExploreClick,
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.25f))
-            ) {
-                Icon(
-                    Icons.Rounded.Explore, 
-                    contentDescription = "Explorar mapa", 
-                    tint = Color.White,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-        }
-
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(32.dp)
-        ) {
-            Text(
-                text = greeting,
-                style = MaterialTheme.typography.displayMedium.copy(
-                    fontSize = 38.sp,
-                    lineHeight = 44.sp
-                ),
-                color = Color.White,
-                fontWeight = FontWeight.Black
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Explora el alma de barro y cobalto de nuestra ciudad milenaria.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.White.copy(alpha = 0.8f),
-                lineHeight = 24.sp
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalSharedTransitionApi::class)
-@Composable
-fun GlassEventCard(
-    event: CulturalEvent,
-    isSaved: Boolean,
-    onSaveToggle: () -> Unit,
-    onClick: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope
-) {
-    ElevatedCard(
-        modifier = Modifier
-            .padding(horizontal = 20.dp, vertical = 14.dp)
-            .fillMaxWidth(),
-        onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 8.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
-    ) {
-        Column {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(220.dp)
-            ) {
-                with(sharedTransitionScope) {
-                    AsyncImage(
-                        model = event.imageUrl,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .sharedElement(
-                                rememberSharedContentState(key = "image_${event.id}"),
-                                animatedVisibilityScope = animatedVisibilityScope
-                            ),
-                        contentScale = ContentScale.Crop
-                    )
-                }
-                
-                // Overlay gradiente para legibilidad
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f)),
-                                startY = 300f
-                            )
-                        )
-                )
-
-                // Fecha
-                Box(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.secondaryContainer)
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        text = event.date,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                // Botón guardar
-                FilledTonalIconButton(
-                    onClick = onSaveToggle,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(16.dp),
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
-                    )
-                ) {
-                    Icon(
-                        imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                        contentDescription = "Guardar",
-                        tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-
-            Column(modifier = Modifier.padding(20.dp)) {
-                Text(
-                    text = event.title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    letterSpacing = (-0.5).sp
-                )
-                
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Rounded.LocationOn,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = event.location,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-                
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                Text(
-                    text = event.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
-                    lineHeight = 20.sp
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun SectionHeader(title: String) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(start = 28.dp, end = 28.dp, top = 36.dp, bottom = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Black,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
-            text = "Explorar",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Black
-        )
+        Column {
+            Text(
+                text = todayText,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = PillShape,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = "TC",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Black,
+                            color = Color.White
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "TalaveraCity",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
+        }
+
+        IconButton(
+            onClick = onRefreshClick,
+            enabled = !isRefreshing,
+            modifier = Modifier
+                .size(42.dp)
+                .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
+        ) {
+            if (isRefreshing) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Rounded.Refresh,
+                    contentDescription = "Actualizar noticias",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
     }
 }
 
 @Composable
-fun ErrorContent(mensaje: String, onRetry: () -> Unit) {
+private fun EmptyFilteredState(
+    onResetClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp, vertical = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(
-            imageVector = Icons.Rounded.ErrorOutline, 
-            contentDescription = null, 
-            modifier = Modifier.size(64.dp), 
-            tint = MaterialTheme.colorScheme.error
+        Text(
+            text = "Sin noticias para este filtro",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(text = "¡Ups! Algo salió mal", style = MaterialTheme.typography.titleLarge)
-        Text(text = mensaje, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
-        Button(onClick = onRetry) {
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "No hemos encontrado noticias que coincidan con la búsqueda o categoría seleccionada.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(18.dp))
+        Button(
+            onClick = onResetClick,
+            shape = PillShape
+        ) {
+            Text("Ver todas las noticias")
+        }
+    }
+}
+
+@Composable
+private fun ErrorContent(
+    mensaje: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "No se pudieron cargar las noticias",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.error
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = mensaje,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+        Button(
+            onClick = onRetry,
+            shape = PillShape
+        ) {
             Text("Reintentar")
         }
     }
 }
-
-
-
-
