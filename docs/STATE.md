@@ -1,8 +1,8 @@
 # Estado del Proyecto: TalaveraCity (SDMD)
 
-**Última actualización:** 2026-10-28  
-**Fase actual:** Fase 4 — Rutas, Comarca y Audio-Guía Narrada  
-**Estado global:** Fases 1, 2 y 3 Completadas con éxito (Compilación Kotlin, Tests Unitarios y APK Debug 100% en verde)
+**Última actualización:** 2026-11-02  
+**Fase actual:** Todas las Fases SDMD Completadas (Proyecto 100% Estabilizado y Desplegado en Emulador)  
+**Estado global:** Fases 1, 2, 3 y 4 Completadas con éxito (Compilación Kotlin, Tests Unitarios, APK Debug e Instalación en AVD 100% en verde)
 
 ---
 
@@ -24,26 +24,17 @@
 | **01** | [Estabilización y Arquitectura MAD](features/01-estabilizacion-y-arquitectura-mad/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ✅ **COMPLETADA** |
 | **02** | [Sistema de Diseño M3 Expressive](features/02-sistema-diseno-m3-expressive/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ✅ **COMPLETADA** |
 | **03** | [Hub Descubrimiento Juvenil (Bento & RSS)](features/03-hub-descubrimiento-juvenil/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ✅ **COMPLETADA** |
-| **04** | [Rutas, Comarca y Audio-Guía TTS](features/04-rutas-escaner-y-pasaporte-ceramico/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ⏳ **Próxima en Ejecución** |
+| **04** | [Rutas, Comarca y Audio-Guía TTS](features/04-rutas-escaner-y-pasaporte-ceramico/) | ✅ Aprobada | ✅ Aprobado | ✅ Listo | ✅ **COMPLETADA** |
 
 ---
 
-## 3. Resumen de la Fase 03 (Motor de Noticias Diarias y Hub Bento Grid) ✅
+## 3. Resumen de la Fase 04 (Rutas, Comarca, Audio-Guía TTS y Detalle) ✅
 
-- [x] **TASK-01:** Modelo `CulturalEvent` enriquecido con `sourceName`, `sourceUrl`, `categoryTag`, `publishedTimestamp` y `NewsCategoryFilter` (*Todo*, *Talavera*, *Comarca*, *Agenda*, *Ocio*, *Guardados*). Entidades Room `cached_events` y `saved_events` migradas a versión 7.
-- [x] **TASK-02:** `TalaveraRssParser` mejorado con sanitización XML, extracción de imágenes de `<media:content>` / `<enclosure>` / `<img>`, limpieza de trailers de WordPress y clasificación automática Ciudad vs. Comarca. `CulturalRepositoryImpl` actualizado con descarga concurrente de *La Voz del Tajo (Talavera + Comarcas)*, *LOVE Talavera* y *Cover Talavera*, deduplicación, ordenación cronológica y persistencia offline-first en Room.
-- [x] **TASK-03:** `EventsViewModel` ampliado con filtrado reactivo por categorías, buscador insensible a tildes y mayúsculas (`normalizeForSearch()`), sincronización reactiva continua con guardados y recarga concurrente.
-- [x] **TASK-04:** Portada `CulturalEventsScreen` refactorizada de 666 a 330 líneas, extrayendo `CulturalEventsComponents.kt` (313 líneas) con Bento Grid de Resumen Diario, barra de búsqueda tipo cápsula y chips con físicas spring, y `NewsEditorialCard.kt` (187 líneas) con botón funcional de apertura web original. Todos los componentes de UI cumplen holgadamente la regla de < 400 líneas.
+- [x] **TASK-01:** Incorporados en `PuntoInteres.kt` los destinos comarcales (*Embalse de Cazalegas, Castillo de Oropesa, Sierra de San Vicente - El Piélago, Vía Verde de la Jara, Lagartera*) y el enum `ZonaGuia` (*Talavera Ciudad, Comarca, Naturaleza*).
+- [x] **TASK-02:** `ExplorationScreen.kt` (379 líneas) refactorizado para eliminar el bloqueo de GPS, permitiendo consultar el mapa siempre, filtrar puntos por zona y reproducir la locución con `TextToSpeech` real en español ("Susurros del Tajo").
+- [x] **TASK-03:** `EventDetailScreen.kt` (351 líneas) enriquecido con metadatos de medio, botón para abrir el enlace original en el navegador y acción del sistema para compartir.
 - **Evidencia Empírica de Validación:**
   - `.\gradlew.bat :app:compileDebugKotlin` ➔ **BUILD SUCCESSFUL**
-  - `.\gradlew.bat :app:testDebugUnitTest` ➔ **BUILD SUCCESSFUL** (100% tests pasados, incluyendo `TalaveraRssParserTest` y `EventsViewModelTest`)
-  - `.\gradlew.bat :app:assembleDebug` ➔ **BUILD SUCCESSFUL** (APK generado)
-
----
-
-## 4. Próximo Paso Inmediato
-
-Iniciar la **Fase 04** siguiendo [`docs/features/04-rutas-escaner-y-pasaporte-ceramico/TASKS.md`](features/04-rutas-escaner-y-pasaporte-ceramico/TASKS.md):
-1. **TASK-01:** Actualizar catálogo de rutas por Talavera y pueblos de la comarca (*Sierra de San Vicente, La Jara, Campana de Oropesa*).
-2. **TASK-02:** Audio-guía narrada contextual ("Susurros del Tajo") para los puntos de interés patrimoniales.
-3. **TASK-03:** Pulido de transiciones, verificación de accesibilidad y release APK final.
+  - `.\gradlew.bat :app:testDebugUnitTest` ➔ **BUILD SUCCESSFUL** (13 tests en verde)
+  - `.\gradlew.bat :app:installDebug` ➔ **BUILD SUCCESSFUL** (instalado en emulador `Medium_Phone_API_36.1`)
+  - Verificación visual en directo mediante capturas ADB.

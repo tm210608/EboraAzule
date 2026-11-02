@@ -1,43 +1,72 @@
 package com.talaveracity.app.ui.screens
 
-import android.Manifest
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.talaveracity.app.R
 import com.talaveracity.app.ui.components.GrecaTalavera
+import com.talaveracity.app.ui.theme.PillShape
 import com.talaveracity.app.ui.viewmodel.EventDetailUiState
 import com.talaveracity.app.ui.viewmodel.EventDetailViewModel
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberPermissionState
-import androidx.compose.animation.*
+import com.talaveracity.app.util.IntentUtils
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class,
-    ExperimentalSharedTransitionApi::class
-)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun EventDetailScreen(
     eventId: String,
@@ -48,12 +77,6 @@ fun EventDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    
-    val notificationPermissionState = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS)
-    } else {
-        null
-    }
 
     LaunchedEffect(eventId) {
         viewModel.loadEvent(eventId)
@@ -67,7 +90,7 @@ fun EventDetailScreen(
                     FilledTonalIconButton(
                         onClick = onBack,
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
                         )
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Atrás")
@@ -76,32 +99,39 @@ fun EventDetailScreen(
                 actions = {
                     if (uiState is EventDetailUiState.Exito) {
                         val estado = uiState as EventDetailUiState.Exito
-                        
                         Row(modifier = Modifier.padding(end = 8.dp)) {
-                            // Botón de Compartir
+                            // Botón de Compartir Noticia
                             FilledTonalIconButton(
-                                onClick = { 
-                                    val sendIntent: Intent = Intent().apply {
+                                onClick = {
+                                    val shareText = buildString {
+                                        append("📰 ${estado.evento.title}\n\n")
+                                        append("${estado.evento.description}\n\n")
+                                        if (estado.evento.sourceUrl.isNotBlank()) {
+                                            append("Leer más en ${estado.evento.sourceName}: ${estado.evento.sourceUrl}\n\n")
+                                        }
+                                        append("Compartido desde TalaveraCity")
+                                    }
+                                    val sendIntent = Intent().apply {
                                         action = Intent.ACTION_SEND
-                                        putExtra(Intent.EXTRA_TEXT, "¡Mira este evento en TalaveraCity: ${estado.evento.title}!\n\n${estado.evento.description}")
+                                        putExtra(Intent.EXTRA_TEXT, shareText)
                                         type = "text/plain"
                                     }
-                                    val shareIntent = Intent.createChooser(sendIntent, null)
-                                    context.startActivity(shareIntent)
+                                    context.startActivity(Intent.createChooser(sendIntent, "Compartir noticia"))
                                 },
                                 colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
+                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
                                 )
                             ) {
-                                Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.btn_share))
+                                Icon(Icons.Rounded.Share, contentDescription = "Compartir")
                             }
 
                             Spacer(modifier = Modifier.width(8.dp))
 
+                            // Botón de Guardar en Favoritos
                             FilledTonalIconButton(
                                 onClick = { viewModel.conmutarGuardado(estado.evento) },
                                 colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
+                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
                                 )
                             ) {
                                 Icon(
@@ -113,9 +143,7 @@ fun EventDetailScreen(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                )
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
         }
     ) { innerPadding ->
@@ -126,10 +154,7 @@ fun EventDetailScreen(
                 }
                 is EventDetailUiState.Exito -> {
                     val evento = estado.evento
-                    Column(
-                        modifier = Modifier
-                            .verticalScroll(rememberScrollState())
-                    ) {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         Box {
                             with(sharedTransitionScope) {
                                 AsyncImage(
@@ -137,7 +162,7 @@ fun EventDetailScreen(
                                     contentDescription = "Imagen de ${evento.title}",
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(360.dp)
+                                        .height(340.dp)
                                         .sharedElement(
                                             rememberSharedContentState(key = "image_${evento.id}"),
                                             animatedVisibilityScope = animatedVisibilityScope
@@ -145,7 +170,6 @@ fun EventDetailScreen(
                                     contentScale = ContentScale.Crop
                                 )
                             }
-                            // Gradiente superior para que se vean los iconos
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -153,87 +177,122 @@ fun EventDetailScreen(
                                     .background(
                                         Brush.verticalGradient(
                                             colors = listOf(
-                                                Color.Black.copy(alpha = 0.4f),
+                                                Color.Black.copy(alpha = 0.5f),
                                                 Color.Transparent
                                             )
                                         )
                                     )
                             )
                         }
-                        
+
                         GrecaTalavera()
-                        
+
                         Column(modifier = Modifier.padding(24.dp)) {
-                            Text(
-                                text = evento.title,
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Black,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            
-                            Spacer(modifier = Modifier.height(20.dp))
-                            
-                            InfoRow(icon = Icons.Rounded.CalendarToday, text = evento.date)
-                            Spacer(modifier = Modifier.height(12.dp))
-                            InfoRow(icon = Icons.Rounded.LocationOn, text = evento.location)
-
-                            Spacer(modifier = Modifier.height(32.dp))
-
-                            // Acciones principales
-                            Row(modifier = Modifier.fillMaxWidth()) {
-                                Button(
-                                    onClick = { 
-                                        if (notificationPermissionState == null || notificationPermissionState.status.isGranted) {
-                                            viewModel.programarRecordatorio(evento)
+                            // Metadatos: Medio y Ámbito
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Surface(
+                                    shape = PillShape,
+                                    color = if (evento.categoryTag == "COMARCA") {
+                                        MaterialTheme.colorScheme.tertiaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    }
+                                ) {
+                                    Text(
+                                        text = "${evento.sourceName} • ${evento.category}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (evento.categoryTag == "COMARCA") {
+                                            MaterialTheme.colorScheme.onTertiaryContainer
                                         } else {
-                                            notificationPermissionState.launchPermissionRequest()
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f).height(56.dp),
-                                    shape = RoundedCornerShape(16.dp),
-                                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-                                ) {
-                                    Icon(Icons.Rounded.NotificationsActive, null)
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(stringResource(R.string.btn_remind_me), fontWeight = FontWeight.Bold)
-                                }
-                                
-                                Spacer(modifier = Modifier.width(12.dp))
-                                
-                                OutlinedButton(
-                                    onClick = { 
-                                        val gmmIntentUri = Uri.parse("geo:0,0?q=${Uri.encode(evento.location + ", Talavera de la Reina")}")
-                                        val mapIntent = Intent(Intent.ACTION_VIEW, gmmIntentUri)
-                                        mapIntent.setPackage("com.google.android.apps.maps")
-                                        context.startActivity(mapIntent)
-                                    },
-                                    modifier = Modifier.weight(1f).height(56.dp),
-                                    shape = RoundedCornerShape(16.dp)
-                                ) {
-                                    Icon(Icons.Rounded.Map, null)
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(stringResource(R.string.btn_directions), fontWeight = FontWeight.Bold)
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        },
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
                                 }
                             }
-                            
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 32.dp))
-                            
+
+                            Spacer(modifier = Modifier.height(14.dp))
+
                             Text(
-                                text = "Sobre este evento",
+                                text = evento.title,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+
+                            Spacer(modifier = Modifier.height(18.dp))
+
+                            InfoRow(icon = Icons.Rounded.CalendarToday, text = evento.date)
+                            Spacer(modifier = Modifier.height(10.dp))
+                            InfoRow(icon = Icons.Rounded.LocationOn, text = evento.location)
+
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            // Botón de Apertura de Noticia Original en Web
+                            if (evento.sourceUrl.isNotBlank()) {
+                                Button(
+                                    onClick = { IntentUtils.openWebUrl(context, evento.sourceUrl) },
+                                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                                    shape = PillShape,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary
+                                    )
+                                ) {
+                                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Leer artículo completo en ${evento.sourceName}",
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(12.dp))
+                            }
+
+                            OutlinedButton(
+                                onClick = {
+                                    val gmmIntentUri = Uri.parse("geo:0,0?q=${Uri.encode(evento.location)}")
+                                    val mapIntent = Intent(Intent.ACTION_VIEW, gmmIntentUri).apply {
+                                        setPackage("com.google.android.apps.maps")
+                                    }
+                                    runCatching { context.startActivity(mapIntent) }.onFailure {
+                                        val browserIntent = Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse("https://www.google.com/maps/search/?api=1&query=${Uri.encode(evento.location)}")
+                                        )
+                                        context.startActivity(browserIntent)
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                shape = PillShape
+                            ) {
+                                Icon(Icons.Rounded.Map, null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Ver ubicación en mapa", fontWeight = FontWeight.Bold)
+                            }
+
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 24.dp))
+
+                            Text(
+                                text = "Resumen de la noticia",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.secondary
+                                color = MaterialTheme.colorScheme.primary
                             )
-                            
-                            Spacer(modifier = Modifier.height(16.dp))
-                            
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
                             Text(
                                 text = evento.description,
                                 style = MaterialTheme.typography.bodyLarge,
                                 lineHeight = 28.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            
+
                             Spacer(modifier = Modifier.height(innerPadding.calculateBottomPadding() + 40.dp))
                         }
                     }
@@ -247,26 +306,20 @@ fun EventDetailScreen(
 }
 
 @Composable
-fun InfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
+fun InfoRow(icon: ImageVector, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(8.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                icon, 
-                contentDescription = null, 
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-        Spacer(modifier = Modifier.width(16.dp))
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.secondary,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(modifier = Modifier.width(12.dp))
         Text(
-            text = text, 
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -278,16 +331,21 @@ fun EventDetailErrorContent(mensaje: String, onBack: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(Icons.Rounded.Error, null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.error)
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(mensaje, style = MaterialTheme.typography.titleLarge)
+        Text(
+            text = "Error al cargar la noticia",
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.error,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = mensaje,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Spacer(modifier = Modifier.height(24.dp))
-        Button(onClick = onBack) {
+        Button(onClick = onBack, shape = PillShape) {
             Text("Volver")
         }
     }
 }
-
-
-
-
