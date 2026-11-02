@@ -5,11 +5,16 @@ import com.google.android.gms.maps.model.LatLng
 /**
  * Zonas de la Guía Turística e Informativa de Talavera y su Comarca.
  */
-enum class ZonaGuia(val label: String, val emoji: String) {
-    TODAS("Todas", "🔥"),
-    TALAVERA_CIUDAD("Talavera", "🏙️"),
-    COMARCA_ESCAPADAS("Comarca", "🌄"),
-    NATURALEZA_TAJO("Naturaleza", "🌿")
+enum class ZonaGuia(
+    val label: String,
+    val emoji: String,
+    val centerCoords: LatLng,
+    val defaultZoom: Float
+) {
+    TODAS("Todas", "🔥", LatLng(39.9583, -4.8322), 11.0f),
+    TALAVERA_CIUDAD("Talavera", "🏙️", LatLng(39.9588, -4.8310), 14.3f),
+    COMARCA_ESCAPADAS("Comarca", "🌄", LatLng(39.9550, -4.9600), 10.2f),
+    NATURALEZA_TAJO("Naturaleza", "🌿", LatLng(40.0100, -4.8500), 10.3f)
 }
 
 /**
@@ -118,5 +123,32 @@ enum class PuntoInteres(
         narrador = "Maestra Bordadora",
         municipio = "Lagartera",
         zona = ZonaGuia.COMARCA_ESCAPADAS
+    ),
+    MuralesCeramicos(
+        id = "poi_murales",
+        titulo = "Ruta de los Murales Cerámicos",
+        descripcion = "Museo al aire libre único en Europa: grandes murales de azulejo creados por maestros ceramistas que narran la historia del Tajo, Las Mondas y los oficios.",
+        coords = LatLng(39.9598, -4.8280),
+        narrador = "Maestro Alfarero Contemporáneo",
+        municipio = "Talavera de la Reina",
+        zona = ZonaGuia.TALAVERA_CIUDAD
+    ),
+    PuenteReinaSofia(
+        id = "poi_puente_hierro",
+        titulo = "Puente Reina Sofía e Isla Grande",
+        descripcion = "El emblemático Puente de Hierro de 1908 junto al parque fluvial de la Isla Grande, pulmón verde de paseos y avistamiento de aves sobre el río Tajo.",
+        coords = LatLng(39.9565, -4.8272),
+        narrador = "Ingeniero de Caminos del Tajo",
+        municipio = "Talavera de la Reina",
+        zona = ZonaGuia.NATURALEZA_TAJO
+    ),
+    TeatrosHistoricos(
+        id = "poi_teatros",
+        titulo = "Teatros Victoria y Palenque",
+        descripcion = "Epicentro escénico de Talavera: desde la joya modernista del Teatro Victoria (1912) hasta el antiguo templo jesuita del siglo XVIII hoy Teatro Palenque.",
+        coords = LatLng(39.9591, -4.8318),
+        narrador = "Directora de Escena Local",
+        municipio = "Talavera de la Reina",
+        zona = ZonaGuia.TALAVERA_CIUDAD
     )
 }

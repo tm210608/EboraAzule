@@ -39,6 +39,11 @@ class CulturalRepositoryImpl @Inject constructor(
             defaultCategory = "COMARCA"
         ),
         NewsFeedConfig(
+            url = "https://www.lavozdeltajo.com/rss/ultimasNoticias/",
+            sourceName = "La Voz del Tajo",
+            defaultCategory = "CIUDAD"
+        ),
+        NewsFeedConfig(
             url = "https://www.lovetalavera.com/feed/",
             sourceName = "LOVE Talavera",
             defaultCategory = "CIUDAD"

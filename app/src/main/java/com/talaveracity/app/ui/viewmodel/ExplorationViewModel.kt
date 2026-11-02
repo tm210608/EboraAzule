@@ -17,6 +17,7 @@ import javax.inject.Inject
 
 data class ExploracionUiState(
     val puntoInteresSeleccionado: PuntoInteres? = null,
+    val puntoAudioActivo: PuntoInteres? = null,
     val selectedZona: ZonaGuia = ZonaGuia.TODAS,
     val estaReproduciendoAudio: Boolean = false,
     val progresoAudio: Float = 0f
@@ -71,19 +72,31 @@ class ExplorationViewModel @Inject constructor(
     }
 
     fun seleccionarPuntoInteres(punto: PuntoInteres?) {
-        detenerAudio()
+        if (punto == null) {
+            minimizarFichaPoi()
+            return
+        }
+        val cambiandoDePunto = _uiState.value.puntoAudioActivo != null &&
+                _uiState.value.puntoAudioActivo != punto
+        if (cambiandoDePunto) {
+            detenerAudio()
+        }
         _uiState.update {
-            it.copy(
-                puntoInteresSeleccionado = punto,
-                estaReproduciendoAudio = false,
-                progresoAudio = 0f
-            )
+            it.copy(puntoInteresSeleccionado = punto)
+        }
+    }
+
+    fun minimizarFichaPoi() {
+        _uiState.update {
+            it.copy(puntoInteresSeleccionado = null)
         }
     }
 
     fun conmutarAudio() {
         val actual = _uiState.value.estaReproduciendoAudio
-        val punto = _uiState.value.puntoInteresSeleccionado ?: return
+        val punto = _uiState.value.puntoInteresSeleccionado
+            ?: _uiState.value.puntoAudioActivo
+            ?: return
 
         if (actual) {
             detenerAudio()
@@ -93,7 +106,13 @@ class ExplorationViewModel @Inject constructor(
     }
 
     private fun reproducirAudio(punto: PuntoInteres) {
-        _uiState.update { it.copy(estaReproduciendoAudio = true, progresoAudio = 0.3f) }
+        _uiState.update {
+            it.copy(
+                puntoAudioActivo = punto,
+                estaReproduciendoAudio = true,
+                progresoAudio = 0.35f
+            )
+        }
         if (isTtsReady && tts != null) {
             val speechText = "${punto.titulo}, ${punto.municipio}. ${punto.descripcion}"
             tts?.speak(speechText, TextToSpeech.QUEUE_FLUSH, null, punto.id)
@@ -104,7 +123,13 @@ class ExplorationViewModel @Inject constructor(
         if (isTtsReady && tts != null) {
             tts?.stop()
         }
-        _uiState.update { it.copy(estaReproduciendoAudio = false, progresoAudio = 0f) }
+        _uiState.update {
+            it.copy(
+                puntoAudioActivo = null,
+                estaReproduciendoAudio = false,
+                progresoAudio = 0f
+            )
+        }
     }
 
     override fun onCleared() {

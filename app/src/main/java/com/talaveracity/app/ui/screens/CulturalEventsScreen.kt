@@ -3,6 +3,8 @@ package com.talaveracity.app.ui.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,22 +21,33 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,9 +56,11 @@ import com.talaveracity.app.domain.model.NewsCategoryFilter
 import com.talaveracity.app.ui.components.FloatingExpressiveNavBar
 import com.talaveracity.app.ui.components.NavSection
 import com.talaveracity.app.ui.components.NewsEditorialCard
+import com.talaveracity.app.ui.theme.ExpressiveMotion
 import com.talaveracity.app.ui.theme.PillShape
 import com.talaveracity.app.ui.viewmodel.EventosUiState
 import com.talaveracity.app.ui.viewmodel.EventsViewModel
+import com.talaveracity.app.util.IntentUtils
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -53,7 +68,9 @@ import java.util.Locale
 /**
  * Pantalla Principal Informativa de TalaveraCity ("Hoy").
  * Diseñada para consultar en segundos la actualidad diaria de Talavera de la Reina y su Comarca.
+ * Oculta suavemente la barra de navegación inferior al deslizar hacia abajo para no tapar noticias.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CulturalEventsScreen(
     viewModel: EventsViewModel,
@@ -62,50 +79,69 @@ fun CulturalEventsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val listState = rememberLazyListState()
+    var isNavBarVisible by rememberSaveable { mutableStateOf(true) }
 
-    Scaffold(
-        bottomBar = {
-            FloatingExpressiveNavBar(
-                currentSection = NavSection.HOY,
-                onSectionSelected = onNavigateSection
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-        ) {
-            when (val estado = uiState) {
-                is EventosUiState.Cargando -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
-                        color = MaterialTheme.colorScheme.primary
-                    )
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y < -8f) {
+                    isNavBarVisible = false
+                } else if (available.y > 8f) {
+                    isNavBarVisible = true
                 }
+                return Offset.Zero
+            }
+        }
+    }
 
-                is EventosUiState.Error -> {
-                    ErrorContent(
-                        mensaje = estado.mensaje,
-                        onRetry = { viewModel.recargarTodo() },
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                }
+    val isAtTop by remember {
+        derivedStateOf {
+            listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset <= 10
+        }
+    }
+    val showNavBar = isNavBarVisible || isAtTop
 
-                is EventosUiState.Exito -> {
-                    val heroNews = estado.noticiasOficiales.firstOrNull()
-                    val comarcaNews = estado.noticiasOficiales.find { it.categoryTag == "COMARCA" }
-                        ?: estado.noticiasOficiales.getOrNull(1)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+    ) {
+        when (val estado = uiState) {
+            is EventosUiState.Cargando -> {
+                ExpressiveBentoShimmer()
+            }
 
-                    val isDefaultView = estado.searchQuery.isBlank() &&
-                            estado.selectedFilter == NewsCategoryFilter.TODO
+            is EventosUiState.Error -> {
+                ErrorContent(
+                    mensaje = estado.mensaje,
+                    onRetry = { viewModel.recargarTodo() },
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
 
+            is EventosUiState.Exito -> {
+                val heroNews = estado.noticiasOficiales.firstOrNull()
+                val comarcaNews = estado.noticiasOficiales.find { it.categoryTag == "COMARCA" }
+                    ?: estado.noticiasOficiales.getOrNull(1)
+
+                val isDefaultView = estado.searchQuery.isBlank() &&
+                        estado.selectedFilter == NewsCategoryFilter.TODO
+
+                PullToRefreshBox(
+                    isRefreshing = estado.isRefreshing,
+                    onRefresh = { viewModel.recargarTodo() },
+                    modifier = Modifier.fillMaxSize()
+                ) {
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
+                        state = listState,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .nestedScroll(nestedScrollConnection),
                         contentPadding = PaddingValues(
                             top = 8.dp,
-                            bottom = innerPadding.calculateBottomPadding() + 90.dp
+                            bottom = 110.dp
                         ),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
@@ -133,8 +169,20 @@ fun CulturalEventsScreen(
                             )
                         }
 
-                        // Bento Grid Diario (visible en portada inicial sin búsqueda)
+                        // Bento Grid Diario + Pulso Diario (visible en portada inicial sin búsqueda)
                         if (isDefaultView && estado.noticiasOficiales.isNotEmpty()) {
+                            item {
+                                DailyPulseBar(
+                                    onPharmaciesClick = {
+                                        IntentUtils.openWebUrl(
+                                            context,
+                                            "https://www.coftoledo.com/guardias.asp"
+                                        )
+                                    },
+                                    onTajoGuideClick = { onNavigateSection(NavSection.MAPA) },
+                                    onAgendaClick = { viewModel.seleccionarFiltro(NewsCategoryFilter.AGENDA) }
+                                )
+                            }
                             item {
                                 BentoDailySummary(
                                     heroNews = heroNews,
@@ -180,13 +228,34 @@ fun CulturalEventsScreen(
                                     onSaveToggle = { viewModel.conmutarGuardadoEvento(noticia) },
                                     onClick = { onEventClick(noticia.id) },
                                     context = context,
-                                    modifier = Modifier.padding(horizontal = 20.dp)
-                                )
+                                    modifier = Modifier
+                                        .animateItem()
+                                        .padding(horizontal = 20.dp)
+                                    )
                             }
                         }
                     }
                 }
             }
+        }
+
+        // Barra Flotante de Navegación M3 Expressive con animación de auto-ocultación al deslizar
+        AnimatedVisibility(
+            visible = showNavBar,
+            enter = slideInVertically(
+                initialOffsetY = { it },
+                animationSpec = ExpressiveMotion.SnappyOffsetSpring
+            ) + fadeIn(),
+            exit = slideOutVertically(
+                targetOffsetY = { it },
+                animationSpec = ExpressiveMotion.SnappyOffsetSpring
+            ) + fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
+            FloatingExpressiveNavBar(
+                currentSection = NavSection.HOY,
+                onSectionSelected = onNavigateSection
+            )
         }
     }
 }
@@ -260,71 +329,6 @@ private fun TopHeaderBar(
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun EmptyFilteredState(
-    onResetClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 32.dp, vertical = 40.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Sin noticias para este filtro",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "No hemos encontrado noticias que coincidan con la búsqueda o categoría seleccionada.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(18.dp))
-        Button(
-            onClick = onResetClick,
-            shape = PillShape
-        ) {
-            Text("Ver todas las noticias")
-        }
-    }
-}
-
-@Composable
-private fun ErrorContent(
-    mensaje: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier.padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "No se pudieron cargar las noticias",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.error
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = mensaje,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        Button(
-            onClick = onRetry,
-            shape = PillShape
-        ) {
-            Text("Reintentar")
         }
     }
 }

@@ -50,7 +50,7 @@ fun SplashScreen(
         }
         
         // Tiempo de espera para la narrativa visual
-        delay(2500)
+        delay(900)
         
         // Ejecutar el callback de navegación
         onTimeout()
@@ -91,7 +91,7 @@ fun SplashScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "EA",
+                        "TC",
                         color = Color.White,
                         style = MaterialTheme.typography.displayMedium,
                         fontWeight = FontWeight.Black

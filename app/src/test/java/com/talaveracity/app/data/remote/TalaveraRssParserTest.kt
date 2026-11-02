@@ -41,10 +41,44 @@ class TalaveraRssParserTest {
         assertTrue(item.title.contains("Cazalegas"))
         assertEquals("https://www.lavozdeltajo.com/fotos/12345/cazalegas.jpg", item.imageUrl)
         assertEquals("COMARCA", item.categoryTag)
+        assertEquals("Cazalegas", item.location)
         assertEquals("La Voz del Tajo", item.sourceName)
         assertTrue(item.description.contains("El embalse de Cazalegas"))
         // Comprueba que se eliminó el footer de WP
         assertTrue(!item.description.contains("aparece primero en"))
+    }
+
+    @Test
+    fun `parse prioriza content encoded multiparrafo para Modo Lectura y detecta pueblo de comarca`() {
+        val xml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+                <channel>
+                    <title>Cover Talavera</title>
+                    <item>
+                        <title>Las Jornadas Medievales de Oropesa baten r&eacute;cord de visitantes</title>
+                        <link>https://www.covertalavera.com/jornadas-medievales-oropesa/</link>
+                        <description><![CDATA[<p>Resumen corto de Oropesa.</p>]]></description>
+                        <content:encoded><![CDATA[<p>Primer p&aacute;rrafo sobre el Castillo de Oropesa y sus mercados medievales.</p><p>Segundo p&aacute;rrafo con el programa completo de pasacalles, torneos a caballo y artesan&iacute;a en la Campana de Oropesa.</p>]]></content:encoded>
+                        <pubDate>Thu, 29 Oct 2026 12:00:00 +0100</pubDate>
+                    </item>
+                </channel>
+            </rss>
+        """.trimIndent()
+
+        val items = parser.parse(
+            inputStream = ByteArrayInputStream(xml.toByteArray(Charsets.UTF_8)),
+            sourceName = "Cover Talavera",
+            defaultCategory = "CIUDAD"
+        )
+
+        assertEquals(1, items.size)
+        val item = items.first()
+        assertEquals("COMARCA", item.categoryTag)
+        assertEquals("Oropesa", item.location)
+        assertTrue(item.description.contains("Primer párrafo"))
+        assertTrue(item.description.contains("\n\nSegundo párrafo"))
+        assertTrue(item.readingTimeMinutes >= 1)
     }
 
     @Test

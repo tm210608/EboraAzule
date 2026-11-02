@@ -22,17 +22,56 @@ class TalaveraRssParser {
         private const val DEFAULT_IMAGE =
             "https://images.unsplash.com/photo-1543783230-050414a6003b?auto=format&fit=crop&q=80&w=1200"
 
-        private val COMARCA_KEYWORDS = listOf(
-            "cazalegas", "pepino", "mejorada", "segurilla", "oropesa", "lagartera",
-            "calera y chozas", "calera", "chozas", "velada", "cebolla", "castillo de bayuela",
-            "bayuela", "real de san vicente", "san vicente", "hinojosa de san vicente",
-            "hinojosa", "navamorcuende", "almendral de la cañada", "sotillo de las palomas",
-            "marrupe", "cardiel de los montes", "belvís de la jara", "belvis", "los navalmorales",
-            "navalmorales", "los navalucillos", "navalucillos", "alcaudete de la jara",
-            "alcaudete", "la nava de ricomalillo", "alcolea de tajo", "alcolea",
-            "puente del arzobispo", "aldeanueva de barbarroya", "espinoso del rey",
-            "torrico", "valdeverdeja", "parrillas", "herreruela", "caleruela",
-            "calzada de oropesa", "la jara", "sierra de san vicente", "campana de oropesa", "comarca"
+        private val MUNICIPIOS_COMARCA = linkedMapOf(
+            "cazalegas" to "Cazalegas",
+            "pepino" to "Pepino",
+            "mejorada" to "Mejorada",
+            "segurilla" to "Segurilla",
+            "calzada de oropesa" to "Calzada de Oropesa",
+            "oropesa" to "Oropesa",
+            "lagartera" to "Lagartera",
+            "calera y chozas" to "Calera y Chozas",
+            "velada" to "Velada",
+            "cebolla" to "Cebolla",
+            "castillo de bayuela" to "Castillo de Bayuela",
+            "real de san vicente" to "El Real de San Vicente",
+            "hinojosa de san vicente" to "Hinojosa de San Vicente",
+            "navamorcuende" to "Navamorcuende",
+            "almendral de la cañada" to "Almendral de la Cañada",
+            "sotillo de las palomas" to "Sotillo de las Palomas",
+            "marrupe" to "Marrupe",
+            "cervera de los montes" to "Cervera de los Montes",
+            "cardiel de los montes" to "Cardiel de los Montes",
+            "belvís de la jara" to "Belvís de la Jara",
+            "belvis de la jara" to "Belvís de la Jara",
+            "los navalmorales" to "Los Navalmorales",
+            "los navalucillos" to "Los Navalucillos",
+            "alcaudete de la jara" to "Alcaudete de la Jara",
+            "la nava de ricomalillo" to "La Nava de Ricomalillo",
+            "alcolea de tajo" to "Alcolea de Tajo",
+            "puente del arzobispo" to "El Puente del Arzobispo",
+            "aldeanueva de barbarroya" to "Aldeanueva de Barbarroya",
+            "espinoso del rey" to "Espinoso del Rey",
+            "torrico" to "Torrico",
+            "valdeverdeja" to "Valdeverdeja",
+            "parrillas" to "Parrillas",
+            "herreruela" to "Herreruela de Oropesa",
+            "caleruela" to "Caleruela",
+            "la pueblanueva" to "La Pueblanueva",
+            "las herencias" to "Las Herencias",
+            "san bartolomé de las abiertas" to "San Bartolomé de las Abiertas",
+            "santa ana de pusa" to "Santa Ana de Pusa",
+            "montearagón" to "Montearagón",
+            "gamonal" to "Gamonal",
+            "talavera la nueva" to "Talavera la Nueva",
+            "sierra de san vicente" to "Sierra de San Vicente",
+            "la jara" to "Comarca de La Jara",
+            "campana de oropesa" to "Campana de Oropesa"
+        )
+
+        private val COMARCA_KEYWORDS = MUNICIPIOS_COMARCA.keys + listOf(
+            "calera", "chozas", "bayuela", "san vicente", "hinojosa",
+            "belvis", "navalmorales", "navalucillos", "alcaudete", "alcolea", "comarca"
         )
 
         private val SPORTS_KEYWORDS = listOf(
@@ -157,8 +196,9 @@ class TalaveraRssParser {
             imageUrl = DEFAULT_IMAGE
         }
 
-        val sourceText = if (rawDescription.isNotBlank()) rawDescription else rawContent
-        val cleanDescription = cleanHtml(sourceText)
+        val cleanDesc = cleanHtml(rawDescription)
+        val cleanContent = cleanHtml(rawContent)
+        val cleanDescription = if (cleanContent.length > cleanDesc.length) cleanContent else cleanDesc
 
         val (formattedDate, timestamp) = parseDate(rawPubDate)
 
@@ -169,13 +209,19 @@ class TalaveraRssParser {
             defaultCategory = defaultCategory
         )
 
+        val resolvedLocation = resolveLocation(
+            title = title,
+            description = cleanDescription,
+            finalCategory = finalCategory
+        )
+
         val id = if (link.isNotBlank()) link else title.hashCode().toString()
 
         return CulturalEvent(
             id = id,
             title = decodeHtmlEntities(title.trim()),
             date = formattedDate,
-            location = if (finalCategory == "COMARCA") "Comarca de Talavera" else "Talavera de la Reina",
+            location = resolvedLocation,
             imageUrl = imageUrl,
             description = cleanDescription,
             sourceName = sourceName,
@@ -213,9 +259,31 @@ class TalaveraRssParser {
     fun cleanHtml(html: String): String {
         if (html.isBlank()) return ""
         var text = WP_FOOTER_PATTERN.matcher(html).replaceAll("")
+        // Preservar saltos de párrafo para Modo Lectura In-App
+        text = text.replace(Regex("(?i)</p>|</div>|</h[1-6]>|</li>|<br\\s*/?>"), "\n\n")
         text = text.replace(Regex("<[^>]*>"), " ")
         text = decodeHtmlEntities(text)
-        return text.replace(Regex("\\s+"), " ").trim()
+        return text
+            .split(Regex("\n\\s*\n+"))
+            .map { paragraph -> paragraph.replace(Regex("\\s+"), " ").trim() }
+            .filter { it.isNotBlank() && !it.startsWith("La entrada ", ignoreCase = true) }
+            .joinToString("\n\n")
+    }
+
+    fun resolveLocation(
+        title: String,
+        description: String,
+        finalCategory: String
+    ): String {
+        val lowerTitle = title.lowercase(Locale.ROOT)
+        for ((keyword, displayName) in MUNICIPIOS_COMARCA) {
+            if (lowerTitle.contains(keyword)) return displayName
+        }
+        val lowerDesc = description.lowercase(Locale.ROOT)
+        for ((keyword, displayName) in MUNICIPIOS_COMARCA) {
+            if (lowerDesc.contains(keyword)) return displayName
+        }
+        return if (finalCategory == "COMARCA") "Comarca de Talavera" else "Talavera de la Reina"
     }
 
     fun decodeHtmlEntities(input: String): String {

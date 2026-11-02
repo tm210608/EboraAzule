@@ -15,12 +15,13 @@ class ExplorationViewModelTest {
     private val application: Application = mockk(relaxed = true)
 
     @Test
-    fun `estado inicial no tiene punto seleccionado y zona es TODAS`() {
+    fun `estado inicial no tiene punto seleccionado y zona es TODAS con 13 lugares`() {
         val state = ExploracionUiState()
         assertNull(state.puntoInteresSeleccionado)
+        assertNull(state.puntoAudioActivo)
         assertEquals(ZonaGuia.TODAS, state.selectedZona)
         assertFalse(state.estaReproduciendoAudio)
-        assertEquals(10, state.puntosFiltrados.size)
+        assertEquals(13, state.puntosFiltrados.size)
     }
 
     @Test
@@ -35,7 +36,7 @@ class ExplorationViewModelTest {
     }
 
     @Test
-    fun `cuando se filtra por TALAVERA_CIUDAD devuelve los monumentos urbanos`() {
+    fun `cuando se filtra por TALAVERA_CIUDAD devuelve los monumentos urbanos incluyendo Murales y Teatros`() {
         val state = ExploracionUiState(selectedZona = ZonaGuia.TALAVERA_CIUDAD)
         val ciudadList = state.puntosFiltrados
 
@@ -43,5 +44,7 @@ class ExplorationViewModelTest {
         assertTrue(ciudadList.all { it.zona == ZonaGuia.TALAVERA_CIUDAD })
         assertTrue(ciudadList.any { it.id == "poi_puente" })
         assertTrue(ciudadList.any { it.id == "poi_basilica" })
+        assertTrue(ciudadList.any { it.id == "poi_murales" })
+        assertTrue(ciudadList.any { it.id == "poi_teatros" })
     }
 }

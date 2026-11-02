@@ -2,6 +2,8 @@ package com.talaveracity.app.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import android.speech.tts.TextToSpeech
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -46,8 +48,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -65,6 +73,7 @@ import com.talaveracity.app.ui.theme.PillShape
 import com.talaveracity.app.ui.viewmodel.EventDetailUiState
 import com.talaveracity.app.ui.viewmodel.EventDetailViewModel
 import com.talaveracity.app.util.IntentUtils
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
@@ -77,6 +86,23 @@ fun EventDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var fontScale by rememberSaveable { mutableFloatStateOf(1.0f) }
+    var isSpeaking by remember { mutableStateOf(false) }
+    var ttsEngine by remember { mutableStateOf<TextToSpeech?>(null) }
+
+    DisposableEffect(context) {
+        var engine: TextToSpeech? = null
+        engine = TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                engine?.language = Locale.forLanguageTag("es-ES")
+            }
+        }
+        ttsEngine = engine
+        onDispose {
+            engine?.stop()
+            engine?.shutdown()
+        }
+    }
 
     LaunchedEffect(eventId) {
         viewModel.loadEvent(eventId)
@@ -275,10 +301,42 @@ fun EventDetailScreen(
                                 Text("Ver ubicación en mapa", fontWeight = FontWeight.Bold)
                             }
 
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 24.dp))
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 20.dp))
+
+                            ReaderModeToolbar(
+                                readingTimeMinutes = evento.readingTimeMinutes,
+                                isSpeaking = isSpeaking,
+                                onToggleSpeak = {
+                                    if (isSpeaking) {
+                                        ttsEngine?.stop()
+                                        isSpeaking = false
+                                    } else {
+                                        val speechText = "${evento.title}. ${evento.description}"
+                                        ttsEngine?.speak(
+                                            speechText,
+                                            TextToSpeech.QUEUE_FLUSH,
+                                            null,
+                                            "news_${evento.id}"
+                                        )
+                                        isSpeaking = true
+                                    }
+                                },
+                                onDecreaseFont = { fontScale = (fontScale - 0.1f).coerceAtLeast(0.85f) },
+                                onIncreaseFont = { fontScale = (fontScale + 0.1f).coerceAtMost(1.4f) },
+                                onRemindClick = {
+                                    viewModel.programarRecordatorio(evento)
+                                    Toast.makeText(
+                                        context,
+                                        "🔔 Recordatorio activado para ${evento.title}",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            )
+
+                            Spacer(modifier = Modifier.height(18.dp))
 
                             Text(
-                                text = "Resumen de la noticia",
+                                text = "Artículo en Modo Lectura",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
@@ -286,12 +344,20 @@ fun EventDetailScreen(
 
                             Spacer(modifier = Modifier.height(12.dp))
 
-                            Text(
-                                text = evento.description,
-                                style = MaterialTheme.typography.bodyLarge,
-                                lineHeight = 28.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            val paragraphs = remember(evento.description) {
+                                evento.description.split("\n\n").filter { it.isNotBlank() }
+                            }
+                            paragraphs.forEach { paragraph ->
+                                Text(
+                                    text = paragraph,
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        fontSize = (17f * fontScale).sp,
+                                        lineHeight = (27f * fontScale).sp
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.height(14.dp))
+                            }
 
                             Spacer(modifier = Modifier.height(innerPadding.calculateBottomPadding() + 40.dp))
                         }
@@ -301,51 +367,6 @@ fun EventDetailScreen(
                     EventDetailErrorContent(mensaje = estado.mensaje, onBack = onBack)
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun InfoRow(icon: ImageVector, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-@Composable
-fun EventDetailErrorContent(mensaje: String, onBack: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = "Error al cargar la noticia",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.error,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = mensaje,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        Button(onClick = onBack, shape = PillShape) {
-            Text("Volver")
         }
     }
 }

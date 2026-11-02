@@ -33,4 +33,10 @@ data class CulturalEvent(
 ) {
     val category: String
         get() = if (categoryTag.isNotBlank()) categoryTag else location
+
+    val readingTimeMinutes: Int
+        get() {
+            val words = description.trim().split(Regex("\\s+")).count { it.isNotBlank() }
+            return maxOf(1, (words + 179) / 180)
+        }
 }

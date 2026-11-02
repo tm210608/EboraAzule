@@ -50,6 +50,7 @@ class EventWidgetProvider : AppWidgetProvider() {
             PendingIntent.FLAG_IMMUTABLE
         )
         views.setOnClickPendingIntent(R.id.widget_title, pendingIntent)
+        views.setOnClickPendingIntent(R.id.widget_event_name, pendingIntent)
 
         val entryPoint = EntryPointAccessors.fromApplication(
             context.applicationContext,
@@ -60,17 +61,21 @@ class EventWidgetProvider : AppWidgetProvider() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val result = repository.getEvents()
-                val event = result.getOrNull()?.firstOrNull()
+                val newsResult = repository.getOfficialNews()
+                val event = newsResult.getOrNull()?.firstOrNull()
+                    ?: repository.getEvents().getOrNull()?.firstOrNull()
 
                 if (event != null) {
                     views.setTextViewText(R.id.widget_event_name, event.title)
-                    views.setTextViewText(R.id.widget_event_date, event.date)
+                    views.setTextViewText(
+                        R.id.widget_event_date,
+                        "${event.sourceName} • ${event.location} • ${event.date}"
+                    )
                 } else {
-                    views.setTextViewText(R.id.widget_event_name, "No hay eventos próximos")
-                    views.setTextViewText(R.id.widget_event_date, "")
+                    views.setTextViewText(R.id.widget_event_name, "Actualidad de Talavera y Comarca")
+                    views.setTextViewText(R.id.widget_event_date, "Toca para abrir TalaveraCity")
                 }
-                
+
                 appWidgetManager.updateAppWidget(appWidgetId, views)
             } finally {
                 pendingResult.finish()

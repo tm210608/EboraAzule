@@ -81,18 +81,26 @@ fun NewsEditorialCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val badgeLabel = if (news.categoryTag == "COMARCA") {
+                            "${news.sourceName} • 📍 ${news.location}"
+                        } else {
+                            "${news.sourceName} • ${news.category}"
+                        }
                         Surface(
                             shape = PillShape,
                             color = if (news.categoryTag == "COMARCA") {
                                 MaterialTheme.colorScheme.tertiaryContainer
                             } else {
                                 MaterialTheme.colorScheme.primaryContainer
-                            }
+                            },
+                            modifier = Modifier.weight(1f, fill = false)
                         ) {
                             Text(
-                                text = "${news.sourceName} • ${news.category}",
+                                text = badgeLabel,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 color = if (news.categoryTag == "COMARCA") {
                                     MaterialTheme.colorScheme.onTertiaryContainer
                                 } else {
@@ -104,7 +112,7 @@ fun NewsEditorialCard(
 
                         IconButton(
                             onClick = onSaveToggle,
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(36.dp)
                         ) {
                             Icon(
                                 imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
@@ -155,7 +163,7 @@ fun NewsEditorialCard(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = news.date,
+                        text = "${news.date} • ⏱️ ${news.readingTimeMinutes} min",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
