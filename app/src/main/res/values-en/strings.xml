@@ -1,16 +1,22 @@
 <resources>
-    <string name="app_name">TalaveraCity</string>
-    <string name="city_name">Talavera de la Reina</string>
+    <string name="app_name">TalaGo</string>
+    <string name="brand_name">TalaGo</string>
+    <string name="city_name">Talavera &amp; Comarca</string>
 
-    <!-- Splash & Welcome -->
+    <!-- Greetings & M3 Expressive Bento Welcome -->
     <string name="greeting_morning">Good morning!</string>
     <string name="greeting_afternoon">Good afternoon!</string>
     <string name="greeting_night">Good evening!</string>
-    <string name="welcome_desc_morning">Start your route through the pottery workshops with the dawn light.</string>
-    <string name="welcome_desc_afternoon">Discover the secrets of the walls under the sun of Talavera.</string>
-    <string name="welcome_desc_night">The city lights up. Walk through stories and legends of ceramics.</string>
-    <string name="btn_explore">Explore Heritage</string>
-    <string name="btn_continue">Continue the Journey</string>
+    <string name="welcome_headline">Your daily pulse of Talavera &amp; Comarca</string>
+    <string name="welcome_subtitle">Local news every day, regional audio-guided map and offline reading in a fast, clean guide.</string>
+    <string name="bento_news_title">Unified Daily Press</string>
+    <string name="bento_news_desc">La Voz del Tajo, LOVE Talavera and Cover Talavera together in one clean feed.</string>
+    <string name="bento_map_title">City &amp; Comarca Map</string>
+    <string name="bento_map_desc">Heritage sites, Sierra de San Vicente, La Jara and audio guides.</string>
+    <string name="bento_offline_title">Offline Reading</string>
+    <string name="bento_offline_desc">Save news and agenda to browse without signal.</string>
+    <string name="btn_start_now">Start now</string>
+    <string name="btn_explore_map">Explore Map</string>
 
     <!-- Access Screen -->
     <string name="access_title">Explore Your Surroundings</string>
@@ -31,16 +37,12 @@
     <string name="btn_directions">Directions</string>
     <string name="poi_type">Historical Heritage</string>
 
-    <!-- Notifications -->
+    <!-- Notifications & Share -->
     <string name="btn_share">Share</string>
     <string name="btn_remind_me">Remind me</string>
+    <string name="share_footer">Shared from TalaGo</string>
     <string name="notification_title">Event Reminder</string>
     <string name="notification_desc">Don\'t miss this event today!</string>
     <string name="perm_notif_title">Notification Permission</string>
     <string name="perm_notif_desc">We need permission to send you reminders for your favorite events.</string>
 </resources>
-
-
-
-
-

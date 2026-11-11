@@ -10,8 +10,8 @@
         android:id="@+id/widget_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="TalaveraCity"
-        android:textColor="#0047AB"
+        android:text="@string/app_name"
+        android:textColor="#0052CC"
         android:textSize="14sp"
         android:textStyle="bold" />
 

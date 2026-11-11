@@ -1,16 +1,22 @@
 <resources>
-    <string name="app_name">TalaveraCity</string>
-    <string name="city_name">Talavera de la Reina</string>
+    <string name="app_name">TalaGo</string>
+    <string name="brand_name">TalaGo</string>
+    <string name="city_name">Talavera y su Comarca</string>
 
-    <!-- Splash & Welcome -->
+    <!-- Saludos y Bienvenida Bento M3 Expressive -->
     <string name="greeting_morning">¡Buenos días!</string>
     <string name="greeting_afternoon">¡Buenas tardes!</string>
     <string name="greeting_night">¡Buenas noches!</string>
-    <string name="welcome_desc_morning">Comienza tu ruta por los talleres de alfarería con la luz del alba.</string>
-    <string name="welcome_desc_afternoon">Descubre los secretos de las murallas bajo el sol de Talavera.</string>
-    <string name="welcome_desc_night">La ciudad se ilumina. Pasea entre historias y leyendas de cerámica.</string>
-    <string name="btn_explore">Explorar Patrimonio</string>
-    <string name="btn_continue">Continuar el Viaje</string>
+    <string name="welcome_headline">Tu pulso diario de Talavera y Comarca</string>
+    <string name="welcome_subtitle">Actualidad local al día, mapa comarcal con audio-guías y lectura sin cobertura en una app ligera.</string>
+    <string name="bento_news_title">Prensa diaria unificada</string>
+    <string name="bento_news_desc">La Voz del Tajo, LOVE Talavera y Cover Talavera en un solo vistazo limpio.</string>
+    <string name="bento_map_title">Mapa y Comarca</string>
+    <string name="bento_map_desc">Ciudad, Sierra de San Vicente, La Jara y audio-guías.</string>
+    <string name="bento_offline_title">Lectura sin cobertura</string>
+    <string name="bento_offline_desc">Guarda noticias y agenda para consultar offline.</string>
+    <string name="btn_start_now">Empezar ahora</string>
+    <string name="btn_explore_map">Explorar el Mapa</string>
 
     <!-- Access Screen -->
     <string name="access_title">Explora tu Entorno</string>
@@ -31,17 +37,13 @@
     <string name="btn_directions">Cómo llegar</string>
     <string name="poi_type">Patrimonio Histórico</string>
 
-    <!-- Notifications -->
+    <!-- Notifications & Share -->
     <string name="btn_share">Compartir</string>
     <string name="btn_remind_me">Recordarme</string>
+    <string name="share_footer">Compartido desde TalaGo</string>
     <string name="notification_title">Recordatorio de Evento</string>
     <string name="notification_desc">¡No te pierdas este evento hoy!</string>
     <string name="perm_notif_title">Permiso de Notificación</string>
     <string name="perm_notif_desc">Necesitamos permiso para enviarte recordatorios de tus eventos favoritos.</string>
     <string name="google_maps_key">YOUR_KEY_HERE</string>
 </resources>
-
-
-
-
-

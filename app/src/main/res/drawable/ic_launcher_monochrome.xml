@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Sol alfarero monocromo separado limpiamente del pretil -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M44,45.5 A10,10 0 0,1 64,45.5 Z" />
+
+    <!-- Silueta puente romano con arcadas -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M27,50 C27,48.5 28.2,47.5 29.7,47.5 L78.3,47.5 C79.8,47.5 81,48.5 81,50 L81,70 L74.5,70 L74.5,61 C74.5,56.3 70.7,52.5 66,52.5 C61.3,52.5 57.5,56.3 57.5,61 L57.5,70 L50.5,70 L50.5,61 C50.5,56.3 46.7,52.5 42,52.5 C37.3,52.5 33.5,56.3 33.5,61 L33.5,70 L27,70 Z" />
+
+    <!-- Onda río Tajo -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,76 C35,72 41,79 48,76 C55,73 61,79 68,76 C73,74 77,75.5 80,76.5"
+        android:strokeWidth="3.2"
+        android:strokeColor="#000000"
+        android:strokeLineCap="round" />
+</vector>

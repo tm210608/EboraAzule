@@ -63,11 +63,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.talaveracity.app.R
 import com.talaveracity.app.ui.components.GrecaTalavera
 import com.talaveracity.app.ui.theme.PillShape
 import com.talaveracity.app.ui.viewmodel.EventDetailUiState
@@ -123,6 +125,7 @@ fun EventDetailScreen(
                     }
                 },
                 actions = {
+                    val shareFooter = stringResource(R.string.share_footer)
                     if (uiState is EventDetailUiState.Exito) {
                         val estado = uiState as EventDetailUiState.Exito
                         Row(modifier = Modifier.padding(end = 8.dp)) {
@@ -135,7 +138,7 @@ fun EventDetailScreen(
                                         if (estado.evento.sourceUrl.isNotBlank()) {
                                             append("Leer más en ${estado.evento.sourceName}: ${estado.evento.sourceUrl}\n\n")
                                         }
-                                        append("Compartido desde TalaveraCity")
+                                        append(shareFooter)
                                     }
                                     val sendIntent = Intent().apply {
                                         action = Intent.ACTION_SEND

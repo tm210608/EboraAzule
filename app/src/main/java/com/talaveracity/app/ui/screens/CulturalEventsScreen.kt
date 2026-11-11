@@ -31,7 +31,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -44,11 +43,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,17 +55,19 @@ import com.talaveracity.app.domain.model.NewsCategoryFilter
 import com.talaveracity.app.ui.components.FloatingExpressiveNavBar
 import com.talaveracity.app.ui.components.NavSection
 import com.talaveracity.app.ui.components.NewsEditorialCard
+import com.talaveracity.app.ui.components.TalaGoBrandLockup
+import com.talaveracity.app.ui.components.resolveGreetingSlot
 import com.talaveracity.app.ui.theme.ExpressiveMotion
-import com.talaveracity.app.ui.theme.PillShape
 import com.talaveracity.app.ui.viewmodel.EventosUiState
 import com.talaveracity.app.ui.viewmodel.EventsViewModel
 import com.talaveracity.app.util.IntentUtils
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
 /**
- * Pantalla Principal Informativa de TalaveraCity ("Hoy").
+ * Pantalla Principal Informativa de TalaGo ("Hoy").
  * Diseñada para consultar en segundos la actualidad diaria de Talavera de la Reina y su Comarca.
  * Oculta suavemente la barra de navegación inferior al deslizar hacia abajo para no tapar noticias.
  */
@@ -266,8 +267,11 @@ private fun TopHeaderBar(
     onRefreshClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val dateFormat = SimpleDateFormat("EEEE, d 'de' MMMM", Locale.forLanguageTag("es-ES"))
-    val todayText = dateFormat.format(Date()).replaceFirstChar { it.uppercase() }
+    val calendar = remember { Calendar.getInstance() }
+    val greetingSlot = remember { resolveGreetingSlot(calendar.get(Calendar.HOUR_OF_DAY)) }
+    val dateFormat = remember { SimpleDateFormat("EEEE, d 'de' MMMM", Locale.forLanguageTag("es-ES")) }
+    val todayText = remember { dateFormat.format(Date()).replaceFirstChar { it.uppercase() } }
+    val greetingText = stringResource(greetingSlot.greetingRes)
 
     Row(
         modifier = modifier
@@ -276,37 +280,18 @@ private fun TopHeaderBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = todayText,
+                text = "${greetingSlot.emoji} $greetingText · $todayText",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
-            Spacer(modifier = Modifier.height(2.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    shape = PillShape,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "TC",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Black,
-                            color = Color.White
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "TalaveraCity",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            }
+            Spacer(modifier = Modifier.height(4.dp))
+            TalaGoBrandLockup(
+                emblemSize = 30.dp,
+                textStyle = MaterialTheme.typography.headlineMedium
+            )
         }
 
         IconButton(

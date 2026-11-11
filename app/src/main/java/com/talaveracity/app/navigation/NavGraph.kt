@@ -1,24 +1,50 @@
 package com.talaveracity.app.navigation
 
-import androidx.compose.animation.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.talaveracity.app.ui.components.NavSection
-import com.talaveracity.app.ui.screens.*
-import com.talaveracity.app.ui.viewmodel.*
+import com.talaveracity.app.ui.screens.CulturalEventsScreen
+import com.talaveracity.app.ui.screens.EventDetailScreen
+import com.talaveracity.app.ui.screens.ExplorationScreen
+import com.talaveracity.app.ui.screens.SavedNewsScreen
+import com.talaveracity.app.ui.screens.SplashScreen
+import com.talaveracity.app.ui.screens.WelcomeScreen
+import com.talaveracity.app.ui.viewmodel.EventDetailViewModel
+import com.talaveracity.app.ui.viewmodel.EventsViewModel
+import com.talaveracity.app.ui.viewmodel.ExplorationViewModel
+import com.talaveracity.app.ui.viewmodel.SavedViewModel
+import com.talaveracity.app.ui.viewmodel.StartupDestination
+import com.talaveracity.app.ui.viewmodel.StartupViewModel
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun TalaveraCityNavGraph(
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
     val backStack = rememberNavBackStack(Route.Splash)
+    val startupViewModel: StartupViewModel = hiltViewModel()
+    val startupState by startupViewModel.uiState.collectAsStateWithLifecycle()
+
+    fun replaceBackStack(vararg routes: Route) {
+        val targets = routes.toList()
+        if (targets.isEmpty()) return
+        backStack.addAll(targets)
+        while (backStack.size > targets.size) {
+            backStack.removeAt(0)
+        }
+    }
 
     fun navigateToSection(targetSection: NavSection) {
         val currentRoute = backStack.lastOrNull()
@@ -45,7 +71,7 @@ fun TalaveraCityNavGraph(
             }
         }
     }
-    
+
     SharedTransitionLayout {
         NavDisplay(
             backStack = backStack,
@@ -59,16 +85,51 @@ fun TalaveraCityNavGraph(
                         exit = fadeOut()
                     ) {
                         SplashScreen(
-                            onTimeout = { 
-                                backStack.removeAt(0)
-                                backStack.add(Route.CulturalEvents) 
+                            resolvedDestination = startupState.resolvedDestination,
+                            onDestinationResolved = { destination ->
+                                when (destination) {
+                                    StartupDestination.WELCOME -> replaceBackStack(Route.Welcome)
+                                    StartupDestination.MAP -> replaceBackStack(
+                                        Route.CulturalEvents,
+                                        Route.Exploration
+                                    )
+                                    StartupDestination.HOME -> replaceBackStack(Route.CulturalEvents)
+                                }
                             },
                             sharedTransitionScope = this@SharedTransitionLayout,
                             animatedVisibilityScope = this
                         )
                     }
                 }
-                
+
+                entry<Route.Welcome> {
+                    LaunchedEffect(startupViewModel) {
+                        startupViewModel.navigationEvents.collect { destination ->
+                            when (destination) {
+                                StartupDestination.MAP -> replaceBackStack(
+                                    Route.CulturalEvents,
+                                    Route.Exploration
+                                )
+                                StartupDestination.HOME,
+                                StartupDestination.WELCOME -> replaceBackStack(Route.CulturalEvents)
+                            }
+                        }
+                    }
+                    AnimatedVisibility(
+                        visible = true,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        WelcomeScreen(
+                            isFinishingOnboarding = startupState.isFinishingOnboarding,
+                            onStartNow = { startupViewModel.completeOnboarding(goToMap = false) },
+                            onExploreMap = { startupViewModel.completeOnboarding(goToMap = true) },
+                            sharedTransitionScope = this@SharedTransitionLayout,
+                            animatedVisibilityScope = this
+                        )
+                    }
+                }
+
                 entry<Route.CulturalEvents> {
                     val eventsViewModel: EventsViewModel = hiltViewModel()
                     AnimatedVisibility(
@@ -83,7 +144,7 @@ fun TalaveraCityNavGraph(
                         )
                     }
                 }
-                
+
                 entry<Route.EventDetail> { key ->
                     val detailViewModel: EventDetailViewModel = hiltViewModel()
                     AnimatedVisibility(
@@ -100,7 +161,7 @@ fun TalaveraCityNavGraph(
                         )
                     }
                 }
-                
+
                 entry<Route.Exploration> {
                     val explorationViewModel: ExplorationViewModel = hiltViewModel()
                     ExplorationScreen(
@@ -117,16 +178,6 @@ fun TalaveraCityNavGraph(
                         onNavigateSection = ::navigateToSection,
                         onEventClick = { id -> backStack.add(Route.EventDetail(id)) }
                     )
-                }
-
-                entry<Route.Welcome> {
-                    AnimatedVisibility(
-                        visible = true,
-                        enter = fadeIn(),
-                        exit = fadeOut()
-                    ) {
-                        WelcomeScreen({}, this@SharedTransitionLayout, this)
-                    }
                 }
             }
         )

@@ -1,131 +1,192 @@
 package com.talaveracity.app.ui.screens
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.talaveracity.app.R
-import kotlinx.coroutines.delay
+import com.talaveracity.app.ui.components.TalaGoCeramicEmblem
+import com.talaveracity.app.ui.theme.ExpressiveMotion
+import com.talaveracity.app.ui.theme.PillShape
+import com.talaveracity.app.ui.theme.TalaveraCityTheme
+import com.talaveracity.app.ui.viewmodel.StartupDestination
 import kotlinx.coroutines.launch
 
+/**
+ * Contenedor con estado del arranque breve (< 500 ms) de TalaGo.
+ */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun SplashScreen(
-    onTimeout: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope,
-    animatedVisibilityScope: AnimatedVisibilityScope
+    resolvedDestination: StartupDestination?,
+    onDestinationResolved: (StartupDestination) -> Unit,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null
 ) {
-    val scale = remember { Animatable(0.8f) }
+    var hasDispatched by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(resolvedDestination) {
+        if (resolvedDestination != null && !hasDispatched) {
+            hasDispatched = true
+            onDestinationResolved(resolvedDestination)
+        }
+    }
+
+    SplashContent(
+        sharedTransitionScope = sharedTransitionScope,
+        animatedVisibilityScope = animatedVisibilityScope
+    )
+}
+
+/**
+ * Contenido visual sin estado del arranque expresivo de TalaGo.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+fun SplashContent(
+    modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null
+) {
+    val scale = remember { Animatable(0.84f) }
     val alpha = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
-        // Animación de entrada usando corrutinas dentro del scope de LaunchedEffect
         launch {
             scale.animateTo(
                 targetValue = 1f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessLow
-                )
+                animationSpec = ExpressiveMotion.BouncySpring
             )
         }
         launch {
             alpha.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(1000)
+                animationSpec = tween(durationMillis = 260)
             )
         }
-        
-        // Tiempo de espera para la narrativa visual
-        delay(900)
-        
-        // Ejecutar el callback de navegación
-        onTimeout()
+    }
+
+    val emblemModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+        with(sharedTransitionScope) {
+            Modifier.sharedElement(
+                rememberSharedContentState(key = "logo_talago"),
+                animatedVisibilityScope = animatedVisibilityScope
+            )
+        }
+    } else {
+        Modifier
+    }
+
+    val titleModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+        with(sharedTransitionScope) {
+            Modifier.sharedElement(
+                rememberSharedContentState(key = "titulo_app"),
+                animatedVisibilityScope = animatedVisibilityScope
+            )
+        }
+    } else {
+        Modifier
     }
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.colorScheme.surface
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                        MaterialTheme.colorScheme.background
                     )
                 )
-            ),
+            )
+            .statusBarsPadding(),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .scale(scale.value)
                 .alpha(alpha.value)
+                .padding(horizontal = 32.dp)
         ) {
-            // Logo de TalaveraCity
-            with(sharedTransitionScope) {
-                Box(
-                    modifier = Modifier
-                        .size(120.dp)
-                        .sharedElement(
-                            rememberSharedContentState(key = "logo_ea"),
-                            animatedVisibilityScope = animatedVisibilityScope
-                        )
-                        .background(
-                            MaterialTheme.colorScheme.primary,
-                            shape = MaterialTheme.shapes.medium
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        "TC",
-                        color = Color.White,
-                        style = MaterialTheme.typography.displayMedium,
-                        fontWeight = FontWeight.Black
-                    )
-                }
-            }
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            with(sharedTransitionScope) {
+            TalaGoCeramicEmblem(
+                size = 108.dp,
+                modifier = emblemModifier
+            )
+
+            Spacer(modifier = Modifier.height(22.dp))
+
+            Text(
+                text = stringResource(R.string.brand_name),
+                style = MaterialTheme.typography.displayMedium.copy(
+                    letterSpacing = 1.sp
+                ),
+                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.Black,
+                modifier = titleModifier
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Surface(
+                shape = PillShape,
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+            ) {
                 Text(
-                    text = "TalaveraCity",
-                    style = MaterialTheme.typography.displaySmall.copy(
-                        letterSpacing = 4.sp
-                    ),
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.sharedElement(
-                        rememberSharedContentState(key = "titulo_app"),
-                        animatedVisibilityScope = animatedVisibilityScope
-                    )
+                    text = stringResource(R.string.city_name),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                 )
             }
-            
-            Text(
-                text = stringResource(R.string.city_name),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.secondary,
-                fontWeight = FontWeight.Light
-            )
         }
     }
 }
 
+@Preview(name = "Splash TalaGo Claro", showBackground = true)
+@Composable
+private fun SplashScreenLightPreview() {
+    TalaveraCityTheme(darkTheme = false) {
+        SplashContent()
+    }
+}
 
-
-
+@Preview(name = "Splash TalaGo Oscuro", showBackground = true)
+@Composable
+private fun SplashScreenDarkPreview() {
+    TalaveraCityTheme(darkTheme = true) {
+        SplashContent()
+    }
+}

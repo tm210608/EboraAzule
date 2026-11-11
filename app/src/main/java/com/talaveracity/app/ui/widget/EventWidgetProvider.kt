@@ -73,7 +73,7 @@ class EventWidgetProvider : AppWidgetProvider() {
                     )
                 } else {
                     views.setTextViewText(R.id.widget_event_name, "Actualidad de Talavera y Comarca")
-                    views.setTextViewText(R.id.widget_event_date, "Toca para abrir TalaveraCity")
+                    views.setTextViewText(R.id.widget_event_date, "Toca para abrir TalaGo")
                 }
 
                 appWidgetManager.updateAppWidget(appWidgetId, views)
