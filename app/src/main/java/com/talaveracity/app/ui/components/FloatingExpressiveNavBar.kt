@@ -1,17 +1,14 @@
 package com.talaveracity.app.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,9 +16,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material3.Icon
@@ -43,40 +45,48 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.talaveracity.app.ui.theme.ExpressiveMotion
-import com.talaveracity.app.ui.theme.FloatingBarShape
-import com.talaveracity.app.ui.theme.PillShape
 import com.talaveracity.app.ui.theme.TalaveraCityTheme
 
 /**
- * Secciones de la Barra Flotante de TalaveraCity.
- * Enfoque exclusivo en información diaria, comarca y lectura personal.
+ * Secciones de Navegación de TalaGO (Stitch Contemporary Exploration).
  */
 enum class NavSection(
     val label: String,
-    val icon: ImageVector,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector,
     val description: String
 ) {
     HOY(
         label = "Hoy",
-        icon = Icons.Rounded.Home,
-        description = "Noticias de hoy y agenda de Talavera y Comarca"
+        selectedIcon = Icons.Rounded.Home,
+        unselectedIcon = Icons.Outlined.Home,
+        description = "Actualidad diaria y crónicas de Talavera y Comarca"
     ),
     MAPA(
-        label = "Mapa",
-        icon = Icons.Rounded.Explore,
-        description = "Mapa de Talavera y rutas de la Comarca"
+        label = "Comarcas",
+        selectedIcon = Icons.Rounded.Explore,
+        unselectedIcon = Icons.Outlined.Explore,
+        description = "Rutas y mapa de Talavera, Sierra de San Vicente, La Jara y Oropesa"
+    ),
+    AGENDA(
+        label = "Agenda",
+        selectedIcon = Icons.Rounded.CalendarToday,
+        unselectedIcon = Icons.Outlined.CalendarToday,
+        description = "Agenda cultural y eventos de Talavera"
     ),
     GUARDADOS(
         label = "Guardados",
-        icon = Icons.Rounded.Bookmark,
-        description = "Noticias y planes guardados"
+        selectedIcon = Icons.Rounded.Bookmark,
+        unselectedIcon = Icons.Outlined.BookmarkBorder,
+        description = "Noticias y rutas guardadas para lectura offline"
     )
 }
 
 /**
- * Barra Flotante de Navegación Material 3 Expressive (Neo-Cerámica Juvenil).
- * Flota sobre el contenido con efecto cápsula, elevación tonal y físicas spring.
+ * Barra de Navegación Flotante en Cristal Esmerilado (Opción 2 de Stitch: Atardecer Cerámico).
+ * Cápsula flotante redondeada (`rounded-[28px]`) con borde fino dorado alfarero y fondo cobalto translúcido.
  */
 @Composable
 fun FloatingExpressiveNavBar(
@@ -88,29 +98,28 @@ fun FloatingExpressiveNavBar(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .padding(horizontal = 18.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            shape = FloatingBarShape,
-            color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.94f),
-            tonalElevation = 6.dp,
-            shadowElevation = 8.dp,
-            border = BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-            )
+            shape = RoundedCornerShape(32.dp),
+            color = Color(0xFF071933).copy(alpha = 0.90f),
+            border = BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.40f)),
+            shadowElevation = 12.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(32.dp))
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 NavSection.values().forEach { section ->
                     val isSelected = section == currentSection
-                    ExpressiveNavItem(
+                    EditorialNavItem(
                         section = section,
                         isSelected = isSelected,
                         onClick = { onSectionSelected(section) },
@@ -123,27 +132,27 @@ fun FloatingExpressiveNavBar(
 }
 
 @Composable
-private fun ExpressiveNavItem(
+private fun EditorialNavItem(
     section: NavSection,
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val containerColor by animateColorAsState(
+    val pillColor by animateColorAsState(
         targetValue = if (isSelected) {
-            MaterialTheme.colorScheme.primaryContainer
+            Color(0xFF0A2B5E).copy(alpha = 0.90f)
         } else {
             Color.Transparent
         },
         animationSpec = ExpressiveMotion.SnappyColorSpring,
-        label = "nav_container_color"
+        label = "nav_pill_color"
     )
 
     val contentColor by animateColorAsState(
         targetValue = if (isSelected) {
-            MaterialTheme.colorScheme.onPrimaryContainer
+            Color(0xFFD4A338)
         } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
+            Color(0xFFF7E7CE).copy(alpha = 0.65f)
         },
         animationSpec = ExpressiveMotion.SnappyColorSpring,
         label = "nav_content_color"
@@ -151,81 +160,65 @@ private fun ExpressiveNavItem(
 
     val interactionSource = remember { MutableInteractionSource() }
 
-    Surface(
-        color = containerColor,
-        shape = PillShape,
+    Column(
         modifier = modifier
-            .height(52.dp)
-            .padding(horizontal = 4.dp)
-            .clip(PillShape)
+            .clip(RoundedCornerShape(20.dp))
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick
             )
+            .padding(vertical = 4.dp)
             .semantics {
                 role = Role.Tab
                 contentDescription = "${section.label}: ${section.description}"
-            }
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Row(
+        Box(
             modifier = Modifier
-                .padding(horizontal = 12.dp)
-                .animateContentSize(animationSpec = ExpressiveMotion.SnappySizeSpring),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+                .height(32.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(pillColor)
+                .then(
+                    if (isSelected) {
+                        Modifier.border(
+                            BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.45f)),
+                            RoundedCornerShape(16.dp)
+                        )
+                    } else Modifier
+                )
+                .padding(horizontal = 16.dp),
+            contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = section.icon,
+                imageVector = if (isSelected) section.selectedIcon else section.unselectedIcon,
                 contentDescription = null,
                 tint = contentColor,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(20.dp)
             )
-
-            AnimatedVisibility(
-                visible = isSelected,
-                enter = fadeIn(animationSpec = ExpressiveMotion.SnappySpring) +
-                        slideInHorizontally(animationSpec = ExpressiveMotion.SnappyOffsetSpring) { -it / 2 },
-                exit = fadeOut(animationSpec = ExpressiveMotion.SnappySpring) +
-                        slideOutHorizontally(animationSpec = ExpressiveMotion.SnappyOffsetSpring) { -it / 2 }
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = section.label,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = contentColor,
-                        maxLines = 1
-                    )
-                }
-            }
         }
+
+        Spacer(modifier = Modifier.height(2.dp))
+
+        Text(
+            text = section.label,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
+            color = contentColor,
+            maxLines = 1
+        )
     }
 }
 
-@Preview(name = "Light Mode", showBackground = true)
+@Preview(name = "Barra Flotante", showBackground = true)
 @Composable
-fun FloatingExpressiveNavBarPreviewLight() {
-    TalaveraCityTheme(darkTheme = false) {
-        Box(modifier = Modifier.padding(16.dp)) {
-            FloatingExpressiveNavBar(
-                currentSection = NavSection.HOY,
-                onSectionSelected = {}
-            )
-        }
-    }
-}
-
-@Preview(name = "Dark Mode", showBackground = true)
-@Composable
-fun FloatingExpressiveNavBarPreviewDark() {
+fun FloatingExpressiveNavBarPreview() {
     TalaveraCityTheme(darkTheme = true) {
-        Box(modifier = Modifier.padding(16.dp)) {
-            FloatingExpressiveNavBar(
-                currentSection = NavSection.MAPA,
-                onSectionSelected = {}
-            )
-        }
+        FloatingExpressiveNavBar(
+            currentSection = NavSection.HOY,
+            onSectionSelected = {}
+        )
     }
 }

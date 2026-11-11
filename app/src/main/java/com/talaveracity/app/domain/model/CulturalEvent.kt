@@ -4,15 +4,16 @@ import kotlinx.serialization.Serializable
 
 /**
  * Filtros de categoría para noticias y actualidad de Talavera y Comarca.
+ * Estética editorial limpia sin emojis decorativos.
  */
 @Serializable
-enum class NewsCategoryFilter(val label: String, val emoji: String) {
-    TODO("Todo", "🔥"),
-    TALAVERA("Talavera", "🏙️"),
-    COMARCA("Comarca", "🌄"),
-    AGENDA("Agenda", "🎭"),
-    OCIO_GASTRO("Ocio y Gastro", "🍻"),
-    GUARDADOS("Guardados", "🔖")
+enum class NewsCategoryFilter(val label: String, val emoji: String = "") {
+    TODO("Todo"),
+    TALAVERA("Talavera"),
+    COMARCA("Comarcas"),
+    AGENDA("Agenda Cultural"),
+    OCIO_GASTRO("Gastronomía"),
+    GUARDADOS("Guardados")
 }
 
 /**

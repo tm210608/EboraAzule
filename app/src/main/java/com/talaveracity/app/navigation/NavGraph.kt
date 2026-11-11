@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.talaveracity.app.domain.model.NewsCategoryFilter
 import com.talaveracity.app.ui.components.NavSection
 import com.talaveracity.app.ui.screens.CulturalEventsScreen
 import com.talaveracity.app.ui.screens.EventDetailScreen
@@ -49,7 +50,8 @@ fun TalaveraCityNavGraph(
     fun navigateToSection(targetSection: NavSection) {
         val currentRoute = backStack.lastOrNull()
         when (targetSection) {
-            NavSection.HOY -> {
+            NavSection.HOY,
+            NavSection.AGENDA -> {
                 if (currentRoute == Route.CulturalEvents) return
                 while (backStack.size > 1) {
                     backStack.removeAt(backStack.size - 1)
@@ -139,7 +141,19 @@ fun TalaveraCityNavGraph(
                     ) {
                         CulturalEventsScreen(
                             viewModel = eventsViewModel,
-                            onNavigateSection = ::navigateToSection,
+                            onNavigateSection = { section ->
+                                when (section) {
+                                    NavSection.HOY -> {
+                                        eventsViewModel.seleccionarFiltro(NewsCategoryFilter.TODO)
+                                        navigateToSection(NavSection.HOY)
+                                    }
+                                    NavSection.AGENDA -> {
+                                        eventsViewModel.seleccionarFiltro(NewsCategoryFilter.AGENDA)
+                                        navigateToSection(NavSection.AGENDA)
+                                    }
+                                    else -> navigateToSection(section)
+                                }
+                            },
                             onEventClick = { id -> backStack.add(Route.EventDetail(id)) }
                         )
                     }

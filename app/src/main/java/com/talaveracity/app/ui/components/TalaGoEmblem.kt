@@ -21,10 +21,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.talaveracity.app.R
 import com.talaveracity.app.ui.theme.AzulCobalto
 import com.talaveracity.app.ui.theme.CobaltoElectrico
@@ -172,6 +178,54 @@ fun TalaGoCeramicEmblem(
             path = riverPath,
             color = VerdeTajoMentaDark,
             style = Stroke(width = (w * 0.048f).coerceAtLeast(2f), cap = StrokeCap.Round)
+        )
+    }
+}
+
+/**
+ * Cabecera editorial protagonista "TalaGo" (fusión Stitch "TalaGo - Inicio Editorial Premium"):
+ * Nombre de la app en gran formato editorial Serif con punto cerámico dorado en Ocre Alfarero (#D4A338),
+ * despejado de iconos pequeños y chips climáticos, con subtítulo comarcal debajo.
+ */
+@Composable
+fun TalaGoEditorialHeroWordmark(
+    subtitle: String = "TIERRAS DE TALAVERA • ACTUALIDAD Y RUTAS",
+    modifier: Modifier = Modifier
+) {
+    // En la atmósfera cobalto-ámbar del atardecer, TalaGo luce en marfil dorado brillante
+    val brandColor = Color(0xFFF7E7CE)
+    val subtitleColor = Color(0xFFD4C5A9)
+
+    Column(modifier = modifier) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "TalaGo",
+                style = MaterialTheme.typography.displaySmall.copy(
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 38.sp,
+                    lineHeight = 42.sp,
+                    letterSpacing = (-0.8).sp,
+                    fontWeight = FontWeight.Black
+                ),
+                color = brandColor
+            )
+            Box(
+                modifier = Modifier
+                    .size(9.dp)
+                    .background(Color(0xFFD4A338), CircleShape)
+            )
+        }
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 10.5.sp,
+                letterSpacing = 1.8.sp,
+                fontWeight = FontWeight.ExtraBold
+            ),
+            color = subtitleColor
         )
     }
 }

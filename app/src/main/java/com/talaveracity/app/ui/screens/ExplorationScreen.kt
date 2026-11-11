@@ -5,9 +5,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,23 +23,26 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talaveracity.app.R
 import com.talaveracity.app.domain.model.PuntoInteres
@@ -50,8 +56,8 @@ import com.talaveracity.app.ui.viewmodel.ExploracionUiState
 import com.talaveracity.app.ui.viewmodel.ExplorationViewModel
 
 /**
- * Pantalla de Mapa y Guía Interactiva 2.0 de Talavera y su Comarca con OpenStreetMap.
- * Sincroniza marcadores, cámara animada, carrusel inferior de POIs y Mini-Player de audio.
+ * Pantalla de Rutas y Comarcas de TalaGO (inspirada en Stitch "Contemporary Exploration").
+ * Explora Sierra de San Vicente, La Jara, Campana de Oropesa y Talavera Ciudad con OpenStreetMap.
  */
 @Composable
 fun ExplorationScreen(
@@ -87,94 +93,50 @@ fun ExplorationContent(
 ) {
     val puntoSeleccionado = uiState.puntoInteresSeleccionado
 
-    Box(modifier = modifier.fillMaxSize()) {
-        OsmComarcaMap(
-            puntos = uiState.puntosFiltrados,
-            puntoSeleccionado = puntoSeleccionado,
-            selectedZona = uiState.selectedZona,
-            onPoiSelected = onPoiSelected
-        )
-
-        // Cabecera Superior con Selector de Zonas y atribución OpenStreetMap
-        Column(
+    Scaffold(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            ComarcasTopHeader(
+                selectedZona = uiState.selectedZona,
+                totalLugares = uiState.puntosFiltrados.size,
+                onZonaSelected = onZonaSelected,
+                onResetFilter = { onZonaSelected(ZonaGuia.TODAS) }
+            )
+        },
+        bottomBar = {
+            FloatingExpressiveNavBar(
+                currentSection = NavSection.MAPA,
+                onSectionSelected = onNavigateSection
+            )
+        }
+    ) { innerPadding ->
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .fillMaxSize()
+                .padding(innerPadding)
         ) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                shape = RoundedCornerShape(24.dp),
-                shadowElevation = 4.dp
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(
-                        onClick = onBack,
-                        colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Volver",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column {
-                        Text(
-                            text = "Guía y Mapa (${uiState.puntosFiltrados.size} lugares)",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Desliza las tarjetas o toca un marcador",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
+            // 1. Mapa Interactivo OpenStreetMap a pantalla completa bajo la cabecera
+            OsmComarcaMap(
+                puntos = uiState.puntosFiltrados,
+                puntoSeleccionado = puntoSeleccionado,
+                selectedZona = uiState.selectedZona,
+                onPoiSelected = onPoiSelected
+            )
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(ZonaGuia.values()) { zona ->
-                    val isSelected = zona == uiState.selectedZona
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { onZonaSelected(zona) },
-                        label = {
-                            Text(
-                                text = "${zona.emoji} ${zona.label}",
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                            )
-                        },
-                        shape = PillShape,
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
-                        ),
-                        border = null
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
+            // Atribución discreta OpenStreetMap en esquina superior derecha del mapa
             Surface(
                 shape = PillShape,
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.80f),
-                modifier = Modifier.align(Alignment.End)
+                color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.90f),
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                ),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 10.dp, end = 14.dp)
             ) {
                 Text(
                     text = stringResource(R.string.osm_attribution),
@@ -183,65 +145,188 @@ fun ExplorationContent(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                 )
             }
-        }
 
-        // Ficha Completa del Punto de Interés
-        AnimatedVisibility(
-            visible = puntoSeleccionado != null,
-            enter = slideInVertically { it } + fadeIn(),
-            exit = slideOutVertically { it } + fadeOut(),
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            puntoSeleccionado?.let { punto ->
-                InfoPanel(
-                    punto = punto,
-                    onClose = onClosePoi,
-                    estaReproduciendo = uiState.estaReproduciendoAudio,
-                    progreso = uiState.progresoAudio,
-                    onToggleAudio = onToggleAudio
-                )
-            }
-        }
-
-        // Vista inferior cuando la ficha está cerrada: Mini-Player + Carrusel + Barra Flotante
-        if (puntoSeleccionado == null) {
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+            // 2. Ficha Detallada cuando el usuario selecciona un punto de interés
+            AnimatedVisibility(
+                visible = puntoSeleccionado != null,
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut(),
+                modifier = Modifier.align(Alignment.BottomCenter)
             ) {
-                uiState.puntoAudioActivo?.let { audioPoi ->
-                    FloatingAudioMiniPlayer(
-                        punto = audioPoi,
+                puntoSeleccionado?.let { punto ->
+                    InfoPanel(
+                        punto = punto,
+                        onClose = onClosePoi,
                         estaReproduciendo = uiState.estaReproduciendoAudio,
                         progreso = uiState.progresoAudio,
-                        onExpand = { onPoiSelected(audioPoi) },
-                        onToggleAudio = onToggleAudio,
-                        onStop = onStopAudio
+                        onToggleAudio = onToggleAudio
                     )
                 }
+            }
 
-                PoiMapCarousel(
-                    puntos = uiState.puntosFiltrados,
-                    onPoiClick = onPoiSelected
-                )
+            // 3. Panel Inferior Editorial con las Rutas de la Comarca Seleccionada
+            if (puntoSeleccionado == null) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    uiState.puntoAudioActivo?.let { audioPoi ->
+                        FloatingAudioMiniPlayer(
+                            punto = audioPoi,
+                            estaReproduciendo = uiState.estaReproduciendoAudio,
+                            progreso = uiState.progresoAudio,
+                            onExpand = { onPoiSelected(audioPoi) },
+                            onToggleAudio = onToggleAudio,
+                            onStop = onStopAudio
+                        )
+                    }
 
-                FloatingExpressiveNavBar(
-                    currentSection = NavSection.MAPA,
-                    onSectionSelected = onNavigateSection
-                )
+                    Surface(
+                        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.98f),
+                        shadowElevation = 10.dp,
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp, bottom = 14.dp)
+                        ) {
+                            // Tirador visual superior
+                            Box(
+                                modifier = Modifier
+                                    .width(42.dp)
+                                    .height(4.dp)
+                                    .background(
+                                        MaterialTheme.colorScheme.outlineVariant,
+                                        PillShape
+                                    )
+                                    .align(Alignment.CenterHorizontally)
+                            )
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            Text(
+                                text = "COMARCA SELECCIONADA • ${uiState.selectedZona.label.uppercase()}",
+                                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.6.sp),
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 20.dp)
+                            )
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            PoiMapCarousel(
+                                puntos = uiState.puntosFiltrados,
+                                onPoiClick = onPoiSelected
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 }
 
-@Preview(name = "Mapa OpenStreetMap Claro", showBackground = true, heightDp = 820)
+@Composable
+private fun ComarcasTopHeader(
+    selectedZona: ZonaGuia,
+    totalLugares: Int,
+    onZonaSelected: (ZonaGuia) -> Unit,
+    onResetFilter: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        tonalElevation = 0.dp,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "Rutas y Comarcas",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "$totalLugares rutas y destinos patrimoniales",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                IconButton(onClick = onResetFilter) {
+                    Icon(
+                        imageVector = Icons.Outlined.Tune,
+                        contentDescription = "Ver todas las comarcas",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(ZonaGuia.values()) { zona ->
+                    val isSelected = zona == selectedZona
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { onZonaSelected(zona) },
+                        label = {
+                            Text(
+                                text = zona.label,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                            )
+                        },
+                        shape = PillShape,
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f),
+                            labelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = isSelected,
+                            borderColor = Color.Transparent,
+                            selectedBorderColor = Color.Transparent
+                        )
+                    )
+                }
+            }
+
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+            )
+        }
+    }
+}
+
+@Preview(name = "Rutas y Comarcas Claro", showBackground = true, heightDp = 820)
 @Composable
 private fun ExplorationContentLightPreview() {
     TalaveraCityTheme(darkTheme = false) {
         ExplorationContent(
-            uiState = ExploracionUiState(),
+            uiState = ExploracionUiState(selectedZona = ZonaGuia.SIERRA_SAN_VICENTE),
             onBack = {},
             onZonaSelected = {},
             onPoiSelected = {},
@@ -253,12 +338,12 @@ private fun ExplorationContentLightPreview() {
     }
 }
 
-@Preview(name = "Mapa OpenStreetMap Oscuro", showBackground = true, heightDp = 820)
+@Preview(name = "Rutas y Comarcas Oscuro", showBackground = true, heightDp = 820)
 @Composable
 private fun ExplorationContentDarkPreview() {
     TalaveraCityTheme(darkTheme = true) {
         ExplorationContent(
-            uiState = ExploracionUiState(selectedZona = ZonaGuia.COMARCA_ESCAPADAS),
+            uiState = ExploracionUiState(selectedZona = ZonaGuia.LA_JARA),
             onBack = {},
             onZonaSelected = {},
             onPoiSelected = {},

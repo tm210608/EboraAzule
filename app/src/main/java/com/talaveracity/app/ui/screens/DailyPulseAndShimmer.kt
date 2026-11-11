@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +23,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.LocalPharmacy
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
@@ -37,18 +42,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.talaveracity.app.ui.theme.AsymmetricCardShape
-import com.talaveracity.app.ui.theme.BentoTileShape
 import com.talaveracity.app.ui.theme.HeroCardShape
 import com.talaveracity.app.ui.theme.PillShape
 
 /**
- * Barra de Pulso Diario de Talavera: accesos rápidos a servicios ciudadanos y ocio.
+ * Barra de Accesos Ciudadanos y Comarcales de Talavera (100% iconos vectoriales, cero emojis).
  */
 @Composable
 fun DailyPulseBar(
@@ -63,29 +64,23 @@ fun DailyPulseBar(
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            PulseActionPill(
-                emoji = "🏥",
-                title = "Farmacias de Guardia",
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                onClick = onPharmaciesClick
-            )
-        }
-        item {
-            PulseActionPill(
-                emoji = "🌊",
-                title = "Rutas del Tajo y Comarca",
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            PulseActionChip(
+                icon = Icons.Outlined.Explore,
+                title = "Rutas y Comarcas",
                 onClick = onTajoGuideClick
             )
         }
         item {
-            PulseActionPill(
-                emoji = "🎭",
-                title = "Planes y Cultura Hoy",
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            PulseActionChip(
+                icon = Icons.Outlined.LocalPharmacy,
+                title = "Farmacias de Guardia",
+                onClick = onPharmaciesClick
+            )
+        }
+        item {
+            PulseActionChip(
+                icon = Icons.Outlined.CalendarToday,
+                title = "Agenda Cultural",
                 onClick = onAgendaClick
             )
         }
@@ -93,47 +88,54 @@ fun DailyPulseBar(
 }
 
 @Composable
-private fun PulseActionPill(
-    emoji: String,
+private fun PulseActionChip(
+    icon: ImageVector,
     title: String,
-    containerColor: Color,
-    contentColor: Color,
     onClick: () -> Unit
 ) {
     Surface(
-        shape = PillShape,
-        color = containerColor,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+        ),
         modifier = Modifier
-            .clip(PillShape)
+            .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = emoji, fontSize = 14.sp)
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp)
+            )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = contentColor
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }
 }
 
 /**
- * Esqueleto de carga animado Material 3 Expressive (Shimmer Neo-Cerámica).
+ * Esqueleto de carga editorial sutil.
  */
 @Composable
 fun ExpressiveBentoShimmer(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "bento_shimmer")
+    val transition = rememberInfiniteTransition(label = "editorial_shimmer")
     val alphaAnim = transition.animateFloat(
         initialValue = 0.35f,
-        targetValue = 0.85f,
+        targetValue = 0.75f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 850),
+            animation = tween(durationMillis = 900),
             repeatMode = RepeatMode.Reverse
         ),
         label = "shimmer_alpha"
@@ -149,49 +151,30 @@ fun ExpressiveBentoShimmer(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .fillMaxWidth(0.55f)
-                .height(32.dp)
+                .height(30.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(placeholderColor)
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(38.dp)
                 .clip(PillShape)
                 .background(placeholderColor)
         )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
-                .clip(PillShape)
-                .background(placeholderColor)
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(210.dp)
+                .height(290.dp)
                 .clip(HeroCardShape)
                 .background(placeholderColor)
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .weight(1.3f)
-                    .height(130.dp)
-                    .clip(AsymmetricCardShape)
-                    .background(placeholderColor)
-            )
-            Box(
-                modifier = Modifier
-                    .weight(0.9f)
-                    .height(130.dp)
-                    .clip(BentoTileShape)
-                    .background(placeholderColor)
-            )
-        }
-        repeat(2) {
+        repeat(3) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(110.dp)
-                    .clip(RoundedCornerShape(22.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(placeholderColor)
             )
         }
@@ -199,7 +182,7 @@ fun ExpressiveBentoShimmer(modifier: Modifier = Modifier) {
 }
 
 /**
- * Barra de herramientas del Modo Lectura In-App: TTS en español, control tipográfico A-/A+ y recordatorio.
+ * Barra de herramientas del Modo Lectura In-App con iconos vectoriales limpios.
  */
 @Composable
 fun ReaderModeToolbar(
@@ -212,8 +195,12 @@ fun ReaderModeToolbar(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        ),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -225,12 +212,21 @@ fun ReaderModeToolbar(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "📖 Modo Lectura • ⏱️ $readingTimeMinutes min",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Modo Lectura • $readingTimeMinutes min",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(
@@ -254,7 +250,7 @@ fun ReaderModeToolbar(
             ) {
                 FilledTonalButton(
                     onClick = onToggleSpeak,
-                    shape = PillShape,
+                    shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = if (isSpeaking) {
                             MaterialTheme.colorScheme.errorContainer
@@ -278,9 +274,9 @@ fun ReaderModeToolbar(
 
                 FilledTonalButton(
                     onClick = onRemindClick,
-                    shape = PillShape,
+                    shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer
                     )
                 ) {
                     Icon(
@@ -305,14 +301,14 @@ fun InfoRow(icon: ImageVector, text: String) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.size(20.dp)
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(18.dp)
         )
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface
         )
     }
@@ -338,7 +334,7 @@ fun EventDetailErrorContent(mensaje: String, onBack: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(24.dp))
-        Button(onClick = onBack, shape = PillShape) {
+        Button(onClick = onBack, shape = RoundedCornerShape(12.dp)) {
             Text("Volver")
         }
     }

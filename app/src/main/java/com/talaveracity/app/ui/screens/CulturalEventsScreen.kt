@@ -1,13 +1,7 @@
 package com.talaveracity.app.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,23 +12,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,34 +37,31 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.talaveracity.app.domain.model.NewsCategoryFilter
+import com.talaveracity.app.domain.model.PuntoInteres
 import com.talaveracity.app.ui.components.FloatingExpressiveNavBar
 import com.talaveracity.app.ui.components.NavSection
 import com.talaveracity.app.ui.components.NewsEditorialCard
-import com.talaveracity.app.ui.components.TalaGoBrandLockup
-import com.talaveracity.app.ui.components.resolveGreetingSlot
-import com.talaveracity.app.ui.theme.ExpressiveMotion
+import com.talaveracity.app.ui.components.TalaGoAtmosphericBackground
+import com.talaveracity.app.ui.components.TalaGoEditorialHeroWordmark
+import com.talaveracity.app.ui.components.TalaGoGlassTokens
 import com.talaveracity.app.ui.viewmodel.EventosUiState
 import com.talaveracity.app.ui.viewmodel.EventsViewModel
 import com.talaveracity.app.util.IntentUtils
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
 /**
- * Pantalla Principal Informativa de TalaGo ("Hoy").
- * Diseñada para consultar en segundos la actualidad diaria de Talavera de la Reina y su Comarca.
- * Oculta suavemente la barra de navegación inferior al deslizar hacia abajo para no tapar noticias.
+ * Pantalla Principal de TalaGo ("Hoy" / "Agenda").
+ * Fusión elegida por el usuario:
+ * - Encabezado: Opción 3 (TalaGo. Serif monumental con punto dorado, subtítulo espaciado y botones en cristal).
+ * - Página entera: Opción 2 (Atardecer Cerámico Translúcido con fondo cobalto-ámbar del Tajo,
+ *   tarjeta Hero de bitácora, carrusel de expediciones comarcales con sellos, crónicas locales y lema UNESCO).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,238 +73,281 @@ fun CulturalEventsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val listState = rememberLazyListState()
-    var isNavBarVisible by rememberSaveable { mutableStateOf(true) }
+    var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
+    val regionalPuntos = remember { PuntoInteres.values().toList() }
 
-    val nestedScrollConnection = remember {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (available.y < -8f) {
-                    isNavBarVisible = false
-                } else if (available.y > 8f) {
-                    isNavBarVisible = true
-                }
-                return Offset.Zero
-            }
-        }
+    val activeNavSection = when ((uiState as? EventosUiState.Exito)?.selectedFilter) {
+        NewsCategoryFilter.AGENDA -> NavSection.AGENDA
+        else -> NavSection.HOY
     }
 
-    val isAtTop by remember {
-        derivedStateOf {
-            listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset <= 10
-        }
-    }
-    val showNavBar = isNavBarVisible || isAtTop
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding()
-    ) {
-        when (val estado = uiState) {
-            is EventosUiState.Cargando -> {
-                ExpressiveBentoShimmer()
-            }
-
-            is EventosUiState.Error -> {
-                ErrorContent(
-                    mensaje = estado.mensaje,
-                    onRetry = { viewModel.recargarTodo() },
-                    modifier = Modifier.align(Alignment.Center)
+    TalaGoAtmosphericBackground {
+        Scaffold(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding(),
+            containerColor = Color.Transparent,
+            bottomBar = {
+                FloatingExpressiveNavBar(
+                    currentSection = activeNavSection,
+                    onSectionSelected = onNavigateSection
                 )
             }
+        ) { innerPadding ->
+            when (val estado = uiState) {
+                is EventosUiState.Cargando -> {
+                    ExpressiveBentoShimmer(
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                }
 
-            is EventosUiState.Exito -> {
-                val heroNews = estado.noticiasOficiales.firstOrNull()
-                val comarcaNews = estado.noticiasOficiales.find { it.categoryTag == "COMARCA" }
-                    ?: estado.noticiasOficiales.getOrNull(1)
+                is EventosUiState.Error -> {
+                    ErrorContent(
+                        mensaje = estado.mensaje,
+                        onRetry = { viewModel.recargarTodo() },
+                        modifier = Modifier
+                            .padding(innerPadding)
+                            .align(Alignment.Center)
+                    )
+                }
 
-                val isDefaultView = estado.searchQuery.isBlank() &&
-                        estado.selectedFilter == NewsCategoryFilter.TODO
+                is EventosUiState.Exito -> {
+                    val heroNews = estado.noticiasFiltradas.firstOrNull()
+                    val remainingNews = if (estado.searchQuery.isBlank() && heroNews != null) {
+                        estado.noticiasFiltradas.drop(1)
+                    } else {
+                        estado.noticiasFiltradas
+                    }
 
-                PullToRefreshBox(
-                    isRefreshing = estado.isRefreshing,
-                    onRefresh = { viewModel.recargarTodo() },
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    LazyColumn(
-                        state = listState,
+                    PullToRefreshBox(
+                        isRefreshing = estado.isRefreshing,
+                        onRefresh = { viewModel.recargarTodo() },
                         modifier = Modifier
                             .fillMaxSize()
-                            .nestedScroll(nestedScrollConnection),
-                        contentPadding = PaddingValues(
-                            top = 8.dp,
-                            bottom = 110.dp
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                            .padding(innerPadding)
                     ) {
-                        // Cabecera Editorial Superior
-                        item {
-                            TopHeaderBar(
-                                isRefreshing = estado.isRefreshing,
-                                onRefreshClick = { viewModel.recargarTodo() }
-                            )
-                        }
-
-                        // Buscador Instantáneo
-                        item {
-                            SearchBarExpressive(
-                                query = estado.searchQuery,
-                                onQueryChange = { viewModel.actualizarBusqueda(it) }
-                            )
-                        }
-
-                        // Chips de Categoría
-                        item {
-                            CategoryChipsRow(
-                                selectedFilter = estado.selectedFilter,
-                                onFilterSelected = { viewModel.seleccionarFiltro(it) }
-                            )
-                        }
-
-                        // Bento Grid Diario + Pulso Diario (visible en portada inicial sin búsqueda)
-                        if (isDefaultView && estado.noticiasOficiales.isNotEmpty()) {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(
+                                top = 8.dp,
+                                bottom = 96.dp
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            // 1. Encabezado de la Opción 3 (TalaGo. Serif con punto dorado y botones de cristal)
                             item {
-                                DailyPulseBar(
-                                    onPharmaciesClick = {
-                                        IntentUtils.openWebUrl(
-                                            context,
-                                            "https://www.coftoledo.com/guardias.asp"
-                                        )
-                                    },
-                                    onTajoGuideClick = { onNavigateSection(NavSection.MAPA) },
-                                    onAgendaClick = { viewModel.seleccionarFiltro(NewsCategoryFilter.AGENDA) }
+                                val subtitle = when (estado.selectedFilter) {
+                                    NewsCategoryFilter.AGENDA -> "AGENDA CULTURAL • TALAVERA Y COMARCA"
+                                    NewsCategoryFilter.COMARCA -> "EXPEDICIÓN POR LAS 3 COMARCAS"
+                                    else -> "TIERRAS DE TALAVERA • ACTUALIDAD Y RUTAS"
+                                }
+                                TopHeaderBar(
+                                    subtitle = subtitle,
+                                    isRefreshing = estado.isRefreshing,
+                                    onSearchToggle = { isSearchExpanded = !isSearchExpanded },
+                                    onRefreshClick = { viewModel.recargarTodo() }
                                 )
                             }
-                            item {
-                                BentoDailySummary(
-                                    heroNews = heroNews,
-                                    comarcaNews = comarcaNews,
-                                    totalSaved = estado.idsEventosGuardados.size,
-                                    onNewsClick = onEventClick,
-                                    onSavedClick = { onNavigateSection(NavSection.GUARDADOS) }
-                                )
-                            }
-                        }
 
-                        // Título de la Sección de Noticias
-                        item {
-                            val sectionTitle = when {
-                                estado.searchQuery.isNotBlank() -> "Resultados de búsqueda"
-                                estado.selectedFilter != NewsCategoryFilter.TODO -> "Noticias: ${estado.selectedFilter.label}"
-                                else -> "Últimas Noticias del Día"
-                            }
-                            Text(
-                                text = sectionTitle,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
-                            )
-                        }
-
-                        // Listado Editorial de Noticias
-                        if (estado.noticiasFiltradas.isEmpty()) {
+                            // 2. Buscador Desplegable en Cristal Translúcido
                             item {
-                                EmptyFilteredState(
-                                    onResetClick = {
-                                        viewModel.actualizarBusqueda("")
-                                        viewModel.seleccionarFiltro(NewsCategoryFilter.TODO)
-                                    }
-                                )
-                            }
-                        } else {
-                            items(estado.noticiasFiltradas, key = { it.id }) { noticia ->
-                                NewsEditorialCard(
-                                    news = noticia,
-                                    isSaved = estado.idsEventosGuardados.contains(noticia.id),
-                                    onSaveToggle = { viewModel.conmutarGuardadoEvento(noticia) },
-                                    onClick = { onEventClick(noticia.id) },
-                                    context = context,
-                                    modifier = Modifier
-                                        .animateItem()
-                                        .padding(horizontal = 20.dp)
+                                AnimatedVisibility(visible = isSearchExpanded || estado.searchQuery.isNotBlank()) {
+                                    SearchBarExpressive(
+                                        query = estado.searchQuery,
+                                        onQueryChange = { viewModel.actualizarBusqueda(it) }
                                     )
+                                }
+                            }
+
+                            // 3. Tarjeta Hero Principal (Opción 2: Bitácora de los Jardines del Prado)
+                            if (estado.searchQuery.isBlank() && heroNews != null) {
+                                item {
+                                    BentoDailySummary(
+                                        heroNews = heroNews,
+                                        onNewsClick = onEventClick
+                                    )
+                                }
+
+                                // 4. Carrusel Horizontal: Expediciones por Comarcas con Sellos (Opción 2)
+                                item {
+                                    ComarcasExpeditionsCarousel(
+                                        puntosComarca = regionalPuntos,
+                                        onPoiClick = { onNavigateSection(NavSection.MAPA) },
+                                        onViewMapClick = { onNavigateSection(NavSection.MAPA) }
+                                    )
+                                }
+                            }
+
+                            // 5. Cabecera y Filtros de Crónicas
+                            item {
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 18.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column {
+                                            Text(
+                                                text = "Crónicas y Actualidad",
+                                                style = MaterialTheme.typography.titleMedium.copy(
+                                                    fontFamily = FontFamily.Serif,
+                                                    fontSize = 20.sp
+                                                ),
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color(0xFFF7E7CE)
+                                            )
+                                            Text(
+                                                text = "Fuentes locales: La Voz del Tajo & LOVE Talavera",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = Color(0xFFD4A338).copy(alpha = 0.85f)
+                                            )
+                                        }
+
+                                        Surface(
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = Color(0xFFD4A338).copy(alpha = 0.15f),
+                                            border = androidx.compose.foundation.BorderStroke(
+                                                0.5.dp,
+                                                Color(0xFFD4A338).copy(alpha = 0.40f)
+                                            )
+                                        ) {
+                                            Text(
+                                                text = "Actualizado hoy",
+                                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color(0xFFD4A338),
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                            )
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(10.dp))
+
+                                    CategoryChipsRow(
+                                        selectedFilter = estado.selectedFilter,
+                                        onFilterSelected = { viewModel.seleccionarFiltro(it) }
+                                    )
+                                }
+                            }
+
+                            // 6. Feed de Crónicas y Noticias en Cristal Esmerilado (Opción 2)
+                            if (estado.noticiasFiltradas.isEmpty()) {
+                                item {
+                                    EmptyFilteredState(
+                                        onResetClick = {
+                                            viewModel.actualizarBusqueda("")
+                                            viewModel.seleccionarFiltro(NewsCategoryFilter.TODO)
+                                        }
+                                    )
+                                }
+                            } else {
+                                items(remainingNews, key = { it.id }) { noticia ->
+                                    Column(
+                                        modifier = Modifier
+                                            .animateItem()
+                                            .padding(horizontal = 18.dp)
+                                    ) {
+                                        NewsEditorialCard(
+                                            news = noticia,
+                                            isSaved = estado.idsEventosGuardados.contains(noticia.id),
+                                            onSaveToggle = { viewModel.conmutarGuardadoEvento(noticia) },
+                                            onClick = { onEventClick(noticia.id) },
+                                            context = context
+                                        )
+                                    }
+                                }
+                            }
+
+                            // 7. Lema Cultural UNESCO de Talavera de la Reina (Opción 2)
+                            item {
+                                TalaveraUnescoBanner(
+                                    modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)
+                                )
                             }
                         }
                     }
                 }
             }
         }
-
-        // Barra Flotante de Navegación M3 Expressive con animación de auto-ocultación al deslizar
-        AnimatedVisibility(
-            visible = showNavBar,
-            enter = slideInVertically(
-                initialOffsetY = { it },
-                animationSpec = ExpressiveMotion.SnappyOffsetSpring
-            ) + fadeIn(),
-            exit = slideOutVertically(
-                targetOffsetY = { it },
-                animationSpec = ExpressiveMotion.SnappyOffsetSpring
-            ) + fadeOut(),
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            FloatingExpressiveNavBar(
-                currentSection = NavSection.HOY,
-                onSectionSelected = onNavigateSection
-            )
-        }
     }
 }
 
+/**
+ * Cabecera Superior (Opción 3 elegida):
+ * - Wordmark TalaGo. en Serif con punto cerámico dorado.
+ * - Subtítulo comarcal espaciado en mayúsculas.
+ * - Botones circulares de cristal translúcido para búsqueda y refresco.
+ */
 @Composable
 private fun TopHeaderBar(
+    subtitle: String,
     isRefreshing: Boolean,
+    onSearchToggle: () -> Unit,
     onRefreshClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val calendar = remember { Calendar.getInstance() }
-    val greetingSlot = remember { resolveGreetingSlot(calendar.get(Calendar.HOUR_OF_DAY)) }
-    val dateFormat = remember { SimpleDateFormat("EEEE, d 'de' MMMM", Locale.forLanguageTag("es-ES")) }
-    val todayText = remember { dateFormat.format(Date()).replaceFirstChar { it.uppercase() } }
-    val greetingText = stringResource(greetingSlot.greetingRes)
-
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp),
+            .padding(horizontal = 18.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "${greetingSlot.emoji} $greetingText · $todayText",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            TalaGoBrandLockup(
-                emblemSize = 30.dp,
-                textStyle = MaterialTheme.typography.headlineMedium
-            )
-        }
+        TalaGoEditorialHeroWordmark(
+            subtitle = subtitle,
+            modifier = Modifier.weight(1f)
+        )
 
-        IconButton(
-            onClick = onRefreshClick,
-            enabled = !isRefreshing,
-            modifier = Modifier
-                .size(42.dp)
-                .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (isRefreshing) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Rounded.Refresh,
-                    contentDescription = "Actualizar noticias",
-                    tint = MaterialTheme.colorScheme.primary
-                )
+            Surface(
+                shape = CircleShape,
+                color = Color(0xFF0A2B5E).copy(alpha = 0.70f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.35f)),
+                shadowElevation = 3.dp,
+                modifier = Modifier.size(40.dp)
+            ) {
+                IconButton(onClick = onSearchToggle) {
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = "Buscar crónicas o pueblos",
+                        tint = Color(0xFFD4A338),
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
+            }
+
+            Surface(
+                shape = CircleShape,
+                color = Color(0xFF0A2B5E).copy(alpha = 0.70f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.35f)),
+                shadowElevation = 3.dp,
+                modifier = Modifier.size(40.dp)
+            ) {
+                IconButton(
+                    onClick = onRefreshClick,
+                    enabled = !isRefreshing
+                ) {
+                    if (isRefreshing) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = Color(0xFFD4A338)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = "Actualizar noticias",
+                            tint = Color(0xFFD4A338),
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                }
             }
         }
     }

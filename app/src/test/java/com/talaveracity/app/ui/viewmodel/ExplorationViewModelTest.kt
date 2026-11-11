@@ -15,44 +15,70 @@ class ExplorationViewModelTest {
     private val application: Application = mockk(relaxed = true)
 
     @Test
-    fun `estado inicial no tiene punto seleccionado y zona es TODAS con 13 lugares`() {
+    fun `estado inicial no tiene punto seleccionado y zona es TODAS con 18 rutas y destinos`() {
         val state = ExploracionUiState()
         assertNull(state.puntoInteresSeleccionado)
         assertNull(state.puntoAudioActivo)
         assertEquals(ZonaGuia.TODAS, state.selectedZona)
         assertFalse(state.estaReproduciendoAudio)
-        assertEquals(13, state.puntosFiltrados.size)
+        assertEquals(18, state.puntosFiltrados.size)
     }
 
     @Test
-    fun `cuando se filtra por COMARCA_ESCAPADAS devuelve solo los puntos comarcales`() {
-        val state = ExploracionUiState(selectedZona = ZonaGuia.COMARCA_ESCAPADAS)
-        val comarcaList = state.puntosFiltrados
+    fun `cuando se filtra por SIERRA_SAN_VICENTE devuelve las rutas serranas`() {
+        val state = ExploracionUiState(selectedZona = ZonaGuia.SIERRA_SAN_VICENTE)
+        val sierraList = state.puntosFiltrados
 
-        assertTrue(comarcaList.isNotEmpty())
-        assertTrue(comarcaList.all { it.zona == ZonaGuia.COMARCA_ESCAPADAS })
-        assertTrue(comarcaList.any { it.id == "poi_cazalegas" })
-        assertTrue(comarcaList.any { it.id == "poi_oropesa" })
+        assertEquals(4, sierraList.size)
+        assertTrue(sierraList.all { it.zona == ZonaGuia.SIERRA_SAN_VICENTE })
+        assertTrue(sierraList.any { it.id == "poi_bayuela" })
+        assertTrue(sierraList.any { it.id == "poi_pielago" })
+        assertTrue(sierraList.any { it.id == "poi_cazalegas" })
     }
 
     @Test
-    fun `cuando se filtra por TALAVERA_CIUDAD devuelve los monumentos urbanos incluyendo Murales y Teatros`() {
+    fun `cuando se filtra por LA_JARA devuelve las rutas de la comarca de La Jara`() {
+        val state = ExploracionUiState(selectedZona = ZonaGuia.LA_JARA)
+        val jaraList = state.puntosFiltrados
+
+        assertEquals(4, jaraList.size)
+        assertTrue(jaraList.all { it.zona == ZonaGuia.LA_JARA })
+        assertTrue(jaraList.any { it.id == "poi_jara" })
+        assertTrue(jaraList.any { it.id == "poi_puente_arzobispo" })
+        assertTrue(jaraList.any { it.id == "poi_ciudad_vascos" })
+    }
+
+    @Test
+    fun `cuando se filtra por CAMPANA_OROPESA devuelve los destinos de Oropesa y Lagartera`() {
+        val state = ExploracionUiState(selectedZona = ZonaGuia.CAMPANA_OROPESA)
+        val oropesaList = state.puntosFiltrados
+
+        assertEquals(3, oropesaList.size)
+        assertTrue(oropesaList.all { it.zona == ZonaGuia.CAMPANA_OROPESA })
+        assertTrue(oropesaList.any { it.id == "poi_oropesa" })
+        assertTrue(oropesaList.any { it.id == "poi_lagartera" })
+    }
+
+    @Test
+    fun `cuando se filtra por TALAVERA_CIUDAD devuelve los monumentos urbanos y ribera`() {
         val state = ExploracionUiState(selectedZona = ZonaGuia.TALAVERA_CIUDAD)
         val ciudadList = state.puntosFiltrados
 
-        assertTrue(ciudadList.isNotEmpty())
+        assertEquals(7, ciudadList.size)
         assertTrue(ciudadList.all { it.zona == ZonaGuia.TALAVERA_CIUDAD })
         assertTrue(ciudadList.any { it.id == "poi_puente" })
         assertTrue(ciudadList.any { it.id == "poi_basilica" })
         assertTrue(ciudadList.any { it.id == "poi_murales" })
-        assertTrue(ciudadList.any { it.id == "poi_teatros" })
     }
 
     @Test
-    fun `todos los POIs tienen coordenadas validas dentro de Tierras de Talavera`() {
+    fun `todos los POIs tienen coordenadas validas, duracion, dificultad e imagen dentro de Tierras de Talavera`() {
         PuntoInteres.values().forEach { poi ->
-            assertTrue(poi.coords.latitude in 39.7..40.3, "Latitud fuera de rango en ${poi.id}")
+            assertTrue(poi.coords.latitude in 39.6..40.3, "Latitud fuera de rango en ${poi.id}")
             assertTrue(poi.coords.longitude in -5.4..-4.6, "Longitud fuera de rango en ${poi.id}")
+            assertTrue(poi.duracionRuta.isNotBlank(), "Duración vacía en ${poi.id}")
+            assertTrue(poi.dificultad.isNotBlank(), "Dificultad vacía en ${poi.id}")
+            assertTrue(poi.imageUrl.startsWith("https://"), "Imagen inválida en ${poi.id}")
         }
         ZonaGuia.values().forEach { zona ->
             assertTrue(zona.defaultZoom in 9.0..16.0, "Zoom fuera de rango en $zona")
@@ -78,11 +104,11 @@ class ExplorationViewModelTest {
     }
 
     @Test
-    fun `seleccionarZona actualiza el filtro manteniendo intacta la seleccion de zona`() {
+    fun `seleccionarZona actualiza el filtro manteniendo intacta la seleccion de comarca`() {
         val viewModel = ExplorationViewModel(application)
-        viewModel.seleccionarZona(ZonaGuia.NATURALEZA_TAJO)
+        viewModel.seleccionarZona(ZonaGuia.SIERRA_SAN_VICENTE)
 
-        assertEquals(ZonaGuia.NATURALEZA_TAJO, viewModel.uiState.value.selectedZona)
-        assertTrue(viewModel.uiState.value.puntosFiltrados.all { it.zona == ZonaGuia.NATURALEZA_TAJO })
+        assertEquals(ZonaGuia.SIERRA_SAN_VICENTE, viewModel.uiState.value.selectedZona)
+        assertTrue(viewModel.uiState.value.puntosFiltrados.all { it.zona == ZonaGuia.SIERRA_SAN_VICENTE })
     }
 }

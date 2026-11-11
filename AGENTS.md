@@ -25,7 +25,7 @@ Aplicación nativa de Android moderna, juvenil e intuitiva de **uso personal inf
 - **Diseño UI/UX:** **Material 3 Expressive** ("Neo-Cerámica Juvenil": formas orgánicas y asimétricas, físicas `spring`, tipografía expresiva, paleta vibrante Cobalto Eléctrico / Amarillo Alfarero / Terracota Coral / Verde Tajo, barra flotante de navegación y Bento Grids)
 - **Fuentes de Actualidad Diaria (RSS/Atom):** *La Voz del Tajo* (Talavera y Comarcas), *LOVE Talavera* y *Cover Talavera*.
 - **Exclusión Explícita de Alcance:** El escaneo de cerámica por cámara (CameraX / ML Kit / Gemini Nano) y el coleccionador de azulejos han sido **eliminados del alcance** por decisión del usuario para mantener la app ligera, rápida y 100% enfocada en información diaria, agenda y guía de la ciudad y su comarca.
-- **Stack Técnico:** Kotlin 2.2.10, AGP 9.2.1, `compileSdk = 37`, `minSdk = 24`, Jetpack Compose, Navigation 3 Type-Safe (`1.1.1`), Material 3 Adaptive (`1.2.0`), Room (`2.7.0`), Dagger Hilt (`2.55`), Retrofit (`2.12.0`), OkHttp (`4.10.0`), Coil (`2.7.0`), Google Maps Compose (`8.3.0`).
+- **Stack Técnico:** Kotlin 2.2.10, AGP 9.2.1, `compileSdk = 37`, `minSdk = 24`, Jetpack Compose, Navigation 3 Type-Safe (`1.1.1`), Material 3 Adaptive (`1.2.0`), Room (`2.7.0`), Dagger Hilt (`2.55`), Retrofit (`2.12.0`), OkHttp (`4.10.0`), Coil (`2.7.0`), OpenStreetMap vía osmdroid (`6.1.20`, sin API key).
 
 ---
 
