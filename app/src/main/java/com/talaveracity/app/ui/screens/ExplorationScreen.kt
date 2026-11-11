@@ -30,34 +30,28 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.MapStyleOptions
-import com.google.maps.android.compose.GoogleMap
-import com.google.maps.android.compose.MapProperties
-import com.google.maps.android.compose.MapUiSettings
-import com.google.maps.android.compose.Marker
-import com.google.maps.android.compose.rememberCameraPositionState
-import com.google.maps.android.compose.rememberMarkerState
 import com.talaveracity.app.R
+import com.talaveracity.app.domain.model.PuntoInteres
 import com.talaveracity.app.domain.model.ZonaGuia
 import com.talaveracity.app.ui.components.FloatingExpressiveNavBar
 import com.talaveracity.app.ui.components.NavSection
+import com.talaveracity.app.ui.components.OsmComarcaMap
 import com.talaveracity.app.ui.theme.PillShape
+import com.talaveracity.app.ui.theme.TalaveraCityTheme
+import com.talaveracity.app.ui.viewmodel.ExploracionUiState
 import com.talaveracity.app.ui.viewmodel.ExplorationViewModel
 
 /**
- * Pantalla de Mapa y Guía Interactiva 2.0 de Talavera y su Comarca.
- * Sincroniza la cámara del mapa con los chips de comarca, carrusel inferior de POIs y Mini-Player de audio.
+ * Pantalla de Mapa y Guía Interactiva 2.0 de Talavera y su Comarca con OpenStreetMap.
+ * Sincroniza marcadores, cámara animada, carrusel inferior de POIs y Mini-Player de audio.
  */
 @Composable
 fun ExplorationScreen(
@@ -65,71 +59,43 @@ fun ExplorationScreen(
     onBack: () -> Unit,
     onNavigateSection: (NavSection) -> Unit = {}
 ) {
-    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    ExplorationContent(
+        uiState = uiState,
+        onBack = onBack,
+        onZonaSelected = viewModel::seleccionarZona,
+        onPoiSelected = viewModel::seleccionarPuntoInteres,
+        onClosePoi = viewModel::minimizarFichaPoi,
+        onToggleAudio = viewModel::conmutarAudio,
+        onStopAudio = viewModel::detenerAudio,
+        onNavigateSection = onNavigateSection
+    )
+}
+
+@Composable
+fun ExplorationContent(
+    uiState: ExploracionUiState,
+    onBack: () -> Unit,
+    onZonaSelected: (ZonaGuia) -> Unit,
+    onPoiSelected: (PuntoInteres) -> Unit,
+    onClosePoi: () -> Unit,
+    onToggleAudio: () -> Unit,
+    onStopAudio: () -> Unit,
+    onNavigateSection: (NavSection) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val puntoSeleccionado = uiState.puntoInteresSeleccionado
 
-    val centroComarca = LatLng(39.9583, -4.8322)
-    val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(centroComarca, 11f)
-    }
+    Box(modifier = modifier.fillMaxSize()) {
+        OsmComarcaMap(
+            puntos = uiState.puntosFiltrados,
+            puntoSeleccionado = puntoSeleccionado,
+            selectedZona = uiState.selectedZona,
+            onPoiSelected = onPoiSelected
+        )
 
-    // Animar cámara automáticamente al cambiar de ZonaGuia
-    LaunchedEffect(uiState.selectedZona) {
-        runCatching {
-            cameraPositionState.animate(
-                CameraUpdateFactory.newLatLngZoom(
-                    uiState.selectedZona.centerCoords,
-                    uiState.selectedZona.defaultZoom
-                ),
-                durationMs = 700
-            )
-        }
-    }
-
-    // Animar cámara automáticamente al seleccionar un Punto de Interés
-    LaunchedEffect(puntoSeleccionado) {
-        puntoSeleccionado?.let { punto ->
-            runCatching {
-                cameraPositionState.animate(
-                    CameraUpdateFactory.newLatLngZoom(punto.coords, 14.8f),
-                    durationMs = 650
-                )
-            }
-        }
-    }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        GoogleMap(
-            modifier = Modifier.fillMaxSize(),
-            cameraPositionState = cameraPositionState,
-            properties = MapProperties(
-                mapStyleOptions = runCatching {
-                    MapStyleOptions.loadRawResourceStyle(context, R.raw.map_style)
-                }.getOrNull(),
-                isMyLocationEnabled = false
-            ),
-            uiSettings = MapUiSettings(
-                zoomControlsEnabled = false,
-                myLocationButtonEnabled = false,
-                compassEnabled = true
-            )
-        ) {
-            uiState.puntosFiltrados.forEach { punto ->
-                val markerState = rememberMarkerState(key = punto.id, position = punto.coords)
-                Marker(
-                    state = markerState,
-                    title = punto.titulo,
-                    snippet = "${punto.municipio} • Toca para ver audio-guía",
-                    onClick = {
-                        viewModel.seleccionarPuntoInteres(punto)
-                        false
-                    }
-                )
-            }
-        }
-
-        // Cabecera Superior con Selector de Zonas
+        // Cabecera Superior con Selector de Zonas y atribución OpenStreetMap
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -138,7 +104,7 @@ fun ExplorationScreen(
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                 shape = RoundedCornerShape(24.dp),
                 shadowElevation = 4.dp
             ) {
@@ -185,7 +151,7 @@ fun ExplorationScreen(
                     val isSelected = zona == uiState.selectedZona
                     FilterChip(
                         selected = isSelected,
-                        onClick = { viewModel.seleccionarZona(zona) },
+                        onClick = { onZonaSelected(zona) },
                         label = {
                             Text(
                                 text = "${zona.emoji} ${zona.label}",
@@ -196,11 +162,26 @@ fun ExplorationScreen(
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
                         ),
                         border = null
                     )
                 }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Surface(
+                shape = PillShape,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.80f),
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text(
+                    text = stringResource(R.string.osm_attribution),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                )
             }
         }
 
@@ -214,15 +195,15 @@ fun ExplorationScreen(
             puntoSeleccionado?.let { punto ->
                 InfoPanel(
                     punto = punto,
-                    onClose = { viewModel.minimizarFichaPoi() },
+                    onClose = onClosePoi,
                     estaReproduciendo = uiState.estaReproduciendoAudio,
                     progreso = uiState.progresoAudio,
-                    onToggleAudio = { viewModel.conmutarAudio() }
+                    onToggleAudio = onToggleAudio
                 )
             }
         }
 
-        // Vista inferior cuando la ficha está cerrada: Mini-Player + Carrusel Sincronizado + Barra Flotante
+        // Vista inferior cuando la ficha está cerrada: Mini-Player + Carrusel + Barra Flotante
         if (puntoSeleccionado == null) {
             Column(
                 modifier = Modifier
@@ -235,15 +216,15 @@ fun ExplorationScreen(
                         punto = audioPoi,
                         estaReproduciendo = uiState.estaReproduciendoAudio,
                         progreso = uiState.progresoAudio,
-                        onExpand = { viewModel.seleccionarPuntoInteres(audioPoi) },
-                        onToggleAudio = { viewModel.conmutarAudio() },
-                        onStop = { viewModel.detenerAudio() }
+                        onExpand = { onPoiSelected(audioPoi) },
+                        onToggleAudio = onToggleAudio,
+                        onStop = onStopAudio
                     )
                 }
 
                 PoiMapCarousel(
                     puntos = uiState.puntosFiltrados,
-                    onPoiClick = { viewModel.seleccionarPuntoInteres(it) }
+                    onPoiClick = onPoiSelected
                 )
 
                 FloatingExpressiveNavBar(
@@ -252,5 +233,39 @@ fun ExplorationScreen(
                 )
             }
         }
+    }
+}
+
+@Preview(name = "Mapa OpenStreetMap Claro", showBackground = true, heightDp = 820)
+@Composable
+private fun ExplorationContentLightPreview() {
+    TalaveraCityTheme(darkTheme = false) {
+        ExplorationContent(
+            uiState = ExploracionUiState(),
+            onBack = {},
+            onZonaSelected = {},
+            onPoiSelected = {},
+            onClosePoi = {},
+            onToggleAudio = {},
+            onStopAudio = {},
+            onNavigateSection = {}
+        )
+    }
+}
+
+@Preview(name = "Mapa OpenStreetMap Oscuro", showBackground = true, heightDp = 820)
+@Composable
+private fun ExplorationContentDarkPreview() {
+    TalaveraCityTheme(darkTheme = true) {
+        ExplorationContent(
+            uiState = ExploracionUiState(selectedZona = ZonaGuia.COMARCA_ESCAPADAS),
+            onBack = {},
+            onZonaSelected = {},
+            onPoiSelected = {},
+            onClosePoi = {},
+            onToggleAudio = {},
+            onStopAudio = {},
+            onNavigateSection = {}
+        )
     }
 }

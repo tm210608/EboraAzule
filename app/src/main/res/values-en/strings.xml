@@ -36,6 +36,7 @@
     <string name="map_title">Heritage Map</string>
     <string name="btn_directions">Directions</string>
     <string name="poi_type">Historical Heritage</string>
+    <string name="osm_attribution">© OpenStreetMap contributors</string>
 
     <!-- Notifications & Share -->
     <string name="btn_share">Share</string>

@@ -36,6 +36,7 @@
     <string name="map_title">Mapa del Patrimonio</string>
     <string name="btn_directions">Cómo llegar</string>
     <string name="poi_type">Patrimonio Histórico</string>
+    <string name="osm_attribution">© OpenStreetMap colaboradores</string>
 
     <!-- Notifications & Share -->
     <string name="btn_share">Compartir</string>
@@ -45,5 +46,4 @@
     <string name="notification_desc">¡No te pierdas este evento hoy!</string>
     <string name="perm_notif_title">Permiso de Notificación</string>
     <string name="perm_notif_desc">Necesitamos permiso para enviarte recordatorios de tus eventos favoritos.</string>
-    <string name="google_maps_key">YOUR_KEY_HERE</string>
 </resources>

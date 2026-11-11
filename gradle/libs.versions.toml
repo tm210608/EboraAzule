@@ -47,8 +47,7 @@ mlkitGenai = "1.0.0-beta2"
 mlkitObjectDetection = "17.0.2"
 lottieCompose = "6.6.1"
 hilt = "2.55"
-mapsCompose = "8.3.0"
-playServicesMaps = "20.0.0"
+osmdroid = "6.1.20"
 benchmark = "1.3.3"
 detekt = "1.23.6"
 mockk = "1.13.12"
@@ -114,8 +113,7 @@ hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version = "1.2.0" }
 lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottieCompose" }
-maps-compose = { group = "com.google.maps.android", name = "maps-compose", version.ref = "mapsCompose" }
-play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
+osmdroid-android = { group = "org.osmdroid", name = "osmdroid-android", version.ref = "osmdroid" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 junit-jupiter-api = { group = "org.junit.jupiter", name = "junit-jupiter-api", version.ref = "junit5" }
 junit-jupiter-engine = { group = "org.junit.jupiter", name = "junit-jupiter-engine", version.ref = "junit5" }

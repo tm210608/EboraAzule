@@ -47,4 +47,42 @@ class ExplorationViewModelTest {
         assertTrue(ciudadList.any { it.id == "poi_murales" })
         assertTrue(ciudadList.any { it.id == "poi_teatros" })
     }
+
+    @Test
+    fun `todos los POIs tienen coordenadas validas dentro de Tierras de Talavera`() {
+        PuntoInteres.values().forEach { poi ->
+            assertTrue(poi.coords.latitude in 39.7..40.3, "Latitud fuera de rango en ${poi.id}")
+            assertTrue(poi.coords.longitude in -5.4..-4.6, "Longitud fuera de rango en ${poi.id}")
+        }
+        ZonaGuia.values().forEach { zona ->
+            assertTrue(zona.defaultZoom in 9.0..16.0, "Zoom fuera de rango en $zona")
+        }
+    }
+
+    @Test
+    fun `minimizarFichaPoi mantiene audio activo en MiniPlayer hasta detenerlo`() {
+        val viewModel = ExplorationViewModel(application)
+        viewModel.seleccionarPuntoInteres(PuntoInteres.PuenteViejo)
+        viewModel.conmutarAudio()
+
+        assertTrue(viewModel.uiState.value.estaReproduciendoAudio)
+        assertEquals(PuntoInteres.PuenteViejo, viewModel.uiState.value.puntoAudioActivo)
+
+        viewModel.minimizarFichaPoi()
+        assertNull(viewModel.uiState.value.puntoInteresSeleccionado)
+        assertEquals(PuntoInteres.PuenteViejo, viewModel.uiState.value.puntoAudioActivo)
+
+        viewModel.detenerAudio()
+        assertFalse(viewModel.uiState.value.estaReproduciendoAudio)
+        assertNull(viewModel.uiState.value.puntoAudioActivo)
+    }
+
+    @Test
+    fun `seleccionarZona actualiza el filtro manteniendo intacta la seleccion de zona`() {
+        val viewModel = ExplorationViewModel(application)
+        viewModel.seleccionarZona(ZonaGuia.NATURALEZA_TAJO)
+
+        assertEquals(ZonaGuia.NATURALEZA_TAJO, viewModel.uiState.value.selectedZona)
+        assertTrue(viewModel.uiState.value.puntosFiltrados.all { it.zona == ZonaGuia.NATURALEZA_TAJO })
+    }
 }

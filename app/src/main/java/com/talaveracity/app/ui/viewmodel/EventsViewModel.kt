@@ -2,11 +2,11 @@ package com.talaveracity.app.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.talaveracity.app.domain.model.CoordenadaGeo
 import com.talaveracity.app.domain.model.CulturalEvent
 import com.talaveracity.app.domain.model.NewsCategoryFilter
 import com.talaveracity.app.domain.model.PuntoInteres
 import com.talaveracity.app.domain.repository.CulturalRepository
-import com.google.android.gms.maps.model.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -140,11 +140,11 @@ class EventsViewModel @Inject constructor(
         }
     }
 
-    fun actualizarUbicacion(latLng: LatLng) {
+    fun actualizarUbicacion(coordenada: CoordenadaGeo) {
         val actual = _uiState.value
         if (actual is EventosUiState.Exito) {
             val puntoMasCercano = PuntoInteres.values().find { punto ->
-                calcularDistancia(latLng, punto.coords) < punto.radioMetros
+                calcularDistancia(coordenada, punto.coords) < punto.radioMetros
             }
             if (actual.puntoCercano != puntoMasCercano) {
                 _uiState.update {
@@ -154,7 +154,7 @@ class EventsViewModel @Inject constructor(
         }
     }
 
-    private fun calcularDistancia(start: LatLng, end: LatLng): Double {
+    private fun calcularDistancia(start: CoordenadaGeo, end: CoordenadaGeo): Double {
         val results = FloatArray(1)
         android.location.Location.distanceBetween(
             start.latitude, start.longitude,
