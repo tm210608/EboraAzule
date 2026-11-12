@@ -29,6 +29,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -44,9 +45,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,10 +60,16 @@ import coil.compose.AsyncImage
 import com.talaveracity.app.domain.model.CulturalEvent
 import com.talaveracity.app.ui.components.FloatingExpressiveNavBar
 import com.talaveracity.app.ui.components.NavSection
-import com.talaveracity.app.ui.theme.HeroCardShape
+import com.talaveracity.app.ui.components.TalaGoAtmosphericBackground
+import com.talaveracity.app.ui.components.TalaGoGlassTokens
+import com.talaveracity.app.ui.theme.PillShape
 import com.talaveracity.app.ui.viewmodel.SavedViewModel
 import kotlinx.coroutines.launch
 
+/**
+ * Pantalla de Crónicas Guardadas con diseño editorial translúcido ("Atardecer Cerámico").
+ * Muestra las noticias y rutas disponibles para consulta 100% offline.
+ */
 @Composable
 fun SavedNewsScreen(
     viewModel: SavedViewModel,
@@ -68,86 +80,103 @@ fun SavedNewsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
 
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding(),
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState)
-        },
-        bottomBar = {
-            FloatingExpressiveNavBar(
-                currentSection = NavSection.GUARDADOS,
-                onSectionSelected = onNavigateSection
-            )
-        }
-    ) { innerPadding ->
-        Column(
+    TalaGoAtmosphericBackground(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            // Cabecera Editorial Limpia
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 14.dp)
-            ) {
-                Text(
-                    text = "Guardados (${savedList.size})",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Tus noticias y rutas disponibles para lectura sin conexión",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                .statusBarsPadding(),
+            containerColor = Color.Transparent,
+            snackbarHost = {
+                SnackbarHost(hostState = snackbarHostState)
+            },
+            bottomBar = {
+                FloatingExpressiveNavBar(
+                    currentSection = NavSection.GUARDADOS,
+                    onSectionSelected = onNavigateSection
                 )
             }
-
-            if (savedList.isEmpty()) {
-                SavedEmptyState(
-                    onExploreClick = { onNavigateSection(NavSection.HOY) }
-                )
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = 20.dp,
-                        end = 20.dp,
-                        top = 6.dp,
-                        bottom = 24.dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                // Cabecera Editorial Monumental Translúcida
+                Surface(
+                    color = Color(0xCC08111E),
+                    tonalElevation = 0.dp,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    items(savedList, key = { it.id }) { item ->
-                        SavedItemCard(
-                            event = item,
-                            onClick = { onEventClick(item.id) },
-                            onRemove = {
-                                viewModel.toggleSave(item)
-                                coroutineScope.launch {
-                                    val result = snackbarHostState.showSnackbar(
-                                        message = "Eliminada de guardados",
-                                        actionLabel = "Deshacer",
-                                        duration = SnackbarDuration.Short
-                                    )
-                                    if (result == SnackbarResult.ActionPerformed) {
-                                        viewModel.toggleSave(item)
-                                    }
-                                }
-                            },
-                            modifier = Modifier.animateItem()
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 14.dp)
+                    ) {
+                        val titleAnnotated = buildAnnotatedString {
+                            append("Guardados")
+                            withStyle(SpanStyle(color = TalaGoGlassTokens.GoldAmberOchre)) {
+                                append(".")
+                            }
+                        }
+                        Text(
+                            text = titleAnnotated,
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontFamily = FontFamily.Serif,
+                                letterSpacing = (-0.5).sp
+                            ),
+                            fontWeight = FontWeight.Bold,
+                            color = TalaGoGlassTokens.TextWarmIvory
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "BIBLIOTECA OFFLINE • ${savedList.size} CRÓNICAS GUARDADAS",
+                            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+                            fontWeight = FontWeight.ExtraBold,
+                            color = TalaGoGlassTokens.GoldAmberOchre
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        HorizontalDivider(
+                            thickness = 1.dp,
+                            color = TalaGoGlassTokens.GlassBorderSubtle
+                        )
+                    }
+                }
+
+                if (savedList.isEmpty()) {
+                    SavedEmptyState(
+                        onExploreClick = { onNavigateSection(NavSection.HOY) }
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = 20.dp,
+                            end = 20.dp,
+                            top = 10.dp,
+                            bottom = 28.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        items(savedList, key = { it.id }) { item ->
+                            SavedItemCard(
+                                event = item,
+                                onClick = { onEventClick(item.id) },
+                                onRemove = {
+                                    viewModel.toggleSave(item)
+                                    coroutineScope.launch {
+                                        val result = snackbarHostState.showSnackbar(
+                                            message = "Crónica eliminada de guardados",
+                                            actionLabel = "Deshacer",
+                                            duration = SnackbarDuration.Short
+                                        )
+                                        if (result == SnackbarResult.ActionPerformed) {
+                                            viewModel.toggleSave(item)
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.animateItem()
+                            )
+                        }
                     }
                 }
             }
@@ -167,12 +196,10 @@ private fun SavedEmptyState(
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            shape = HeroCardShape,
-            color = MaterialTheme.colorScheme.surfaceContainerLowest,
-            border = BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-            ),
+            shape = RoundedCornerShape(26.dp),
+            color = Color(0xE60A1322),
+            border = BorderStroke(1.dp, TalaGoGlassTokens.GlassBorderAmber.copy(alpha = 0.40f)),
+            shadowElevation = 12.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -181,9 +208,9 @@ private fun SavedEmptyState(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(56.dp)
+                        .size(60.dp)
                         .background(
-                            MaterialTheme.colorScheme.secondaryContainer,
+                            Color(0x33122B4D),
                             CircleShape
                         ),
                     contentAlignment = Alignment.Center
@@ -191,8 +218,8 @@ private fun SavedEmptyState(
                     Icon(
                         imageVector = Icons.Rounded.Bookmarks,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(26.dp)
+                        tint = TalaGoGlassTokens.GoldAmberOchre,
+                        modifier = Modifier.size(28.dp)
                     )
                 }
 
@@ -200,31 +227,40 @@ private fun SavedEmptyState(
 
                 Text(
                     text = "Tu archivo de lectura está vacío",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = FontFamily.Serif,
+                        letterSpacing = (-0.3).sp
+                    ),
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = TalaGoGlassTokens.TextWarmIvory
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Pulsa el icono de marcapáginas en cualquier noticia o evento para guardarlo y consultarlo cuando quieras.",
+                    text = "Guarda cualquier crónica o ruta pulsando el marcapáginas para leerla sin cobertura o guardarla en tu bitácora personal.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = TalaGoGlassTokens.TextWarmIvory.copy(alpha = 0.78f),
+                    lineHeight = 22.sp
                 )
 
-                Spacer(modifier = Modifier.height(22.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
                 Button(
                     onClick = onExploreClick,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = PillShape,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
-                    )
+                        containerColor = TalaGoGlassTokens.GoldAmberOchre,
+                        contentColor = Color(0xFF09121F)
+                    ),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
                 ) {
                     Icon(Icons.Rounded.Explore, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Explorar Actualidad de Hoy", fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Explorar Crónicas de Hoy",
+                        fontWeight = FontWeight.ExtraBold
+                    )
                 }
             }
         }
@@ -239,15 +275,13 @@ private fun SavedItemCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-        ),
+        shape = RoundedCornerShape(20.dp),
+        color = Color(0xE60A1424),
+        border = BorderStroke(1.dp, TalaGoGlassTokens.GlassBorderSubtle),
+        shadowElevation = 8.dp,
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
     ) {
         Row(
@@ -259,9 +293,9 @@ private fun SavedItemCard(
                 contentDescription = event.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(84.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .size(86.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xFF0F1A2A))
             )
 
             Spacer(modifier = Modifier.width(14.dp))
@@ -269,8 +303,11 @@ private fun SavedItemCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "${event.sourceName.uppercase()} • ${event.location.ifBlank { "TALAVERA" }.uppercase()}",
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 10.sp,
+                        letterSpacing = 0.6.sp
+                    ),
+                    color = TalaGoGlassTokens.GoldAmberOchre,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -280,9 +317,11 @@ private fun SavedItemCard(
 
                 Text(
                     text = event.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = FontFamily.Serif
+                    ),
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = TalaGoGlassTokens.TextWarmIvory,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -290,17 +329,24 @@ private fun SavedItemCard(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "${event.date.ifBlank { "Actualidad" }} • Lectura ${event.readingTimeMinutes} min",
+                    text = "${event.date.ifBlank { "Actualidad" }} • ${event.readingTimeMinutes} min lectura",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = TalaGoGlassTokens.TextWarmIvory.copy(alpha = 0.65f)
                 )
             }
 
-            IconButton(onClick = onRemove) {
+            IconButton(
+                onClick = onRemove,
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = TalaGoGlassTokens.GlassSurfaceMedium
+                ),
+                modifier = Modifier.size(38.dp)
+            ) {
                 Icon(
                     imageVector = Icons.Rounded.Bookmark,
                     contentDescription = "Quitar de guardados",
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = TalaGoGlassTokens.GoldAmberOchre,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }

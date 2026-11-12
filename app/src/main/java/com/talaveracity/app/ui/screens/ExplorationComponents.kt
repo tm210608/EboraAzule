@@ -1,7 +1,5 @@
 package com.talaveracity.app.ui.screens
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,15 +20,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -44,19 +42,130 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.talaveracity.app.domain.model.PuntoInteres
+import com.talaveracity.app.domain.model.ZonaGuia
+import com.talaveracity.app.ui.components.TalaGoGlassTokens
 import com.talaveracity.app.ui.theme.PillShape
-import com.talaveracity.app.ui.theme.VerdeTajoMenta
 
 /**
- * Carrusel horizontal de tarjetas de rutas y destinos comarcales (estilo Stitch "Contemporary Exploration").
- * Incluye fotografía panorámica, insignia "RUTA RECOMENDADA", duración, dificultad y botón de acción.
+ * Cabecera superior editorial translúcida para Comarcas y Rutas.
+ */
+@Composable
+fun ComarcasTopHeader(
+    selectedZona: ZonaGuia,
+    totalLugares: Int,
+    onZonaSelected: (ZonaGuia) -> Unit,
+    onResetFilter: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = Color(0xCC08111E),
+        tonalElevation = 0.dp,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    val titleAnnotated = buildAnnotatedString {
+                        append("Comarcas")
+                        withStyle(SpanStyle(color = TalaGoGlassTokens.GoldAmberOchre)) {
+                            append(".")
+                        }
+                    }
+                    Text(
+                        text = titleAnnotated,
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontFamily = FontFamily.Serif,
+                            letterSpacing = (-0.5).sp
+                        ),
+                        fontWeight = FontWeight.Bold,
+                        color = TalaGoGlassTokens.TextWarmIvory
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "TIERRAS DEL TAJO • $totalLugares RUTAS ACTIVAS",
+                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+                        fontWeight = FontWeight.Bold,
+                        color = TalaGoGlassTokens.GoldAmberOchre
+                    )
+                }
+
+                // Botón circular translúcido para reiniciar filtros
+                IconButton(
+                    onClick = onResetFilter,
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = TalaGoGlassTokens.GlassSurfaceMedium
+                    ),
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Tune,
+                        contentDescription = "Ver todas las comarcas",
+                        tint = TalaGoGlassTokens.TextWarmIvory
+                    )
+                }
+            }
+
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(ZonaGuia.values()) { zona ->
+                    val isSelected = zona == selectedZona
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { onZonaSelected(zona) },
+                        label = {
+                            Text(
+                                text = zona.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                            )
+                        },
+                        shape = PillShape,
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = TalaGoGlassTokens.GoldAmberOchre,
+                            selectedLabelColor = Color(0xFF09121F),
+                            containerColor = TalaGoGlassTokens.GlassSurfaceDark,
+                            labelColor = TalaGoGlassTokens.TextWarmIvory.copy(alpha = 0.85f)
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = isSelected,
+                            borderColor = TalaGoGlassTokens.GlassBorderSubtle,
+                            selectedBorderColor = TalaGoGlassTokens.GoldAmberOchre
+                        )
+                    )
+                }
+            }
+
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = TalaGoGlassTokens.GlassBorderSubtle
+            )
+        }
+    }
+}
+
+/**
+ * Carrusel horizontal de tarjetas de rutas comarcales en cristal esmerilado translúcido.
  */
 @Composable
 fun PoiMapCarousel(
@@ -71,74 +180,59 @@ fun PoiMapCarousel(
     ) {
         items(puntos, key = { it.id }) { punto ->
             Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                ),
-                shadowElevation = 2.dp,
+                shape = RoundedCornerShape(20.dp),
+                color = Color(0xE60A1424),
+                border = BorderStroke(1.dp, TalaGoGlassTokens.GlassBorderSubtle),
+                shadowElevation = 8.dp,
                 modifier = Modifier
                     .width(310.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(20.dp))
                     .clickable { onPoiClick(punto) }
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    // Imagen panorámica con insignia flotante
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(112.dp)
+                            .height(115.dp)
                     ) {
                         AsyncImage(
                             model = punto.imageUrl,
                             contentDescription = punto.titulo,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                            modifier = Modifier.fillMaxSize()
                         )
 
                         Surface(
                             shape = PillShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.94f),
+                            color = Color(0xCC09121E),
+                            border = BorderStroke(1.dp, TalaGoGlassTokens.GlassBorderAmber),
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
                                 .padding(10.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(7.dp)
-                                        .background(VerdeTajoMenta, CircleShape)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "RUTA RECOMENDADA",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 10.sp,
-                                        letterSpacing = 0.4.sp
-                                    ),
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
+                            Text(
+                                text = "RUTA PATRIMONIAL",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 10.sp,
+                                    letterSpacing = 0.6.sp
+                                ),
+                                fontWeight = FontWeight.ExtraBold,
+                                color = TalaGoGlassTokens.GoldAmberOchre,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
                         }
                     }
 
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
                         Text(
                             text = punto.titulo,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Serif),
+                            fontWeight = FontWeight.Bold,
+                            color = TalaGoGlassTokens.TextWarmIvory,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -148,7 +242,7 @@ fun PoiMapCarousel(
                         Text(
                             text = "${punto.municipio} • ${punto.duracionRuta} • ${punto.dificultad}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = TalaGoGlassTokens.TextWarmIvory.copy(alpha = 0.70f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -159,8 +253,8 @@ fun PoiMapCarousel(
                             onClick = { onPoiClick(punto) },
                             shape = PillShape,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
+                                containerColor = TalaGoGlassTokens.GoldAmberOchre,
+                                contentColor = Color(0xFF09121F)
                             ),
                             contentPadding = PaddingValues(vertical = 8.dp),
                             modifier = Modifier
@@ -170,7 +264,7 @@ fun PoiMapCarousel(
                             Text(
                                 text = "Ver en Mapa y Ficha",
                                 style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.ExtraBold
                             )
                         }
                     }
@@ -181,7 +275,7 @@ fun PoiMapCarousel(
 }
 
 /**
- * Mini-Reproductor flotante persistente ("Susurros del Tajo") sin emojis.
+ * Mini-Reproductor flotante persistente ("Susurros del Tajo") en cristal esmerilado.
  */
 @Composable
 fun FloatingAudioMiniPlayer(
@@ -194,36 +288,33 @@ fun FloatingAudioMiniPlayer(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-        ),
-        shadowElevation = 6.dp,
+        shape = RoundedCornerShape(18.dp),
+        color = Color(0xF00A1526),
+        border = BorderStroke(1.dp, TalaGoGlassTokens.GlassBorderAmber),
+        shadowElevation = 10.dp,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onExpand)
     ) {
-        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(
                     onClick = onToggleAudio,
-                    modifier = Modifier.size(34.dp),
+                    modifier = Modifier.size(36.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
+                        containerColor = TalaGoGlassTokens.GoldAmberOchre
                     )
                 ) {
                     Icon(
                         imageVector = if (estaReproduciendo) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         contentDescription = "Reproducir o pausar",
-                        tint = Color.White,
-                        modifier = Modifier.size(18.dp)
+                        tint = Color(0xFF09121F),
+                        modifier = Modifier.size(20.dp)
                     )
                 }
 
@@ -234,14 +325,14 @@ fun FloatingAudioMiniPlayer(
                         text = punto.titulo,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = TalaGoGlassTokens.TextWarmIvory,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "Audio-Guía • Toca para abrir ficha",
+                        text = "Audio-Guía activa • Toca para abrir",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = TalaGoGlassTokens.GoldAmberOchre
                     )
                 }
 
@@ -252,12 +343,12 @@ fun FloatingAudioMiniPlayer(
                     Icon(
                         imageVector = Icons.Rounded.Close,
                         contentDescription = "Detener audio",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = TalaGoGlassTokens.TextWarmIvory.copy(alpha = 0.7f)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             LinearProgressIndicator(
                 progress = { progreso },
@@ -265,192 +356,9 @@ fun FloatingAudioMiniPlayer(
                     .fillMaxWidth()
                     .height(3.dp)
                     .clip(CircleShape),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                color = TalaGoGlassTokens.GoldAmberOchre,
+                trackColor = Color(0x33D4A338)
             )
-        }
-    }
-}
-
-@Composable
-fun InfoPanel(
-    punto: PuntoInteres,
-    onClose: () -> Unit,
-    estaReproduciendo: Boolean,
-    progreso: Float,
-    onToggleAudio: () -> Unit
-) {
-    val context = LocalContext.current
-
-    ElevatedCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-        ),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 8.dp)
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(140.dp)
-            ) {
-                AsyncImage(
-                    model = punto.imageUrl,
-                    contentDescription = punto.titulo,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                IconButton(
-                    onClick = onClose,
-                    colors = IconButtonDefaults.iconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.9f)
-                    ),
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(10.dp)
-                        .size(34.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = "Cerrar ficha",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-
-            Column(modifier = Modifier.padding(18.dp)) {
-                Text(
-                    text = "${punto.zona.label.uppercase()} • ${punto.municipio.uppercase()}",
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.5.sp),
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = punto.titulo,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = "${punto.duracionRuta} • ${punto.dificultad}",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                AudioCapsulaCard(
-                    narrador = punto.narrador,
-                    estaReproduciendo = estaReproduciendo,
-                    progreso = progreso,
-                    onToggle = onToggleAudio
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = punto.descripcion,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 21.sp
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Button(
-                    onClick = {
-                        val gmmIntentUri = Uri.parse("google.navigation:q=${punto.coords.latitude},${punto.coords.longitude}")
-                        val mapIntent = Intent(Intent.ACTION_VIEW, gmmIntentUri).apply {
-                            setPackage("com.google.android.apps.maps")
-                        }
-                        runCatching { context.startActivity(mapIntent) }.onFailure {
-                            val browserIntent = Intent(
-                                Intent.ACTION_VIEW,
-                                Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${punto.coords.latitude},${punto.coords.longitude}")
-                            )
-                            context.startActivity(browserIntent)
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = PillShape,
-                    contentPadding = PaddingValues(13.dp)
-                ) {
-                    Icon(Icons.Rounded.Directions, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Cómo llegar", fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun AudioCapsulaCard(
-    narrador: String,
-    estaReproduciendo: Boolean,
-    progreso: Float,
-    onToggle: () -> Unit
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
-        shape = RoundedCornerShape(14.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(
-                onClick = onToggle,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                ),
-                modifier = Modifier.size(38.dp)
-            ) {
-                Icon(
-                    imageVector = if (estaReproduciendo) Icons.Rounded.Pause else Icons.AutoMirrored.Rounded.VolumeUp,
-                    contentDescription = if (estaReproduciendo) "Pausar audio-guía" else "Escuchar audio-guía",
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "Susurros del Tajo • Audio-Guía",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = "Narración: $narrador",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                LinearProgressIndicator(
-                    progress = { progreso },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .clip(CircleShape),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-                )
-            }
         }
     }
 }

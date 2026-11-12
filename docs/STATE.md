@@ -1,8 +1,8 @@
 # Estado del Proyecto: TalaGo
 
 **Aplicación:** **TalaGo** (`com.talaveracity.app`, evolución desde *TalaveraCity*)  
-**Última actualización:** 2026-11-11  
-**Estado general:** Fases `01` a `08` completadas — rediseño editorial profesional inspirado en Google Stitch (*Contemporary Exploration*) sin emojis decorativos y catálogo ampliado a `18` rutas de Talavera y sus 3 comarcas (**Sierra de San Vicente**, **La Jara** y **Campana de Oropesa**).
+**Última actualización:** 2026-11-12  
+**Estado general:** Fases `01` a `09` completadas — rediseño editorial profesional inspirado en Google Stitch (*Contemporary Exploration*) homogeneizado en todas las pantallas (Hoy, Comarcas/Mapa, Guardados y Detalle de Crónica) con fondo atmosférico Atardecer Cerámico, tarjetas en cristal esmerilado translúcido, acentos dorados alfareros y catálogo ampliado a `18` rutas de Talavera y sus 3 comarcas (**Sierra de San Vicente**, **La Jara** y **Campana de Oropesa**).
 
 ---
 
@@ -27,12 +27,13 @@
 | **Fase 05** | [`05-mejoras-competitivas-m3-expressive`](features/05-mejoras-competitivas-m3-expressive/SPEC.md) | `c865984` | Completada |
 | **Fase 06** | [`06-rediseno-inicio-y-rebranding`](features/06-rediseno-inicio-y-rebranding/SPEC.md) | `0920b7e` | Completada |
 | **Fase 07** | [`07-mapa-openstreetmap-y-cierre`](features/07-mapa-openstreetmap-y-cierre/SPEC.md) | `007f1c6` | Completada |
-| **Fase 08** | [`08-rediseno-editorial-y-rutas-comarca`](features/08-rediseno-editorial-y-rutas-comarca/SPEC.md) | Fase 08 | Completada |
+| **Fase 08** | [`08-rediseno-editorial-y-rutas-comarca`](features/08-rediseno-editorial-y-rutas-comarca/SPEC.md) | `133878d` | Completada |
+| **Fase 09** | [`09-homogeneizacion-diseno-editorial-pantallas`](features/09-homogeneizacion-diseno-editorial-pantallas/SPEC.md) | Fase 09 | Completada |
 
 ---
 
-## Verificación Empírica Reciente (Fase 08)
+## Verificación Empírica Reciente (Fase 09)
 
-- **Regla de monolitos (`< 400` líneas por archivo Compose):** Cumplida en toda la capa `ui/`.
-- **Compilación, Tests Unitarios e Instalación (`.\gradlew.bat :app:testDebugUnitTest :app:installDebug`):** `BUILD SUCCESSFUL` con `30` tests unitarios en verde (`0` fallos).
-- **Validación en dispositivo físico (`2412DPC0AG`, Android 16) y emulador (`emulator-5554`):** APK instalada y ejecutada con la nueva estética editorial Stitch y las 18 rutas comarcales.
+- **Regla de monolitos (`< 400` líneas por archivo Compose):** 100% cumplida en todos los archivos de pantalla (incluyendo la descomposición de componentes auxiliares en `ComarcasCarouselBanner.kt`, `CulturalEventsFeedFilters.kt`, `PoiInfoSheet.kt` y `ExplorationComponents.kt`).
+- **Compilación, Tests Unitarios e Instalación (`.\gradlew.bat :app:compileDebugKotlin :app:testDebugUnitTest :app:installDebug`):** `BUILD SUCCESSFUL` con `30` tests unitarios en verde (`0` fallos).
+- **Validación en dispositivo físico Xiaomi (`2412DPC0AG`):** APK instalada y ejecutada en vivo, verificando con capturas de pantalla la atmósfera Atardecer Cerámico, cabeceras monumentales serif con punto dorado y tarjetas translúcidas en Hoy, Comarcas, Guardados y Detalle de Crónica.

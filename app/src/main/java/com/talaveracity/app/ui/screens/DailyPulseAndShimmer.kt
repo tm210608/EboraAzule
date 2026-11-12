@@ -42,9 +42,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.talaveracity.app.ui.components.TalaGoGlassTokens
 import com.talaveracity.app.ui.theme.HeroCardShape
 import com.talaveracity.app.ui.theme.PillShape
 
@@ -182,7 +184,7 @@ fun ExpressiveBentoShimmer(modifier: Modifier = Modifier) {
 }
 
 /**
- * Barra de herramientas del Modo Lectura In-App con iconos vectoriales limpios.
+ * Barra de herramientas del Modo Lectura In-App con diseño en cristal esmerilado translúcido.
  */
 @Composable
 fun ReaderModeToolbar(
@@ -195,12 +197,9 @@ fun ReaderModeToolbar(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-        ),
+        shape = RoundedCornerShape(18.dp),
+        color = Color(0xE60A1424),
+        border = BorderStroke(1.dp, TalaGoGlassTokens.GlassBorderSubtle),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -216,7 +215,7 @@ fun ReaderModeToolbar(
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.MenuBook,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = TalaGoGlassTokens.GoldAmberOchre,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -224,7 +223,7 @@ fun ReaderModeToolbar(
                         text = "Modo Lectura • $readingTimeMinutes min",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = TalaGoGlassTokens.GoldAmberOchre
                     )
                 }
 
@@ -233,13 +232,21 @@ fun ReaderModeToolbar(
                         onClick = onDecreaseFont,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                     ) {
-                        Text("A-", fontWeight = FontWeight.ExtraBold)
+                        Text(
+                            text = "A-",
+                            fontWeight = FontWeight.ExtraBold,
+                            color = TalaGoGlassTokens.TextWarmIvory
+                        )
                     }
                     TextButton(
                         onClick = onIncreaseFont,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                     ) {
-                        Text("A+", fontWeight = FontWeight.ExtraBold)
+                        Text(
+                            text = "A+",
+                            fontWeight = FontWeight.ExtraBold,
+                            color = TalaGoGlassTokens.TextWarmIvory
+                        )
                     }
                 }
             }
@@ -250,13 +257,14 @@ fun ReaderModeToolbar(
             ) {
                 FilledTonalButton(
                     onClick = onToggleSpeak,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = if (isSpeaking) {
-                            MaterialTheme.colorScheme.errorContainer
+                            Color(0xFF8B251E)
                         } else {
-                            MaterialTheme.colorScheme.secondaryContainer
-                        }
+                            TalaGoGlassTokens.GoldAmberOchre
+                        },
+                        contentColor = if (isSpeaking) Color.White else Color(0xFF09121F)
                     ),
                     modifier = Modifier.weight(1f)
                 ) {
@@ -266,22 +274,24 @@ fun ReaderModeToolbar(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = if (isSpeaking) "Detener voz" else "Escuchar noticia",
+                        text = if (isSpeaking) "Detener voz" else "Escuchar crónica",
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.ExtraBold
                     )
                 }
 
                 FilledTonalButton(
                     onClick = onRemindClick,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
+                        containerColor = Color(0x33122B4D),
+                        contentColor = TalaGoGlassTokens.TextWarmIvory
                     )
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.NotificationsActive,
-                        contentDescription = "Recordar"
+                        contentDescription = "Recordar",
+                        tint = TalaGoGlassTokens.GoldAmberOchre
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
@@ -301,7 +311,7 @@ fun InfoRow(icon: ImageVector, text: String) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = TalaGoGlassTokens.GoldAmberOchre,
             modifier = Modifier.size(18.dp)
         )
         Spacer(modifier = Modifier.width(10.dp))
@@ -309,7 +319,7 @@ fun InfoRow(icon: ImageVector, text: String) {
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
+            color = TalaGoGlassTokens.TextWarmIvory.copy(alpha = 0.85f)
         )
     }
 }

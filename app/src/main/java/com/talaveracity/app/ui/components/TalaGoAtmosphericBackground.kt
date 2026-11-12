@@ -68,6 +68,14 @@ object TalaGoGlassTokens {
     val TerracottaWarm = Color(0xFF9E472A)
     val TextWhiteIvory = Color(0xFFF9F7F2)
     val TextMutedAmber = Color(0xFFD6C8AC)
+
+    // Aliases y tokens de superficie translúcida
+    val GoldAmberOchre = Color(0xFFD4A338)
+    val TextWarmIvory = Color(0xFFF7E7CE)
+    val GlassSurfaceDark = Color(0xD90A1526)
+    val GlassSurfaceMedium = Color(0x33122B4D)
+    val GlassBorderAmber = Color(0xFFD4A338).copy(alpha = 0.40f)
+    val GlassBorderSubtle = Color(0xFFD4A338).copy(alpha = 0.18f)
 }
 
 /**
