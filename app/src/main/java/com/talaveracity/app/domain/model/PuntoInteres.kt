@@ -1,6 +1,7 @@
 package com.talaveracity.app.domain.model
 
 import androidx.compose.runtime.Immutable
+import com.talaveracity.app.R
 
 /**
  * Coordenada geográfica independiente de SDK externos para la capa de dominio.
@@ -42,7 +43,8 @@ enum class PuntoInteres(
     val duracionRuta: String = "45 min",
     val dificultad: String = "Paseo fácil",
     val imageUrl: String = "https://images.unsplash.com/photo-1543783207-ec64e4d95325?auto=format&fit=crop&w=900&q=80",
-    val radioMetros: Double = 100.0
+    val radioMetros: Double = 100.0,
+    val imageRes: Int = R.drawable.bg_talavera_tajo_sunset
 ) {
     // 1. Sierra de San Vicente (Naturaleza, Castillos y Miradores)
     SendaViriatoBayuela(
@@ -55,7 +57,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.SIERRA_SAN_VICENTE,
         duracionRuta = "2h 30m",
         dificultad = "Dificultad media",
-        imageUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.comarca_sierra_san_vicente
     ),
     PielagoSanVicente(
         id = "poi_pielago",
@@ -67,7 +70,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.SIERRA_SAN_VICENTE,
         duracionRuta = "3h 00m",
         dificultad = "Senderismo moderado",
-        imageUrl = "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.comarca_sierra_san_vicente
     ),
     CumbreSanVicente(
         id = "poi_cerro_san_vicente",
@@ -79,7 +83,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.SIERRA_SAN_VICENTE,
         duracionRuta = "2h 15m",
         dificultad = "Dificultad media",
-        imageUrl = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.comarca_sierra_san_vicente
     ),
     EmbalseCazalegas(
         id = "poi_cazalegas",
@@ -91,7 +96,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.SIERRA_SAN_VICENTE,
         duracionRuta = "1h 30m",
         dificultad = "Paseo llano",
-        imageUrl = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.comarca_sierra_san_vicente
     ),
 
     // 2. Comarca de La Jara (Vía Verde, Alfarería y Arqueología)
@@ -105,7 +111,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.LA_JARA,
         duracionRuta = "3h 30m",
         dificultad = "Cicloturismo / Senderismo",
-        imageUrl = "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.comarca_la_jara
     ),
     PuenteArzobispoCeramica(
         id = "poi_puente_arzobispo",
@@ -117,7 +124,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.LA_JARA,
         duracionRuta = "1h 30m",
         dificultad = "Ruta cultural",
-        imageUrl = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.comarca_la_jara
     ),
     CiudadVascos(
         id = "poi_ciudad_vascos",
@@ -129,7 +137,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.LA_JARA,
         duracionRuta = "2h 00m",
         dificultad = "Senderismo arqueológico",
-        imageUrl = "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.comarca_la_jara
     ),
     MicroreservaGargantaJara(
         id = "poi_rio_jara",
@@ -141,7 +150,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.LA_JARA,
         duracionRuta = "2h 00m",
         dificultad = "Senderismo suave",
-        imageUrl = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.comarca_la_jara
     ),
 
     // 3. Campana de Oropesa (Castillos Medievales, Bordados y Dehesa)
@@ -155,7 +165,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.CAMPANA_OROPESA,
         duracionRuta = "1h 45m",
         dificultad = "Visita patrimonial",
-        imageUrl = "https://images.unsplash.com/photo-1533154683836-84ea7a0bc310?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1533154683836-84ea7a0bc310?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.comarca_campana_oropesa
     ),
     LagarteraBordados(
         id = "poi_lagartera",
@@ -167,7 +178,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.CAMPANA_OROPESA,
         duracionRuta = "1h 15m",
         dificultad = "Ruta cultural",
-        imageUrl = "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.comarca_campana_oropesa
     ),
     DehesaOropesa(
         id = "poi_dehesa_oropesa",
@@ -179,7 +191,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.CAMPANA_OROPESA,
         duracionRuta = "2h 15m",
         dificultad = "Paseo natural",
-        imageUrl = "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.comarca_campana_oropesa
     ),
 
     // 4. Talavera de la Reina Ciudad (Patrimonio, Cerámica UNESCO y Ribera del Tajo)

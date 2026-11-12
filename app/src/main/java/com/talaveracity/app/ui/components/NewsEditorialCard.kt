@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.talaveracity.app.domain.model.CulturalEvent
 import com.talaveracity.app.ui.theme.PillShape
+import com.talaveracity.app.util.ComarcaImageResolver
 import com.talaveracity.app.util.IntentUtils
 
 /**
@@ -80,7 +81,7 @@ fun NewsEditorialCard(
         ) {
             // Imagen cuadrada lateral con borde fino ámbar alfarero
             AsyncImage(
-                model = news.imageUrl,
+                model = ComarcaImageResolver.resolveEventImage(news),
                 contentDescription = news.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

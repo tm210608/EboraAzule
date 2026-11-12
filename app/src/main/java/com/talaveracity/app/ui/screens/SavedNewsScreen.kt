@@ -64,6 +64,7 @@ import com.talaveracity.app.ui.components.TalaGoAtmosphericBackground
 import com.talaveracity.app.ui.components.TalaGoGlassTokens
 import com.talaveracity.app.ui.theme.PillShape
 import com.talaveracity.app.ui.viewmodel.SavedViewModel
+import com.talaveracity.app.util.ComarcaImageResolver
 import kotlinx.coroutines.launch
 
 /**
@@ -289,7 +290,7 @@ private fun SavedItemCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             AsyncImage(
-                model = event.imageUrl,
+                model = ComarcaImageResolver.resolveEventImage(event),
                 contentDescription = event.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

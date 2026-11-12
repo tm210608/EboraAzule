@@ -3,6 +3,8 @@ package com.talaveracity.app.ui.screens
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -72,14 +74,18 @@ fun InfoPanel(
         ),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 12.dp)
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(150.dp)
+                    .height(175.dp)
             ) {
                 AsyncImage(
-                    model = punto.imageUrl,
+                    model = punto.imageRes,
                     contentDescription = punto.titulo,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()

@@ -76,6 +76,7 @@ import com.talaveracity.app.ui.components.TalaGoGlassTokens
 import com.talaveracity.app.ui.theme.PillShape
 import com.talaveracity.app.ui.viewmodel.EventDetailUiState
 import com.talaveracity.app.ui.viewmodel.EventDetailViewModel
+import com.talaveracity.app.util.ComarcaImageResolver
 import com.talaveracity.app.util.IntentUtils
 import java.util.Locale
 
@@ -194,7 +195,7 @@ fun EventDetailScreen(
                             Box {
                                 with(sharedTransitionScope) {
                                     AsyncImage(
-                                        model = evento.imageUrl,
+                                        model = ComarcaImageResolver.resolveEventImage(evento),
                                         contentDescription = "Imagen de ${evento.title}",
                                         modifier = Modifier
                                             .fillMaxWidth()

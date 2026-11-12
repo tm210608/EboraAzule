@@ -65,7 +65,7 @@ fun ComarcasExpeditionsCarousel(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(
                     text = "Expediciones por Comarcas",
                     style = MaterialTheme.typography.titleMedium.copy(
@@ -133,7 +133,7 @@ fun ComarcasExpeditionsCarousel(
                                 .border(BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.25f)), RoundedCornerShape(14.dp))
                         ) {
                             AsyncImage(
-                                model = punto.imageUrl,
+                                model = punto.imageRes,
                                 contentDescription = punto.titulo,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()

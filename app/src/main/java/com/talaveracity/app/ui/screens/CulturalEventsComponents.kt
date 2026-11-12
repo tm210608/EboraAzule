@@ -63,6 +63,7 @@ import com.talaveracity.app.domain.model.CulturalEvent
 import com.talaveracity.app.domain.model.NewsCategoryFilter
 import com.talaveracity.app.domain.model.PuntoInteres
 import com.talaveracity.app.ui.components.TalaGoGlassTokens
+import com.talaveracity.app.util.ComarcaImageResolver
 import com.talaveracity.app.ui.components.extractDayAndMonth
 import com.talaveracity.app.ui.theme.PillShape
 
@@ -213,7 +214,7 @@ fun BentoDailySummary(
                     .border(BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.35f)), RoundedCornerShape(16.dp))
             ) {
                 AsyncImage(
-                    model = hero.imageUrl,
+                    model = ComarcaImageResolver.resolveEventImage(hero),
                     contentDescription = hero.title,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()

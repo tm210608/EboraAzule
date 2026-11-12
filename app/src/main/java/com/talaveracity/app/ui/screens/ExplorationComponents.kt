@@ -196,7 +196,7 @@ fun PoiMapCarousel(
                             .height(115.dp)
                     ) {
                         AsyncImage(
-                            model = punto.imageUrl,
+                            model = punto.imageRes,
                             contentDescription = punto.titulo,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
