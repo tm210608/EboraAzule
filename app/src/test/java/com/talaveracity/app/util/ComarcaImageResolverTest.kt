@@ -67,16 +67,18 @@ class ComarcaImageResolverTest {
     }
 
     @Test
-    fun `todos los puntos de interes tienen un recurso de imagen real asignado a su comarca`() {
-        PuntoInteres.values().forEach { poi ->
-            val expectedRes = when (poi.zona) {
-                ZonaGuia.SIERRA_SAN_VICENTE -> R.drawable.comarca_sierra_san_vicente
-                ZonaGuia.LA_JARA -> R.drawable.comarca_la_jara
-                ZonaGuia.CAMPANA_OROPESA -> R.drawable.comarca_campana_oropesa
-                ZonaGuia.TALAVERA_CIUDAD,
-                ZonaGuia.TODAS -> R.drawable.bg_talavera_tajo_sunset
-            }
-            assertEquals(expectedRes, poi.imageRes, "POI ${poi.id} no tiene asignada la foto real de su comarca")
+    fun `todos los puntos de interes tienen un recurso de imagen real asignado y distintivo`() {
+        val allResources = PuntoInteres.values().map { it.imageRes }
+        allResources.forEach { res ->
+            org.junit.jupiter.api.Assertions.assertTrue(res > 0, "Recurso de imagen no válido")
         }
+
+        // Verificar que los puntos de Sierra de San Vicente no comparten todos la misma imagen
+        val sierraRes = PuntoInteres.values().filter { it.zona == ZonaGuia.SIERRA_SAN_VICENTE }.map { it.imageRes }.toSet()
+        org.junit.jupiter.api.Assertions.assertTrue(sierraRes.size > 1, "Los puntos de San Vicente deben tener imágenes distintivas")
+
+        // Verificar que los puntos de La Jara no comparten todos la misma imagen
+        val jaraRes = PuntoInteres.values().filter { it.zona == ZonaGuia.LA_JARA }.map { it.imageRes }.toSet()
+        org.junit.jupiter.api.Assertions.assertTrue(jaraRes.size > 1, "Los puntos de La Jara deben tener imágenes distintivas")
     }
 }

@@ -40,6 +40,7 @@ sealed class EventosUiState {
                     NewsCategoryFilter.TODO -> list
                     NewsCategoryFilter.TALAVERA -> list.filter { it.categoryTag == "CIUDAD" }
                     NewsCategoryFilter.COMARCA -> list.filter { it.categoryTag == "COMARCA" }
+                    NewsCategoryFilter.DEPORTES -> list.filter { it.categoryTag == "DEPORTES" }
                     NewsCategoryFilter.AGENDA -> list.filter { it.categoryTag == "CULTURA" }
                     NewsCategoryFilter.OCIO_GASTRO -> list.filter { it.categoryTag == "OCIO_GASTRO" }
                     NewsCategoryFilter.GUARDADOS -> list.filter { idsEventosGuardados.contains(it.id) }

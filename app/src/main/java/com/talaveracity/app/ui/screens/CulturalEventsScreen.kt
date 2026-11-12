@@ -1,7 +1,10 @@
 package com.talaveracity.app.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -33,10 +37,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -48,6 +55,7 @@ import com.talaveracity.app.domain.model.NewsCategoryFilter
 import com.talaveracity.app.domain.model.PuntoInteres
 import com.talaveracity.app.ui.components.FloatingExpressiveNavBar
 import com.talaveracity.app.ui.components.NavSection
+import kotlinx.coroutines.launch
 import com.talaveracity.app.ui.components.NewsEditorialCard
 import com.talaveracity.app.ui.components.TalaGoAtmosphericBackground
 import com.talaveracity.app.ui.components.TalaGoEditorialHeroWordmark
@@ -73,6 +81,7 @@ fun CulturalEventsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
     var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
     val regionalPuntos = remember { PuntoInteres.values().toList() }
 
@@ -130,23 +139,31 @@ fun CulturalEventsScreen(
                             state = listState,
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(
-                                top = 8.dp,
+                                top = 4.dp,
                                 bottom = 96.dp
                             ),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            // 1. Encabezado de la Opción 3 (TalaGo. Serif con punto dorado y botones de cristal)
+                            // 1. Encabezado con Emblema Cerámico, Divisor y Click para Reiniciar al Inicio
                             item {
                                 val subtitle = when (estado.selectedFilter) {
                                     NewsCategoryFilter.AGENDA -> "AGENDA CULTURAL • TALAVERA Y COMARCA"
                                     NewsCategoryFilter.COMARCA -> "EXPEDICIÓN POR LAS 3 COMARCAS"
+                                    NewsCategoryFilter.DEPORTES -> "DEPORTES • TALAVERA Y COMARCA"
                                     else -> "TIERRAS DE TALAVERA • ACTUALIDAD Y RUTAS"
                                 }
                                 TopHeaderBar(
                                     subtitle = subtitle,
                                     isRefreshing = estado.isRefreshing,
                                     onSearchToggle = { isSearchExpanded = !isSearchExpanded },
-                                    onRefreshClick = { viewModel.recargarTodo() }
+                                    onRefreshClick = { viewModel.recargarTodo() },
+                                    onLogoClick = {
+                                        viewModel.actualizarBusqueda("")
+                                        viewModel.seleccionarFiltro(NewsCategoryFilter.TODO)
+                                        coroutineScope.launch {
+                                            listState.animateScrollToItem(0)
+                                        }
+                                    }
                                 )
                             }
 
@@ -160,7 +177,16 @@ fun CulturalEventsScreen(
                                 }
                             }
 
-                            // 3. Tarjeta Hero Principal (Opción 2: Bitácora de los Jardines del Prado)
+                            // 3. Filtros Rápidos de Categorías siempre arriba y visibles
+                            item {
+                                CategoryChipsRow(
+                                    selectedFilter = estado.selectedFilter,
+                                    onFilterSelected = { viewModel.seleccionarFiltro(it) },
+                                    modifier = Modifier.padding(top = 2.dp)
+                                )
+                            }
+
+                            // 4. Tarjeta Hero Principal (Bitácora destacada)
                             if (estado.searchQuery.isBlank() && heroNews != null) {
                                 item {
                                     BentoDailySummary(
@@ -169,7 +195,7 @@ fun CulturalEventsScreen(
                                     )
                                 }
 
-                                // 4. Carrusel Horizontal: Expediciones por Comarcas con Sellos (Opción 2)
+                                // 5. Carrusel Horizontal: Expediciones por Comarcas con Sellos
                                 item {
                                     ComarcasExpeditionsCarousel(
                                         puntosComarca = regionalPuntos,
@@ -179,61 +205,7 @@ fun CulturalEventsScreen(
                                 }
                             }
 
-                            // 5. Cabecera y Filtros de Crónicas
-                            item {
-                                Column(modifier = Modifier.fillMaxWidth()) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 18.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column {
-                                            Text(
-                                                text = "Crónicas y Actualidad",
-                                                style = MaterialTheme.typography.titleMedium.copy(
-                                                    fontFamily = FontFamily.Serif,
-                                                    fontSize = 20.sp
-                                                ),
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color(0xFFF7E7CE)
-                                            )
-                                            Text(
-                                                text = "Fuentes locales: La Voz del Tajo & LOVE Talavera",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = Color(0xFFD4A338).copy(alpha = 0.85f)
-                                            )
-                                        }
-
-                                        Surface(
-                                            shape = RoundedCornerShape(6.dp),
-                                            color = Color(0xFFD4A338).copy(alpha = 0.15f),
-                                            border = androidx.compose.foundation.BorderStroke(
-                                                0.5.dp,
-                                                Color(0xFFD4A338).copy(alpha = 0.40f)
-                                            )
-                                        ) {
-                                            Text(
-                                                text = "Actualizado hoy",
-                                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color(0xFFD4A338),
-                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                            )
-                                        }
-                                    }
-
-                                    Spacer(modifier = Modifier.height(10.dp))
-
-                                    CategoryChipsRow(
-                                        selectedFilter = estado.selectedFilter,
-                                        onFilterSelected = { viewModel.seleccionarFiltro(it) }
-                                    )
-                                }
-                            }
-
-                            // 6. Feed de Crónicas y Noticias en Cristal Esmerilado (Opción 2)
+                            // 6. Feed de Crónicas y Noticias en Cristal Esmerilado
                             if (estado.noticiasFiltradas.isEmpty()) {
                                 item {
                                     EmptyFilteredState(
@@ -261,7 +233,7 @@ fun CulturalEventsScreen(
                                 }
                             }
 
-                            // 7. Lema Cultural UNESCO de Talavera de la Reina (Opción 2)
+                            // 7. Lema Cultural UNESCO de Talavera de la Reina
                             item {
                                 TalaveraUnescoBanner(
                                     modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)
@@ -276,10 +248,11 @@ fun CulturalEventsScreen(
 }
 
 /**
- * Cabecera Superior (Opción 3 elegida):
- * - Wordmark TalaGo. en Serif con punto cerámico dorado.
+ * Cabecera Superior:
+ * - Emblema cerámico + Wordmark TalaGo. clicable para resetear al inicio.
  * - Subtítulo comarcal espaciado en mayúsculas.
  * - Botones circulares de cristal translúcido para búsqueda y refresco.
+ * - Divisor visual en degradado oro cerámico.
  */
 @Composable
 private fun TopHeaderBar(
@@ -287,68 +260,98 @@ private fun TopHeaderBar(
     isRefreshing: Boolean,
     onSearchToggle: () -> Unit,
     onRefreshClick: () -> Unit,
+    onLogoClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        TalaGoEditorialHeroWordmark(
-            subtitle = subtitle,
-            modifier = Modifier.weight(1f)
-        )
-
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
-                shape = CircleShape,
-                color = Color(0xFF0A2B5E).copy(alpha = 0.70f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.35f)),
-                shadowElevation = 3.dp,
-                modifier = Modifier.size(40.dp)
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(onClick = onLogoClick)
             ) {
-                IconButton(onClick = onSearchToggle) {
-                    Icon(
-                        imageVector = Icons.Rounded.Search,
-                        contentDescription = "Buscar crónicas o pueblos",
-                        tint = Color(0xFFD4A338),
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
+                TalaGoEditorialHeroWordmark(
+                    subtitle = subtitle
+                )
             }
 
-            Surface(
-                shape = CircleShape,
-                color = Color(0xFF0A2B5E).copy(alpha = 0.70f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.35f)),
-                shadowElevation = 3.dp,
-                modifier = Modifier.size(40.dp)
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                IconButton(
-                    onClick = onRefreshClick,
-                    enabled = !isRefreshing
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xFF0A2B5E).copy(alpha = 0.70f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.35f)),
+                    shadowElevation = 3.dp,
+                    modifier = Modifier.size(40.dp)
                 ) {
-                    if (isRefreshing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(16.dp),
-                            strokeWidth = 2.dp,
-                            color = Color(0xFFD4A338)
-                        )
-                    } else {
+                    IconButton(onClick = onSearchToggle) {
                         Icon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = "Actualizar noticias",
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = "Buscar crónicas o pueblos",
                             tint = Color(0xFFD4A338),
                             modifier = Modifier.size(19.dp)
                         )
                     }
                 }
+
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xFF0A2B5E).copy(alpha = 0.70f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.35f)),
+                    shadowElevation = 3.dp,
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    IconButton(
+                        onClick = onRefreshClick,
+                        enabled = !isRefreshing
+                    ) {
+                        if (isRefreshing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = Color(0xFFD4A338)
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = "Actualizar noticias",
+                                tint = Color(0xFFD4A338),
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
+                    }
+                }
             }
         }
+
+        // Divisor visual elegante en degradado cobalto-dorado para separar claramente el banner superior
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 4.dp)
+                .height(1.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        colors = listOf(
+                            Color(0xFFD4A338).copy(alpha = 0.05f),
+                            Color(0xFFD4A338).copy(alpha = 0.55f),
+                            Color(0xFF2874A6).copy(alpha = 0.75f),
+                            Color(0xFFD4A338).copy(alpha = 0.55f),
+                            Color(0xFFD4A338).copy(alpha = 0.05f)
+                        )
+                    )
+                )
+        )
     }
 }

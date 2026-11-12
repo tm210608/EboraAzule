@@ -71,7 +71,7 @@ enum class PuntoInteres(
         duracionRuta = "3h 00m",
         dificultad = "Senderismo moderado",
         imageUrl = "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80",
-        imageRes = R.drawable.comarca_sierra_san_vicente
+        imageRes = R.drawable.poi_pielago
     ),
     CumbreSanVicente(
         id = "poi_cerro_san_vicente",
@@ -84,7 +84,7 @@ enum class PuntoInteres(
         duracionRuta = "2h 15m",
         dificultad = "Dificultad media",
         imageUrl = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
-        imageRes = R.drawable.comarca_sierra_san_vicente
+        imageRes = R.drawable.poi_cumbre_san_vicente
     ),
     EmbalseCazalegas(
         id = "poi_cazalegas",
@@ -97,7 +97,7 @@ enum class PuntoInteres(
         duracionRuta = "1h 30m",
         dificultad = "Paseo llano",
         imageUrl = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
-        imageRes = R.drawable.comarca_sierra_san_vicente
+        imageRes = R.drawable.poi_cazalegas
     ),
 
     // 2. Comarca de La Jara (Vía Verde, Alfarería y Arqueología)
@@ -125,7 +125,7 @@ enum class PuntoInteres(
         duracionRuta = "1h 30m",
         dificultad = "Ruta cultural",
         imageUrl = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80",
-        imageRes = R.drawable.comarca_la_jara
+        imageRes = R.drawable.poi_puente_arzobispo
     ),
     CiudadVascos(
         id = "poi_ciudad_vascos",
@@ -138,7 +138,7 @@ enum class PuntoInteres(
         duracionRuta = "2h 00m",
         dificultad = "Senderismo arqueológico",
         imageUrl = "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=900&q=80",
-        imageRes = R.drawable.comarca_la_jara
+        imageRes = R.drawable.poi_ciudad_vascos
     ),
     MicroreservaGargantaJara(
         id = "poi_rio_jara",
@@ -151,7 +151,7 @@ enum class PuntoInteres(
         duracionRuta = "2h 00m",
         dificultad = "Senderismo suave",
         imageUrl = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80",
-        imageRes = R.drawable.comarca_la_jara
+        imageRes = R.drawable.poi_garganta_jara
     ),
 
     // 3. Campana de Oropesa (Castillos Medievales, Bordados y Dehesa)
@@ -179,7 +179,7 @@ enum class PuntoInteres(
         duracionRuta = "1h 15m",
         dificultad = "Ruta cultural",
         imageUrl = "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=900&q=80",
-        imageRes = R.drawable.comarca_campana_oropesa
+        imageRes = R.drawable.poi_lagartera_bordados
     ),
     DehesaOropesa(
         id = "poi_dehesa_oropesa",
@@ -192,7 +192,7 @@ enum class PuntoInteres(
         duracionRuta = "2h 15m",
         dificultad = "Paseo natural",
         imageUrl = "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80",
-        imageRes = R.drawable.comarca_campana_oropesa
+        imageRes = R.drawable.poi_dehesa_oropesa
     ),
 
     // 4. Talavera de la Reina Ciudad (Patrimonio, Cerámica UNESCO y Ribera del Tajo)
@@ -206,7 +206,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "40 min",
         dificultad = "Paseo urbano",
-        imageUrl = "https://images.unsplash.com/photo-1543783207-ec64e4d95325?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1543783207-ec64e4d95325?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.bg_talavera_tajo_sunset
     ),
     CeramicaAzul(
         id = "poi_museo",
@@ -218,7 +219,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "1h 15m",
         dificultad = "Visita interior",
-        imageUrl = "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.poi_museo_ruiz_luna
     ),
     Basilica(
         id = "poi_basilica",
@@ -230,7 +232,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "50 min",
         dificultad = "Paseo en jardines",
-        imageUrl = "https://images.unsplash.com/photo-1548625361-16800b321887?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1548625361-16800b321887?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.poi_basilica_prado
     ),
     TorreAlbarrana(
         id = "poi_torres",
@@ -242,7 +245,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "45 min",
         dificultad = "Paseo histórico",
-        imageUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.poi_torres_albarranas
     ),
     PlazaPan(
         id = "poi_plaza",
@@ -254,7 +258,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "40 min",
         dificultad = "Paseo urbano",
-        imageUrl = "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.poi_plaza_del_pan
     ),
     MuralesCeramicos(
         id = "poi_murales",
@@ -266,7 +271,8 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "1h 30m",
         dificultad = "Paseo urbano llano",
-        imageUrl = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.poi_murales_ceramicos
     ),
     PuenteReinaSofia(
         id = "poi_puente_hierro",
@@ -278,6 +284,7 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "1h 00m",
         dificultad = "Paseo fluvial",
-        imageUrl = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80"
+        imageUrl = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
+        imageRes = R.drawable.poi_puente_hierro
     )
 }

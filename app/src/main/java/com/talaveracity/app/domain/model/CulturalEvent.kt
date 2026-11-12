@@ -11,6 +11,7 @@ enum class NewsCategoryFilter(val label: String, val emoji: String = "") {
     TODO("Todo"),
     TALAVERA("Talavera"),
     COMARCA("Comarcas"),
+    DEPORTES("Deportes"),
     AGENDA("Agenda Cultural"),
     OCIO_GASTRO("Gastronomía"),
     GUARDADOS("Guardados")

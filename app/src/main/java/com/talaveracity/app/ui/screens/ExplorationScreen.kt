@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -173,7 +174,7 @@ fun ExplorationContent(
                         }
 
                         Surface(
-                            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
                             color = Color(0xF2081220),
                             shadowElevation = 14.dp,
                             border = BorderStroke(1.dp, TalaGoGlassTokens.GlassBorderSubtle),
@@ -182,31 +183,43 @@ fun ExplorationContent(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 12.dp, bottom = 16.dp)
+                                    .padding(top = 8.dp, bottom = 12.dp)
                             ) {
-                                // Tirador visual superior
+                                // Tirador sutil
                                 Box(
                                     modifier = Modifier
-                                        .width(42.dp)
-                                        .height(4.dp)
+                                        .width(36.dp)
+                                        .height(3.dp)
                                         .background(
-                                            TalaGoGlassTokens.GoldAmberOchre.copy(alpha = 0.6f),
+                                            TalaGoGlassTokens.GoldAmberOchre.copy(alpha = 0.5f),
                                             PillShape
                                         )
                                         .align(Alignment.CenterHorizontally)
                                 )
 
-                                Spacer(modifier = Modifier.height(10.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
 
-                                Text(
-                                    text = "EXPEDICIONES • ${uiState.selectedZona.label.uppercase()}",
-                                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = TalaGoGlassTokens.GoldAmberOchre,
-                                    modifier = Modifier.padding(horizontal = 20.dp)
-                                )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "EXPEDICIONES • ${uiState.selectedZona.label.uppercase()}",
+                                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = TalaGoGlassTokens.GoldAmberOchre
+                                    )
+                                    Text(
+                                        text = "${uiState.puntosFiltrados.size} rutas",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                        color = TalaGoGlassTokens.TextWarmIvory.copy(alpha = 0.6f)
+                                    )
+                                }
 
-                                Spacer(modifier = Modifier.height(10.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
 
                                 PoiMapCarousel(
                                     puntos = uiState.puntosFiltrados,

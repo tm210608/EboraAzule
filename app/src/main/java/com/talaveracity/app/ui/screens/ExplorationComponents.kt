@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -165,7 +167,8 @@ fun ComarcasTopHeader(
 }
 
 /**
- * Carrusel horizontal de tarjetas de rutas comarcales en cristal esmerilado translúcido.
+ * Carrusel horizontal de tarjetas compactas de expediciones comarcales en cristal esmerilado translúcido.
+ * Formato esbelto (~82.dp) que maximiza la visibilidad del mapa interactivo.
  */
 @Composable
 fun PoiMapCarousel(
@@ -175,25 +178,34 @@ fun PoiMapCarousel(
 ) {
     LazyRow(
         modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(puntos, key = { it.id }) { punto ->
             Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = Color(0xE60A1424),
+                shape = RoundedCornerShape(16.dp),
+                color = Color(0xF2091424),
                 border = BorderStroke(1.dp, TalaGoGlassTokens.GlassBorderSubtle),
-                shadowElevation = 8.dp,
+                shadowElevation = 6.dp,
                 modifier = Modifier
-                    .width(310.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .width(260.dp)
+                    .height(84.dp)
+                    .clip(RoundedCornerShape(16.dp))
                     .clickable { onPoiClick(punto) }
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Box(
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Miniatura cuadrada distintiva con bordes suaves
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(0.8.dp, TalaGoGlassTokens.GlassBorderAmber),
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(115.dp)
+                            .size(68.dp)
+                            .clip(RoundedCornerShape(12.dp))
                     ) {
                         AsyncImage(
                             model = punto.imageRes,
@@ -201,70 +213,52 @@ fun PoiMapCarousel(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
-
-                        Surface(
-                            shape = PillShape,
-                            color = Color(0xCC09121E),
-                            border = BorderStroke(1.dp, TalaGoGlassTokens.GlassBorderAmber),
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(10.dp)
-                        ) {
-                            Text(
-                                text = "RUTA PATRIMONIAL",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 10.sp,
-                                    letterSpacing = 0.6.sp
-                                ),
-                                fontWeight = FontWeight.ExtraBold,
-                                color = TalaGoGlassTokens.GoldAmberOchre,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
-                        }
                     }
+
+                    Spacer(modifier = Modifier.width(10.dp))
 
                     Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        verticalArrangement = Arrangement.Center
                     ) {
                         Text(
                             text = punto.titulo,
-                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Serif),
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontFamily = FontFamily.Serif,
+                                fontSize = 13.sp
+                            ),
                             fontWeight = FontWeight.Bold,
                             color = TalaGoGlassTokens.TextWarmIvory,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
 
-                        Spacer(modifier = Modifier.height(3.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
 
                         Text(
-                            text = "${punto.municipio} • ${punto.duracionRuta} • ${punto.dificultad}",
-                            style = MaterialTheme.typography.bodySmall,
+                            text = "${punto.municipio} • ${punto.duracionRuta}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                             color = TalaGoGlassTokens.TextWarmIvory.copy(alpha = 0.70f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
 
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
 
-                        Button(
-                            onClick = { onPoiClick(punto) },
+                        Surface(
                             shape = PillShape,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = TalaGoGlassTokens.GoldAmberOchre,
-                                contentColor = Color(0xFF09121F)
-                            ),
-                            contentPadding = PaddingValues(vertical = 8.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(38.dp)
+                            color = Color(0x33D4A338),
+                            border = BorderStroke(0.5.dp, Color(0xFFD4A338).copy(alpha = 0.5f)),
+                            modifier = Modifier.wrapContentSize()
                         ) {
                             Text(
-                                text = "Ver en Mapa y Ficha",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.ExtraBold
+                                text = punto.dificultad.uppercase(),
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                fontWeight = FontWeight.Bold,
+                                color = TalaGoGlassTokens.GoldAmberOchre,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
                     }

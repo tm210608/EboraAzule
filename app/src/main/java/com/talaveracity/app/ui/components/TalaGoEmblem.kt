@@ -196,37 +196,47 @@ fun TalaGoEditorialHeroWordmark(
     val brandColor = Color(0xFFF7E7CE)
     val subtitleColor = Color(0xFFD4C5A9)
 
-    Column(modifier = modifier) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        TalaGoCeramicEmblem(
+            size = 38.dp
+        )
+
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = "TalaGo",
+                    style = MaterialTheme.typography.displaySmall.copy(
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 30.sp,
+                        lineHeight = 34.sp,
+                        letterSpacing = (-0.5).sp,
+                        fontWeight = FontWeight.Black
+                    ),
+                    color = brandColor
+                )
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .background(Color(0xFFD4A338), CircleShape)
+                )
+            }
             Text(
-                text = "TalaGo",
-                style = MaterialTheme.typography.displaySmall.copy(
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 38.sp,
-                    lineHeight = 42.sp,
-                    letterSpacing = (-0.8).sp,
-                    fontWeight = FontWeight.Black
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 9.5.sp,
+                    letterSpacing = 1.2.sp,
+                    fontWeight = FontWeight.ExtraBold
                 ),
-                color = brandColor
-            )
-            Box(
-                modifier = Modifier
-                    .size(9.dp)
-                    .background(Color(0xFFD4A338), CircleShape)
+                color = subtitleColor
             )
         }
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 10.5.sp,
-                letterSpacing = 1.8.sp,
-                fontWeight = FontWeight.ExtraBold
-            ),
-            color = subtitleColor
-        )
     }
 }
 
