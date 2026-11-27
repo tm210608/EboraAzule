@@ -22,4 +22,10 @@ sealed interface Route : NavKey {
 
     @Serializable
     data class EventDetail(val eventId: String) : Route
+
+    @Serializable
+    data class PoiDetail(val poiId: String) : Route
+
+    @Serializable
+    data object Feedback : Route
 }

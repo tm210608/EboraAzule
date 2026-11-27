@@ -103,9 +103,9 @@ fun FloatingExpressiveNavBar(
     ) {
         Surface(
             shape = RoundedCornerShape(32.dp),
-            color = Color(0xFF071933).copy(alpha = 0.90f),
-            border = BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.40f)),
-            shadowElevation = 12.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.96f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            shadowElevation = 10.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(32.dp))
@@ -140,7 +140,7 @@ private fun EditorialNavItem(
 ) {
     val pillColor by animateColorAsState(
         targetValue = if (isSelected) {
-            Color(0xFF0A2B5E).copy(alpha = 0.90f)
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
         } else {
             Color.Transparent
         },
@@ -150,9 +150,9 @@ private fun EditorialNavItem(
 
     val contentColor by animateColorAsState(
         targetValue = if (isSelected) {
-            Color(0xFFD4A338)
+            MaterialTheme.colorScheme.primary
         } else {
-            Color(0xFFF7E7CE).copy(alpha = 0.65f)
+            MaterialTheme.colorScheme.onSurfaceVariant
         },
         animationSpec = ExpressiveMotion.SnappyColorSpring,
         label = "nav_content_color"
@@ -184,7 +184,7 @@ private fun EditorialNavItem(
                 .then(
                     if (isSelected) {
                         Modifier.border(
-                            BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.45f)),
+                            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
                             RoundedCornerShape(16.dp)
                         )
                     } else Modifier
@@ -212,7 +212,18 @@ private fun EditorialNavItem(
     }
 }
 
-@Preview(name = "Barra Flotante", showBackground = true)
+@Preview(name = "Barra Flotante Light", showBackground = true)
+@Composable
+fun FloatingExpressiveNavBarLightPreview() {
+    TalaveraCityTheme(darkTheme = false) {
+        FloatingExpressiveNavBar(
+            currentSection = NavSection.HOY,
+            onSectionSelected = {}
+        )
+    }
+}
+
+@Preview(name = "Barra Flotante Dark", showBackground = true)
 @Composable
 fun FloatingExpressiveNavBarPreview() {
     TalaveraCityTheme(darkTheme = true) {

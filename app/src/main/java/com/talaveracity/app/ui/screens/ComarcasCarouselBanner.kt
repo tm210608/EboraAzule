@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -48,7 +50,7 @@ import com.talaveracity.app.ui.components.TalaGoGlassTokens
 import com.talaveracity.app.ui.theme.PillShape
 
 /**
- * Carrusel horizontal de Expediciones Comarcales (estilo Stitch Opción 2: Atardecer Cerámico).
+ * Carrusel horizontal con snap (~84% ancho) de Expediciones Comarcales estilo Stitch Chronicle.
  */
 @Composable
 fun ComarcasExpeditionsCarousel(
@@ -57,28 +59,28 @@ fun ComarcasExpeditionsCarousel(
     onViewMapClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val carouselState = rememberLazyListState()
+    val snapFlingBehavior = rememberSnapFlingBehavior(lazyListState = carouselState)
+
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(
                     text = "Expediciones por Comarcas",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 20.sp
-                    ),
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFF7E7CE)
+                    color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
                     text = "Rutas con encanto y pasaporte de viaje",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFFD4A338).copy(alpha = 0.85f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -88,14 +90,14 @@ fun ComarcasExpeditionsCarousel(
             ) {
                 Text(
                     text = "Ver mapa",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFD4A338)
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Icon(
                     imageVector = Icons.Rounded.ChevronRight,
                     contentDescription = null,
-                    tint = Color(0xFFD4A338),
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp)
                 )
             }
@@ -104,20 +106,23 @@ fun ComarcasExpeditionsCarousel(
         Spacer(modifier = Modifier.height(10.dp))
 
         LazyRow(
+            state = carouselState,
+            flingBehavior = snapFlingBehavior,
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             val samplePuntos = if (puntosComarca.isNotEmpty()) puntosComarca else emptyList()
             items(samplePuntos.take(6)) { punto ->
                 val stampIndex = (samplePuntos.indexOf(punto) % 3) + 1
                 Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = TalaGoGlassTokens.cardContainerColor(),
-                    border = TalaGoGlassTokens.cardBorder(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shadowElevation = 3.dp,
                     modifier = Modifier
-                        .width(250.dp)
-                        .clip(RoundedCornerShape(22.dp))
+                        .fillParentMaxWidth(0.84f)
+                        .clip(RoundedCornerShape(24.dp))
                         .clickable { onPoiClick(punto) }
                 ) {
                     Column(
@@ -128,9 +133,9 @@ fun ComarcasExpeditionsCarousel(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(115.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .border(BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.25f)), RoundedCornerShape(14.dp))
+                                .height(132.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(16.dp))
                         ) {
                             AsyncImage(
                                 model = punto.imageRes,
@@ -141,42 +146,41 @@ fun ComarcasExpeditionsCarousel(
 
                             Surface(
                                 shape = PillShape,
-                                color = Color(0xFF0A2B5E).copy(alpha = 0.85f),
-                                border = BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.40f)),
+                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.92f),
                                 modifier = Modifier
                                     .align(Alignment.TopStart)
                                     .padding(8.dp)
                             ) {
                                 Text(
                                     text = punto.dificultad.ifBlank { "Ruta Comarcal" },
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFF7E7CE),
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                 )
                             }
 
                             Surface(
-                                shape = RoundedCornerShape(4.dp),
+                                shape = RoundedCornerShape(6.dp),
                                 color = Color.Black.copy(alpha = 0.65f),
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)
-                                    .padding(6.dp)
+                                    .padding(8.dp)
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.DirectionsCar,
                                         contentDescription = null,
-                                        tint = Color(0xFFD4A338),
-                                        modifier = Modifier.size(11.dp)
+                                        tint = Color.White,
+                                        modifier = Modifier.size(12.dp)
                                     )
                                     Text(
                                         text = punto.duracionRuta.ifBlank { "25 min" },
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                         color = Color.White
                                     )
                                 }
@@ -192,12 +196,9 @@ fun ComarcasExpeditionsCarousel(
                         ) {
                             Text(
                                 text = punto.titulo,
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontFamily = FontFamily.Serif,
-                                    fontSize = 15.sp
-                                ),
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
@@ -205,8 +206,8 @@ fun ComarcasExpeditionsCarousel(
                             Icon(
                                 imageVector = Icons.Outlined.Landscape,
                                 contentDescription = null,
-                                tint = Color(0xFFD4A338),
-                                modifier = Modifier.size(16.dp)
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
                             )
                         }
 
@@ -214,8 +215,8 @@ fun ComarcasExpeditionsCarousel(
 
                         Text(
                             text = punto.descripcion,
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, lineHeight = 15.sp),
-                            color = Color(0xFFF7E7CE).copy(alpha = 0.75f),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -225,33 +226,31 @@ fun ComarcasExpeditionsCarousel(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .border(BorderStroke(0.5.dp, Color(0xFFD4A338).copy(alpha = 0.20f)))
-                                .padding(top = 6.dp),
+                                .padding(top = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 text = "SELLO #0$stampIndex",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 10.sp,
                                     letterSpacing = 0.8.sp
                                 ),
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFD4A338)
+                                color = MaterialTheme.colorScheme.primary
                             )
 
                             Box(
                                 modifier = Modifier
-                                    .size(24.dp)
+                                    .size(28.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFFD4A338).copy(alpha = 0.25f)),
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                                     contentDescription = null,
-                                    tint = Color(0xFFF7E7CE),
-                                    modifier = Modifier.size(12.dp)
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(14.dp)
                                 )
                             }
                         }
@@ -269,11 +268,11 @@ fun ComarcasExpeditionsCarousel(
 fun TalaveraUnescoBanner(modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = TalaGoGlassTokens.cardContainerColor(),
-        border = BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.30f)),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp)
+            .padding(horizontal = 16.dp)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -282,22 +281,20 @@ fun TalaveraUnescoBanner(modifier: Modifier = Modifier) {
             Text(
                 text = "\"Donde el Tajo abraza el barro y la loza se viste de cielo y oro.\"",
                 style = MaterialTheme.typography.bodyMedium.copy(
-                    fontFamily = FontFamily.Serif,
-                    fontStyle = FontStyle.Italic,
-                    fontSize = 13.sp
+                    fontStyle = FontStyle.Italic
                 ),
-                color = Color(0xFFF7E7CE),
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "CIUDAD DE LA CERÁMICA • PATRIMONIO INMATERIAL UNESCO",
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 9.sp,
-                    letterSpacing = 1.2.sp
+                    fontSize = 9.5.sp,
+                    letterSpacing = 1.1.sp
                 ),
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFFD4A338)
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }

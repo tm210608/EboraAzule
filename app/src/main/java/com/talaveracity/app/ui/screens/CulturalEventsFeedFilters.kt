@@ -33,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.talaveracity.app.domain.model.NewsCategoryFilter
@@ -41,7 +40,7 @@ import com.talaveracity.app.ui.components.TalaGoGlassTokens
 import com.talaveracity.app.ui.theme.PillShape
 
 /**
- * Buscador Desplegable en Cristal Translúcido.
+ * Buscador Desplegable estilo Stitch Chronicle (píldora redondeada).
  */
 @Composable
 fun SearchBarExpressive(
@@ -54,16 +53,16 @@ fun SearchBarExpressive(
         onValueChange = onQueryChange,
         placeholder = {
             Text(
-                "Buscar noticias, rutas, municipios o comarcas...",
+                "Buscar noticias, deportes, rutas o comarcas...",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFFF7E7CE).copy(alpha = 0.70f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },
         leadingIcon = {
             Icon(
                 imageVector = Icons.Rounded.Search,
                 contentDescription = "Buscar",
-                tint = Color(0xFFD4A338)
+                tint = MaterialTheme.colorScheme.primary
             )
         },
         trailingIcon = {
@@ -72,29 +71,29 @@ fun SearchBarExpressive(
                     Icon(
                         imageVector = Icons.Rounded.Clear,
                         contentDescription = "Limpiar búsqueda",
-                        tint = Color(0xFFF7E7CE)
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(18.dp),
+        shape = PillShape,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color(0xFF0F264A).copy(alpha = 0.85f),
-            unfocusedContainerColor = Color(0xFF0C2242).copy(alpha = 0.75f),
-            focusedBorderColor = Color(0xFFD4A338),
-            unfocusedBorderColor = Color(0xFFD4A338).copy(alpha = 0.35f),
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color(0xFFF7E7CE)
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
         ),
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 4.dp)
+            .padding(horizontal = 16.dp, vertical = 4.dp)
     )
 }
 
 /**
- * Fila de Filtros de Noticias en Cristal Translúcido y Ámbar Alfarero.
+ * Fila de Filtros de Noticias estilo Stitch Chronicle.
  */
 @Composable
 fun CategoryChipsRow(
@@ -104,7 +103,7 @@ fun CategoryChipsRow(
 ) {
     LazyRow(
         modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 18.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(NewsCategoryFilter.values()) { filter ->
@@ -113,37 +112,25 @@ fun CategoryChipsRow(
                 selected = isSelected,
                 onClick = { onFilterSelected(filter) },
                 label = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                    Text(
+                        text = filter.label,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = filter.label,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                        )
-                        if (isSelected) {
-                            Spacer(modifier = Modifier.width(5.dp))
-                            Box(
-                                modifier = Modifier
-                                    .size(5.dp)
-                                    .background(Color(0xFFD4A338), CircleShape)
-                            )
-                        }
-                    }
+                    )
                 },
                 shape = PillShape,
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = Color(0xFF0A2B5E),
-                    selectedLabelColor = Color(0xFFF7E7CE),
-                    containerColor = Color(0xFF0C2242).copy(alpha = 0.60f),
-                    labelColor = Color(0xFFD6C8AC)
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
                 border = FilterChipDefaults.filterChipBorder(
                     enabled = true,
                     selected = isSelected,
-                    borderColor = Color(0xFFD4A338).copy(alpha = 0.28f),
-                    selectedBorderColor = Color(0xFFD4A338).copy(alpha = 0.75f)
+                    borderColor = MaterialTheme.colorScheme.outlineVariant,
+                    selectedBorderColor = MaterialTheme.colorScheme.primary
                 )
             )
         }
@@ -157,35 +144,38 @@ fun EmptyFilteredState(
 ) {
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = TalaGoGlassTokens.cardContainerColor(),
-        border = TalaGoGlassTokens.cardBorder(),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 16.dp)
+            .padding(horizontal = 16.dp, vertical = 16.dp)
     ) {
         Column(
-            modifier = Modifier.padding(26.dp),
+            modifier = Modifier.padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = "Sin crónicas en esta sección",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "No hay noticias que coincidan con el filtro actual.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFFF7E7CE).copy(alpha = 0.8f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(16.dp))
             Button(
                 onClick = onResetClick,
                 shape = PillShape,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4A338))
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
             ) {
-                Text("Ver toda la actualidad", color = Color(0xFF0A2B5E), fontWeight = FontWeight.Bold)
+                Text("Ver toda la actualidad", fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -211,15 +201,18 @@ fun ErrorContent(
         Text(
             text = mensaje,
             style = MaterialTheme.typography.bodyMedium,
-            color = Color(0xFFF7E7CE)
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(18.dp))
         Button(
             onClick = onRetry,
             shape = PillShape,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4A338))
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            )
         ) {
-            Text("Reintentar", color = Color(0xFF0A2B5E), fontWeight = FontWeight.Bold)
+            Text("Reintentar", fontWeight = FontWeight.Bold)
         }
     }
 }

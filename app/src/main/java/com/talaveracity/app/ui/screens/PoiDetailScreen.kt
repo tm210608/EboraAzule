@@ -1,0 +1,350 @@
+package com.talaveracity.app.ui.screens
+
+import android.content.res.Configuration
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Directions
+import androidx.compose.material.icons.rounded.Landscape
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Terrain
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.talaveracity.app.domain.model.PuntoInteres
+import com.talaveracity.app.domain.model.highlights
+import com.talaveracity.app.domain.model.practicalTip
+import com.talaveracity.app.ui.theme.PillShape
+import com.talaveracity.app.ui.theme.TalaveraCityTheme
+import com.talaveracity.app.util.IntentUtils
+import java.util.Locale
+
+@Composable
+fun PoiDetailScreen(
+    poiId: String,
+    onBack: () -> Unit,
+    onSharePoi: (title: String, text: String) -> Unit,
+    onOpenMap: (latitude: Double, longitude: Double, label: String) -> Unit,
+    onViewOnMap: () -> Unit = onBack
+) {
+    val punto = remember(poiId) { PuntoInteres.fromId(poiId) }
+    val context = LocalContext.current
+    var isSpeaking by remember(poiId) { mutableStateOf(false) }
+    var ttsEngine by remember { mutableStateOf<TextToSpeech?>(null) }
+
+    DisposableEffect(context, poiId) {
+        var engine: TextToSpeech? = null
+        engine = TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                engine?.language = Locale.forLanguageTag("es-ES")
+                engine?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) { isSpeaking = true }
+                    override fun onDone(utteranceId: String?) { isSpeaking = false }
+                    @Deprecated("Deprecated in Java")
+                    @Suppress("OVERRIDE_DEPRECATION")
+                    override fun onError(utteranceId: String?) { isSpeaking = false }
+                    override fun onError(utteranceId: String?, errorCode: Int) { isSpeaking = false }
+                })
+            }
+        }
+        ttsEngine = engine
+        onDispose {
+            engine?.stop()
+            engine?.shutdown()
+            isSpeaking = false
+        }
+    }
+
+    if (punto == null) {
+        PoiDetailNotFoundContent(onBack = onBack)
+    } else {
+        val shareBody = remember(punto) {
+            IntentUtils.formatShareContent(
+                title = "${punto.titulo} (${punto.zona.label})",
+                text = "${punto.descripcion}\n\nMunicipio: ${punto.municipio}\nDificultad: ${punto.dificultad}\nDuración: ${punto.duracionRuta}",
+                url = IntentUtils.buildMapWebFallbackUrl(punto.coords.latitude, punto.coords.longitude)
+            )
+        }
+        PoiDetailContent(
+            punto = punto,
+            isSpeaking = isSpeaking,
+            onBack = onBack,
+            onToggleAudio = {
+                if (isSpeaking) {
+                    ttsEngine?.stop()
+                    isSpeaking = false
+                } else {
+                    val speech = "${punto.titulo}, en ${punto.municipio}. ${punto.descripcion}"
+                    ttsEngine?.speak(speech, TextToSpeech.QUEUE_FLUSH, null, "poi_${punto.id}")
+                    isSpeaking = true
+                }
+            },
+            onOpenMap = { onOpenMap(punto.coords.latitude, punto.coords.longitude, punto.titulo) },
+            onSharePoi = { onSharePoi(punto.titulo, shareBody) },
+            onViewOnMap = onViewOnMap
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun PoiDetailContent(
+    punto: PuntoInteres,
+    isSpeaking: Boolean,
+    onBack: () -> Unit,
+    onToggleAudio: () -> Unit,
+    onOpenMap: () -> Unit,
+    onSharePoi: () -> Unit,
+    onViewOnMap: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                title = {},
+                navigationIcon = {
+                    FilledTonalIconButton(
+                        onClick = onBack,
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.90f),
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        modifier = Modifier.padding(start = 4.dp).size(48.dp)
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Volver atrás")
+                    }
+                },
+                actions = {
+                    FilledTonalIconButton(
+                        onClick = onSharePoi,
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.90f),
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        modifier = Modifier.padding(end = 4.dp).size(48.dp)
+                    ) {
+                        Icon(Icons.Rounded.Share, contentDescription = "Compartir senda")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+        ) {
+            Box(modifier = Modifier.fillMaxWidth().height(300.dp)) {
+                Image(
+                    painter = painterResource(id = punto.imageRes),
+                    contentDescription = punto.titulo,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(
+                    modifier = Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Black.copy(alpha = 0.35f),
+                                Color.Transparent,
+                                MaterialTheme.colorScheme.background.copy(alpha = 0.92f)
+                            )
+                        )
+                    )
+                )
+            }
+
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shadowElevation = 3.dp,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PoiBadgeChip(label = punto.zona.label, icon = Icons.Rounded.Terrain)
+                        PoiBadgeChip(label = punto.municipio, icon = Icons.Rounded.LocationOn)
+                        PoiBadgeChip(label = punto.dificultad, icon = Icons.Rounded.Landscape)
+                        PoiBadgeChip(label = punto.duracionRuta, icon = Icons.Rounded.Schedule)
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    Text(
+                        text = punto.titulo,
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            lineHeight = 30.sp
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    PoiAudioGuidePill(
+                        narrador = punto.narrador,
+                        isSpeaking = isSpeaking,
+                        onToggleAudio = onToggleAudio
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text(
+                        text = "Descripción de la senda y actividad",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = punto.descripcion,
+                        style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 25.sp),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    PoiHighlightsCard(highlights = punto.highlights)
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    PoiTipCard(tip = punto.practicalTip)
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    PoiTechnicalSheetCard(punto = punto)
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    Button(
+                        onClick = onOpenMap,
+                        shape = PillShape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    ) {
+                        Icon(Icons.Rounded.Directions, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Cómo llegar", fontWeight = FontWeight.Bold)
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = onSharePoi,
+                            shape = PillShape,
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                        ) {
+                            Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Compartir senda", fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        OutlinedButton(
+                            onClick = onViewOnMap,
+                            shape = PillShape,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                        ) {
+                            Icon(Icons.Rounded.Map, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Ver en mapa", fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(innerPadding.calculateBottomPadding() + 28.dp))
+        }
+    }
+}
+
+@Preview(name = "PoiDetail Light", showBackground = true, heightDp = 820)
+@Composable
+private fun PoiDetailLightPreview() {
+    TalaveraCityTheme(darkTheme = false) {
+        PoiDetailContent(
+            punto = PuntoInteres.SendaViriatoBayuela,
+            isSpeaking = false,
+            onBack = {}, onToggleAudio = {}, onOpenMap = {}, onSharePoi = {}, onViewOnMap = {}
+        )
+    }
+}
+
+@Preview(name = "PoiDetail Dark", showBackground = true, heightDp = 820, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PoiDetailDarkPreview() {
+    TalaveraCityTheme(darkTheme = true) {
+        PoiDetailContent(
+            punto = PuntoInteres.PuenteArzobispoCeramica,
+            isSpeaking = true,
+            onBack = {}, onToggleAudio = {}, onOpenMap = {}, onSharePoi = {}, onViewOnMap = {}
+        )
+    }
+}

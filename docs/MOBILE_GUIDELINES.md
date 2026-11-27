@@ -1,18 +1,21 @@
-# Guía de Criterios Mobile (SDMD — TalaveraCity)
+# Mobile Guidelines
 
-Al crear una especificación (`SPEC.md`) o un plan técnico (`PLAN.md`), ten en cuenta los siguientes puntos y aplica los que correspondan a la funcionalidad. Si falta definir un comportamiento crítico, consúltalo antes de asumirlo.
+Al crear una especificación, tener en cuenta los siguientes puntos y aplicar los que correspondan a la funcionalidad. Si falta definir un comportamiento, consultarlo antes de asumirlo.
 
-- **Ciclo de vida:** Contemplar qué ocurre al pasar a segundo plano, volver a la app, recrear una pantalla (rotación/plegable) o terminarse el proceso del sistema. Definir qué sucede con operaciones en curso (escaneo de cámara, carga de RSS, audio-cápsula en reproducción).
-- **Conservación del estado:** Considerar qué debe mantenerse al navegar o reabrir la app, como filtros activos de eventos ("Hoy", "Tardeo", "Murales"), búsquedas, punto de interés seleccionado en el mapa y posición de desplazamiento (`scroll`). Distinguir estado efímero de UI de datos persistentes en Room/DataStore.
-- **Conectividad (Offline-First Turístico):** Un turista en el Casco Antiguo o junto al río Tajo puede tener mala cobertura. Contemplar ausencia de conexión, red lenta, desconexiones durante la sincronización del feed RSS municipal y recuperación automática. Diferenciar el primer uso sin caché de los casos con eventos/POIs previamente descargados en Room.
-- **Persistencia y consistencia:** Definir qué se guarda en el dispositivo (`CachedEventEntity`, `SavedEventEntity`, `CeramicPieceEntity`, preferencias en `SettingsDataStore`) y cómo convive con los datos remotos del Ayuntamiento de Talavera. Considerar duplicados, caducidad de eventos pasados y migraciones seguras.
-- **Estados de interfaz (Material 3 Expressive):** Contemplar siempre los 5 estados: **carga** (shimmer/skeletons expresivos), **contenido** (Bento/tarjetas M3 Expressive), **vacío** (ilustración + CTA juvenil motivador), **error** (mensaje claro + botón de reintento) y **éxito** (micro-interacciones con física `spring`).
-- **Navegación e interrupciones:** Considerar volver atrás (`BackHandler` / pila de `Navigation 3`), cambiar de pestaña en la barra flotante, abrir enlaces externos (Google Maps, web del evento) o regresar desde una notificación de recordatorio de evento.
-- **Interacción y gestos:** Evitar que pulsaciones rápidas repetidas disparen navegaciones o guardados duplicados (debounce). Cuidar las transiciones compartidas (`SharedTransitionLayout`) y el feedback háptico al escanear cerámica o desbloquear un logro.
-- **Adaptación a pantalla y Edge-to-Edge:** Cumplir estrictamente con Edge-to-Edge en Android 15/16 (`WindowInsets`), diferentes tamaños de pantalla (`material3-adaptive`), modo oscuro/claro y escalado de fuentes del sistema.
-- **Accesibilidad:** Considerar lectores de pantalla (`TalkBack`, `contentDescription` significativos en español), contraste de color WCAG AA sobre imágenes (gradientes oscuros bajo texto blanco) y áreas táctiles mínimas de `48.dp`.
-- **Permisos en contexto:** Solicitar permisos (`CAMERA` para el escáner de cerámica, `ACCESS_FINE_LOCATION` para POIs cercanos en el mapa y `POST_NOTIFICATIONS` para avisos de eventos) únicamente en el momento de uso, con una pantalla o tarjeta previa que explique el valor al usuario y maneje con elegancia la denegación.
-- **Rendimiento y batería:** Cuidar la fluidez a 60/120 Hz en listas Compose (`key` en `LazyColumn`/`LazyVerticalStaggeredGrid`), liberación inmediata de `CameraX` y `ObjectDetector` al salir de `EscaneoScreen`, y dimensionamiento de imágenes con `Coil`.
-- **Trabajo en segundo plano:** Justificar alarmas o recordatorios (`AlarmReceiver` / `WorkManager`) y usar los mecanismos adecuados de Android respetando cuotas de batería.
-- **Privacidad:** No registrar ubicaciones precisas ni datos personales en `Logcat` en builds de producción.
-- **Internacionalización y tono cultural:** Mantener textos en español cercano, juvenil y evocador de Talavera de la Reina (con soporte de recursos en `strings.xml` y traducción en `values-en/strings.xml`).
+- **Ciclo de vida:** contemplar qué ocurre al pasar a segundo plano, volver a la app, recrear una pantalla o terminarse el proceso. Definir qué sucede con las operaciones en curso.
+- **Conservación del estado:** considerar qué debe mantenerse al navegar o reabrir la app, como formularios, selecciones y posición de desplazamiento. Distinguir estado temporal de datos persistentes.
+- **Conectividad:** contemplar ausencia de conexión, red lenta, desconexiones durante una operación y recuperación. Diferenciar el primer uso de los casos con datos previamente descargados.
+- **Persistencia y consistencia:** definir qué se guarda en el dispositivo y cómo convive con los datos remotos. Considerar actualizaciones, duplicados, conflictos y compatibilidad con datos guardados por versiones anteriores.
+- **Estados de interfaz:** contemplar carga, contenido, vacío, error y éxito. Dar feedback sobre las acciones y permitir recuperarse de los errores cuando corresponda.
+- **Navegación e interrupciones:** considerar volver atrás, cancelar, salir con cambios sin guardar y regresar desde otra app. Contemplar enlaces externos o notificaciones si forman parte del flujo.
+- **Interacción y formularios:** tener en cuenta teclado, foco, validaciones y visibilidad de las acciones. Evitar que pulsaciones repetidas produzcan envíos u operaciones duplicadas.
+- **Pantallas y adaptación visual:** contemplar tamaños de pantalla, orientaciones admitidas, áreas del sistema y cambios en el tamaño del texto. Evitar contenido cortado o controles inaccesibles.
+- **Accesibilidad:** considerar lector de pantalla, etiquetas, orden de foco, contraste y áreas táctiles. No comunicar información únicamente mediante colores o gestos.
+- **Permisos y capacidades del dispositivo:** contemplar permisos rechazados o revocados y capacidades no disponibles. Solicitar solo los accesos necesarios y definir alternativas cuando corresponda.
+- **Rendimiento y recursos:** mantener la interfaz receptiva durante operaciones de red, almacenamiento y procesamiento. Considerar memoria, batería, uso de datos, imágenes y listas grandes.
+- **Trabajo en segundo plano:** cuando aplique, contemplar que una tarea pueda retrasarse o interrumpirse. Definir cómo se reanuda y cómo se evitan efectos duplicados.
+- **Privacidad y seguridad:** considerar qué información se almacena, transmite o muestra, cómo se protege y cuándo se elimina. Evitar datos sensibles en logs y mensajes de error.
+- **Idiomas y formatos:** cuando aplique, contemplar traducciones, longitud de textos, fechas, zonas horarias, números y unidades.
+- **Validación en mobile:** incluir pruebas de los escenarios relevantes, como interrupciones, reapertura, cambios de conectividad, permisos y distintos tamaños de pantalla. Complementar los tests automatizados con comprobaciones en dispositivo, emulador o simulador según lo que se necesite validar.
+
+Estos puntos no amplían automáticamente el alcance. Incorporar al SPEC.md los requisitos, decisiones técnicas y criterios de aceptación que se deriven de los puntos aplicables y de las decisiones confirmadas.

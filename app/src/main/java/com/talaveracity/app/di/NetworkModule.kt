@@ -1,6 +1,7 @@
 package com.talaveracity.app.di
 
 import com.talaveracity.app.data.remote.CulturalApiService
+import com.talaveracity.app.data.remote.GoogleFormsFeedbackApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -49,6 +50,16 @@ object NetworkModule {
     @Singleton
     fun provideCulturalApiService(retrofit: Retrofit): CulturalApiService {
         return retrofit.create(CulturalApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGoogleFormsFeedbackApi(okHttpClient: OkHttpClient): GoogleFormsFeedbackApi {
+        return Retrofit.Builder()
+            .baseUrl("https://docs.google.com/")
+            .client(okHttpClient)
+            .build()
+            .create(GoogleFormsFeedbackApi::class.java)
     }
 }
 

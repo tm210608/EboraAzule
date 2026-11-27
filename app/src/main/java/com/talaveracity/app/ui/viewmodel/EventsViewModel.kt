@@ -35,6 +35,12 @@ sealed class EventosUiState {
             get() {
                 var list = noticiasOficiales
 
+                // Filtro defensivo temporal: noticias publicadas en los últimos 15 días (salvo guardados)
+                val cutoffTimestamp = System.currentTimeMillis() - (15L * 24 * 60 * 60 * 1000L)
+                if (selectedFilter != NewsCategoryFilter.GUARDADOS) {
+                    list = list.filter { it.publishedTimestamp >= cutoffTimestamp }
+                }
+
                 // Filtro por categoría o guardados
                 list = when (selectedFilter) {
                     NewsCategoryFilter.TODO -> list
@@ -71,6 +77,7 @@ class EventsViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow<EventosUiState>(EventosUiState.Cargando)
     val uiState: StateFlow<EventosUiState> = _uiState.asStateFlow()
+    private var cachedSavedIds: Set<String> = emptySet()
 
     init {
         recargarTodo()
@@ -96,7 +103,7 @@ class EventsViewModel @Inject constructor(
                 val noticias = resultNoticias.getOrNull() ?: emptyList()
                 val eventos = resultEventos.getOrNull() ?: emptyList()
 
-                val savedIds = (_uiState.value as? EventosUiState.Exito)?.idsEventosGuardados ?: emptySet()
+                val savedIds = (_uiState.value as? EventosUiState.Exito)?.idsEventosGuardados ?: cachedSavedIds
                 val currentFilter = (_uiState.value as? EventosUiState.Exito)?.selectedFilter ?: NewsCategoryFilter.TODO
                 val currentSearch = (_uiState.value as? EventosUiState.Exito)?.searchQuery ?: ""
 
@@ -135,6 +142,18 @@ class EventsViewModel @Inject constructor(
         }
     }
 
+    fun resetFilters() {
+        val actual = _uiState.value
+        if (actual is EventosUiState.Exito) {
+            _uiState.update {
+                (it as EventosUiState.Exito).copy(
+                    selectedFilter = NewsCategoryFilter.TODO,
+                    searchQuery = ""
+                )
+            }
+        }
+    }
+
     fun conmutarGuardadoEvento(evento: CulturalEvent) {
         viewModelScope.launch {
             repository.toggleSaveEvent(evento)
@@ -168,11 +187,12 @@ class EventsViewModel @Inject constructor(
     private fun observarEventosGuardados() {
         viewModelScope.launch {
             repository.getSavedEvents().collect { eventosGuardados ->
+                cachedSavedIds = eventosGuardados.map { item -> item.id }.toSet()
                 val actual = _uiState.value
                 if (actual is EventosUiState.Exito) {
                     _uiState.update {
                         (it as EventosUiState.Exito).copy(
-                            idsEventosGuardados = eventosGuardados.map { item -> item.id }.toSet()
+                            idsEventosGuardados = cachedSavedIds
                         )
                     }
                 }

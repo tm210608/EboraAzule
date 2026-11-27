@@ -10,4 +10,5 @@ interface CulturalRepository {
     suspend fun toggleSaveEvent(event: CulturalEvent)
     suspend fun isEventSaved(id: String): Boolean
     suspend fun getEventById(id: String): CulturalEvent?
+    suspend fun enrichEventContent(event: CulturalEvent): CulturalEvent = event
 }

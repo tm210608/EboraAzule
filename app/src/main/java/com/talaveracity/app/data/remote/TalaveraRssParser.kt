@@ -7,6 +7,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 import java.util.regex.Pattern
 import javax.xml.parsers.DocumentBuilderFactory
 
@@ -91,6 +92,10 @@ class TalaveraRssParser {
 
         private val IMG_PATTERN = Pattern.compile("<img[^>]+src=[\"']([^\"']+)[\"']", Pattern.CASE_INSENSITIVE)
         private val WP_FOOTER_PATTERN = Pattern.compile("La entrada .* aparece primero en .*", Pattern.CASE_INSENSITIVE)
+        private val NOISE_PARAGRAPHS = setOf(
+            "leer", "leer más", "leer mas", "leer noticia", "seguir leyendo",
+            "ver más", "ver mas", "ampliar", "read more", "continuar leyendo"
+        )
     }
 
     fun parse(
@@ -266,7 +271,11 @@ class TalaveraRssParser {
         return text
             .split(Regex("\n\\s*\n+"))
             .map { paragraph -> paragraph.replace(Regex("\\s+"), " ").trim() }
-            .filter { it.isNotBlank() && !it.startsWith("La entrada ", ignoreCase = true) }
+            .filter {
+                it.isNotBlank() &&
+                    !it.startsWith("La entrada ", ignoreCase = true) &&
+                    it.lowercase(Locale.ROOT).trimEnd('.', '…', ':') !in NOISE_PARAGRAPHS
+            }
             .joinToString("\n\n")
     }
 
@@ -330,6 +339,8 @@ class TalaveraRssParser {
             SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z", Locale.US),
             SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US),
             SimpleDateFormat("dd MMM yyyy HH:mm:ss Z", Locale.US),
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US),
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") },
             SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.US)
         )
 

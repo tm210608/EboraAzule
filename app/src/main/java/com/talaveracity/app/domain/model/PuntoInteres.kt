@@ -42,9 +42,8 @@ enum class PuntoInteres(
     val zona: ZonaGuia = ZonaGuia.TALAVERA_CIUDAD,
     val duracionRuta: String = "45 min",
     val dificultad: String = "Paseo fácil",
-    val imageUrl: String = "https://images.unsplash.com/photo-1543783207-ec64e4d95325?auto=format&fit=crop&w=900&q=80",
     val radioMetros: Double = 100.0,
-    val imageRes: Int = R.drawable.bg_talavera_tajo_sunset
+    val imageRes: Int
 ) {
     // 1. Sierra de San Vicente (Naturaleza, Castillos y Miradores)
     SendaViriatoBayuela(
@@ -57,8 +56,7 @@ enum class PuntoInteres(
         zona = ZonaGuia.SIERRA_SAN_VICENTE,
         duracionRuta = "2h 30m",
         dificultad = "Dificultad media",
-        imageUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80",
-        imageRes = R.drawable.comarca_sierra_san_vicente
+        imageRes = R.drawable.poi_castillo_bayuela
     ),
     PielagoSanVicente(
         id = "poi_pielago",
@@ -70,7 +68,6 @@ enum class PuntoInteres(
         zona = ZonaGuia.SIERRA_SAN_VICENTE,
         duracionRuta = "3h 00m",
         dificultad = "Senderismo moderado",
-        imageUrl = "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80",
         imageRes = R.drawable.poi_pielago
     ),
     CumbreSanVicente(
@@ -83,7 +80,6 @@ enum class PuntoInteres(
         zona = ZonaGuia.SIERRA_SAN_VICENTE,
         duracionRuta = "2h 15m",
         dificultad = "Dificultad media",
-        imageUrl = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
         imageRes = R.drawable.poi_cumbre_san_vicente
     ),
     EmbalseCazalegas(
@@ -96,7 +92,6 @@ enum class PuntoInteres(
         zona = ZonaGuia.SIERRA_SAN_VICENTE,
         duracionRuta = "1h 30m",
         dificultad = "Paseo llano",
-        imageUrl = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
         imageRes = R.drawable.poi_cazalegas
     ),
 
@@ -111,8 +106,7 @@ enum class PuntoInteres(
         zona = ZonaGuia.LA_JARA,
         duracionRuta = "3h 30m",
         dificultad = "Cicloturismo / Senderismo",
-        imageUrl = "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80",
-        imageRes = R.drawable.comarca_la_jara
+        imageRes = R.drawable.poi_via_verde_jara
     ),
     PuenteArzobispoCeramica(
         id = "poi_puente_arzobispo",
@@ -124,7 +118,6 @@ enum class PuntoInteres(
         zona = ZonaGuia.LA_JARA,
         duracionRuta = "1h 30m",
         dificultad = "Ruta cultural",
-        imageUrl = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80",
         imageRes = R.drawable.poi_puente_arzobispo
     ),
     CiudadVascos(
@@ -137,8 +130,7 @@ enum class PuntoInteres(
         zona = ZonaGuia.LA_JARA,
         duracionRuta = "2h 00m",
         dificultad = "Senderismo arqueológico",
-        imageUrl = "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=900&q=80",
-        imageRes = R.drawable.poi_ciudad_vascos
+        imageRes = R.drawable.poi_ciudad_vascos_real
     ),
     MicroreservaGargantaJara(
         id = "poi_rio_jara",
@@ -150,7 +142,6 @@ enum class PuntoInteres(
         zona = ZonaGuia.LA_JARA,
         duracionRuta = "2h 00m",
         dificultad = "Senderismo suave",
-        imageUrl = "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80",
         imageRes = R.drawable.poi_garganta_jara
     ),
 
@@ -165,8 +156,7 @@ enum class PuntoInteres(
         zona = ZonaGuia.CAMPANA_OROPESA,
         duracionRuta = "1h 45m",
         dificultad = "Visita patrimonial",
-        imageUrl = "https://images.unsplash.com/photo-1533154683836-84ea7a0bc310?auto=format&fit=crop&w=900&q=80",
-        imageRes = R.drawable.comarca_campana_oropesa
+        imageRes = R.drawable.poi_castillo_oropesa
     ),
     LagarteraBordados(
         id = "poi_lagartera",
@@ -178,7 +168,6 @@ enum class PuntoInteres(
         zona = ZonaGuia.CAMPANA_OROPESA,
         duracionRuta = "1h 15m",
         dificultad = "Ruta cultural",
-        imageUrl = "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=900&q=80",
         imageRes = R.drawable.poi_lagartera_bordados
     ),
     DehesaOropesa(
@@ -191,7 +180,6 @@ enum class PuntoInteres(
         zona = ZonaGuia.CAMPANA_OROPESA,
         duracionRuta = "2h 15m",
         dificultad = "Paseo natural",
-        imageUrl = "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80",
         imageRes = R.drawable.poi_dehesa_oropesa
     ),
 
@@ -206,8 +194,7 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "40 min",
         dificultad = "Paseo urbano",
-        imageUrl = "https://images.unsplash.com/photo-1543783207-ec64e4d95325?auto=format&fit=crop&w=900&q=80",
-        imageRes = R.drawable.bg_talavera_tajo_sunset
+        imageRes = R.drawable.poi_puente_hierro
     ),
     CeramicaAzul(
         id = "poi_museo",
@@ -219,7 +206,6 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "1h 15m",
         dificultad = "Visita interior",
-        imageUrl = "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=80",
         imageRes = R.drawable.poi_museo_ruiz_luna
     ),
     Basilica(
@@ -232,7 +218,6 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "50 min",
         dificultad = "Paseo en jardines",
-        imageUrl = "https://images.unsplash.com/photo-1548625361-16800b321887?auto=format&fit=crop&w=900&q=80",
         imageRes = R.drawable.poi_basilica_prado
     ),
     TorreAlbarrana(
@@ -245,7 +230,6 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "45 min",
         dificultad = "Paseo histórico",
-        imageUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80",
         imageRes = R.drawable.poi_torres_albarranas
     ),
     PlazaPan(
@@ -258,7 +242,6 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "40 min",
         dificultad = "Paseo urbano",
-        imageUrl = "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=80",
         imageRes = R.drawable.poi_plaza_del_pan
     ),
     MuralesCeramicos(
@@ -271,7 +254,6 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "1h 30m",
         dificultad = "Paseo urbano llano",
-        imageUrl = "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80",
         imageRes = R.drawable.poi_murales_ceramicos
     ),
     PuenteReinaSofia(
@@ -284,7 +266,117 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "1h 00m",
         dificultad = "Paseo fluvial",
-        imageUrl = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
         imageRes = R.drawable.poi_puente_hierro
-    )
+    );
+
+    companion object {
+        fun fromId(id: String): PuntoInteres? = entries.find { it.id == id }
+    }
 }
+
+val PuntoInteres.highlights: List<String>
+    get() = when (this) {
+        PuntoInteres.SendaViriatoBayuela -> listOf(
+            "Verracos vetones y necrópolis visigoda junto al cerro",
+            "Torre medieval y ábside de la iglesia de San Andrés",
+            "Miradores naturales hacia el valle del Tiétar y Sierra de Gredos"
+        )
+        PuntoInteres.PielagoSanVicente -> listOf(
+            "Castañar centenario y bosques de roble melojo",
+            "Antiguo convento carmelita del Piélago",
+            "Pozos de nieve históricos y fuentes naturales"
+        )
+        PuntoInteres.CumbreSanVicente -> listOf(
+            "Cima del Cerro de San Vicente a 1.321 metros",
+            "Restos de fortaleza medieval y ermita rupestre",
+            "Panorámica de 360° sobre Talavera, Gredos y el Tajo"
+        )
+        PuntoInteres.EmbalseCazalegas -> listOf(
+            "Paseo llano junto a la lámina de agua y el río Alberche",
+            "Zona recreativa ideal para picnic y deportes náuticos",
+            "Observación de aves acuáticas al atardecer"
+        )
+        PuntoInteres.ViaVerdeJara -> listOf(
+            "Monumental Viaducto de Azután sobre el embalse del Tajo",
+            "Antiguas estaciones ferroviarias rehabilitadas y túneles",
+            "Bosque mediterráneo, jarales y rapaces en vuelo"
+        )
+        PuntoInteres.PuenteArzobispoCeramica -> listOf(
+            "Puente gótico fortificado de diez arcos sobre el Tajo",
+            "Talleres alfareros de cerámica verde esmeralda UNESCO",
+            "Rollo jurisdiccional (picota) y casco histórico"
+        )
+        PuntoInteres.CiudadVascos -> listOf(
+            "Murallas andalusíes de granito y puertas fortificadas",
+            "Alcazaba sobre el meandro encajado del río Huso",
+            "Baños islámicos y barrios excavados de los siglos IX–XI"
+        )
+        PuntoInteres.MicroreservaGargantaJara -> listOf(
+            "Molinos hidráulicos tradicionales junto al río Gévalo",
+            "Bosques de galería y jarales en flor en primavera",
+            "Sendero tranquilo lejos de aglomeraciones"
+        )
+        PuntoInteres.CastilloOropesa -> listOf(
+            "Torre del Homenaje y patio de armas medieval",
+            "Palacio Nuevo de los Álvarez de Toledo (hoy Parador)",
+            "Vistas abiertas de la llanura de la Campana y Gredos"
+        )
+        PuntoInteres.LagarteraBordados -> listOf(
+            "Museo Municipal Marcial Moreno Pascual",
+            "Casas-taller con bordados y deshilados lagarteranos",
+            "Iglesia del Salvador y arquitectura popular tradicional"
+        )
+        PuntoInteres.DehesaOropesa -> listOf(
+            "Caminos reales entre encinares y alcornoques centenarios",
+            "Observación de grullas en invierno y cigüeñas",
+            "Atalayas rurales y vías pecuarias tradicionales"
+        )
+        PuntoInteres.PuenteViejo -> listOf(
+            "Cimentación romana y arcadas medievales sobre el Tajo",
+            "Vistas clásicas de la muralla y el casco antiguo",
+            "Enlace directo con la senda fluvial de la ribera"
+        )
+        PuntoInteres.CeramicaAzul -> listOf(
+            "Colección de azulejería y loza talaverana (siglos XVI–XX)",
+            "Patios y claustro del antiguo convento de San Agustín",
+            "Piezas emblemáticas en azul cobalto y serie tricolor"
+        )
+        PuntoInteres.Basilica -> listOf(
+            "Retablos y zócalos de cerámica renacentista y barroca",
+            "Paseo por los Jardines del Prado y fuente de las Ranas",
+            "Pórtico exterior decorado por Juan Ruiz de Luna"
+        )
+        PuntoInteres.TorreAlbarrana -> listOf(
+            "Torres albarranas octogonales de origen andalusí",
+            "Tramo restaurado de la calle Carnicerías y Corredera",
+            "Paseo por el antiguo recinto amurallado"
+        )
+        PuntoInteres.PlazaPan -> listOf(
+            "Colegiata de Santa María la Mayor y su rosetón gótico-mudéjar",
+            "Ayuntamiento y casas palaciegas de la plaza",
+            "Punto de partida perfecto para tapear por el casco"
+        )
+        PuntoInteres.MuralesCeramicos -> listOf(
+            "Once murales monumentales repartidos por la ciudad",
+            "Obras dedicadas a las Mondas, el Tajo y la alfarería",
+            "Recorrido urbano fotogénico y accesible a pie"
+        )
+        PuntoInteres.PuenteReinaSofia -> listOf(
+            "Estructura histórica de hierro de principios del siglo XX",
+            "Reserva natural fluvial de la Isla Grande",
+            "Atardeceres sobre el Tajo con la sierra al fondo"
+        )
+    }
+
+val PuntoInteres.practicalTip: String
+    get() = when (zona) {
+        com.talaveracity.app.domain.model.ZonaGuia.SIERRA_SAN_VICENTE ->
+            "Mejor época: primavera y otoño (en el Castañar en octubre-noviembre). Lleva calzado de montaña y agua."
+        com.talaveracity.app.domain.model.ZonaGuia.LA_JARA ->
+            "Recomendable empezar temprano en verano; para la Vía Verde lleva linterna si entras en los túneles largos."
+        com.talaveracity.app.domain.model.ZonaGuia.CAMPANA_OROPESA ->
+            "Combina la visita patrimonial por la mañana con un paseo al atardecer por las dehesas; en invierno se ven grullas."
+        com.talaveracity.app.domain.model.ZonaGuia.TALAVERA_CIUDAD,
+        com.talaveracity.app.domain.model.ZonaGuia.TODAS ->
+            "Recorrido ideal a pie; si visitas museos o la Basílica, comprueba el horario de apertura de mañana y tarde."
+    }

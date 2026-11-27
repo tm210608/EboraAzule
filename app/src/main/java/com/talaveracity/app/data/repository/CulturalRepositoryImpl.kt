@@ -1,10 +1,12 @@
 package com.talaveracity.app.data.repository
 
 import com.talaveracity.app.data.local.*
+import com.talaveracity.app.data.remote.ArticleContentExtractor
 import com.talaveracity.app.data.remote.CulturalApiService
 import com.talaveracity.app.data.remote.TalaveraRssParser
 import com.talaveracity.app.domain.model.CulturalEvent
 import com.talaveracity.app.domain.repository.CulturalRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -19,6 +21,10 @@ data class NewsFeedConfig(
     val sourceName: String,
     val defaultCategory: String
 )
+
+const val MAX_NEWS_AGE_DAYS = 15L
+const val MAX_NEWS_AGE_MILLIS = 15L * 24 * 60 * 60 * 1000L
+private const val MAX_FUTURE_SKEW_MILLIS = 86400000L // 24 horas de tolerancia por desajustes horarios
 
 class CulturalRepositoryImpl @Inject constructor(
     private val apiService: CulturalApiService,
@@ -57,6 +63,10 @@ class CulturalRepositoryImpl @Inject constructor(
 
     override suspend fun getOfficialNews(): Result<List<CulturalEvent>> {
         return withContext(Dispatchers.IO) {
+            val now = System.currentTimeMillis()
+            val cutoffTimestamp = now - MAX_NEWS_AGE_MILLIS
+            val maxTimestamp = now + MAX_FUTURE_SKEW_MILLIS
+
             try {
                 // Descarga concurrente de las fuentes de noticias locales y comarcales
                 val newsFromAllFeeds = coroutineScope {
@@ -75,17 +85,34 @@ class CulturalRepositoryImpl @Inject constructor(
                 }
 
                 if (newsFromAllFeeds.isNotEmpty()) {
+                    // Filtrar artículos dentro de la ventana de 15 días (con tolerancia futura prudente)
+                    val filteredNews = newsFromAllFeeds.filter {
+                        it.publishedTimestamp in cutoffTimestamp..maxTimestamp
+                    }
+
                     // Deduplicación por enlace o título normalizado y ordenación cronológica descendente
-                    val deduplicatedNews = newsFromAllFeeds
+                    val deduplicatedNews = filteredNews
                         .distinctBy { it.id.ifBlank { it.title.trim().lowercase() } }
                         .sortedByDescending { it.publishedTimestamp }
 
-                    // Persistencia offline-first en Room
-                    eventDao.deleteCachedEvents(isNews = true)
-                    eventDao.insertCachedEvents(deduplicatedNews.map { it.toCachedEntity(isNews = true) })
-                    Result.success(deduplicatedNews)
+                    // Persistencia offline-first en Room: insertar noticias recientes y podar obsoletas
+                    if (deduplicatedNews.isNotEmpty()) {
+                        eventDao.insertCachedEvents(deduplicatedNews.map { it.toCachedEntity(isNews = true) })
+                    }
+                    eventDao.deleteOldCachedNews(cutoffTimestamp)
+
+                    if (deduplicatedNews.isNotEmpty()) {
+                        Result.success(deduplicatedNews)
+                    } else {
+                        val cached = eventDao.getCachedNews(cutoffTimestamp)
+                        if (cached.isNotEmpty()) {
+                            Result.success(cached.map { it.toDomain() })
+                        } else {
+                            Result.success(getFallbackNews())
+                        }
+                    }
                 } else {
-                    val cached = eventDao.getCachedNews()
+                    val cached = eventDao.getCachedNews(cutoffTimestamp)
                     if (cached.isNotEmpty()) {
                         Result.success(cached.map { it.toDomain() })
                     } else {
@@ -93,7 +120,7 @@ class CulturalRepositoryImpl @Inject constructor(
                     }
                 }
             } catch (e: Exception) {
-                val cached = eventDao.getCachedNews()
+                val cached = eventDao.getCachedNews(cutoffTimestamp)
                 if (cached.isNotEmpty()) {
                     Result.success(cached.map { it.toDomain() })
                 } else {
@@ -151,6 +178,30 @@ class CulturalRepositoryImpl @Inject constructor(
                 ?: eventDao.getCachedEvents().find { it.id == id }?.toDomain()
                 ?: getFallbackNews().find { it.id == id }
                 ?: getMockEvents().find { it.id == id }
+        }
+    }
+
+    override suspend fun enrichEventContent(event: CulturalEvent): CulturalEvent {
+        val currentDesc = event.description.trim()
+        if (currentDesc.length >= 220 || !event.sourceUrl.startsWith("http", ignoreCase = true)) {
+            return event
+        }
+        return withContext(Dispatchers.IO) {
+            try {
+                val html = apiService.getRssFeed(event.sourceUrl).string()
+                val extracted = ArticleContentExtractor.extractArticleText(html)
+                if (extracted.length > currentDesc.length && extracted.length >= 120) {
+                    val updated = event.copy(description = extracted)
+                    eventDao.insertCachedEvents(listOf(updated.toCachedEntity(isNews = true)))
+                    updated
+                } else {
+                    event
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                event
+            }
         }
     }
 

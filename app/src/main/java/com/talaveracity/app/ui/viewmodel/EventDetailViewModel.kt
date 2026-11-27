@@ -9,12 +9,17 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 sealed class EventDetailUiState {
     data object Cargando : EventDetailUiState()
-    data class Exito(val evento: CulturalEvent, val isSaved: Boolean) : EventDetailUiState()
+    data class Exito(
+        val evento: CulturalEvent,
+        val isSaved: Boolean,
+        val isLoadingArticle: Boolean = false
+    ) : EventDetailUiState()
     data class Error(val mensaje: String) : EventDetailUiState()
 }
 
@@ -31,7 +36,23 @@ class EventDetailViewModel @Inject constructor(
             val event = repository.getEventById(eventId)
             if (event != null) {
                 val isSaved = repository.isEventSaved(eventId)
-                _uiState.value = EventDetailUiState.Exito(event, isSaved)
+                val needsEnrichment = event.description.trim().length < 220 &&
+                    event.sourceUrl.startsWith("http", ignoreCase = true)
+                _uiState.value = EventDetailUiState.Exito(
+                    evento = event,
+                    isSaved = isSaved,
+                    isLoadingArticle = needsEnrichment
+                )
+                if (needsEnrichment) {
+                    val enriched = repository.enrichEventContent(event)
+                    _uiState.update { current ->
+                        if (current is EventDetailUiState.Exito && current.evento.id == eventId) {
+                            current.copy(evento = enriched, isLoadingArticle = false)
+                        } else {
+                            current
+                        }
+                    }
+                }
             } else {
                 _uiState.value = EventDetailUiState.Error("Evento no encontrado")
             }

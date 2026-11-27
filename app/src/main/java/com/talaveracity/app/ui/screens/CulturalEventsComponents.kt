@@ -83,14 +83,14 @@ fun BentoDailySummary(
     val (dayNum, monthCode) = extractDayAndMonth(hero.date)
 
     Surface(
-        shape = RoundedCornerShape(26.dp),
-        color = TalaGoGlassTokens.elevatedGlassColor(),
-        border = TalaGoGlassTokens.heroBorder(),
-        shadowElevation = 8.dp,
+        shape = RoundedCornerShape(32.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 4.dp,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp)
-            .clip(RoundedCornerShape(26.dp))
+            .padding(horizontal = 16.dp)
+            .clip(RoundedCornerShape(32.dp))
             .clickable { onNewsClick(hero.id) }
     ) {
         Column(
@@ -98,7 +98,6 @@ fun BentoDailySummary(
                 .fillMaxWidth()
                 .padding(18.dp)
         ) {
-            // Fila superior: Badges de territorio + Sello postal Bitácora
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -110,8 +109,7 @@ fun BentoDailySummary(
                 ) {
                     Surface(
                         shape = PillShape,
-                        color = Color(0xFF0A2B5E).copy(alpha = 0.85f),
-                        border = BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.50f))
+                        color = MaterialTheme.colorScheme.secondaryContainer
                     ) {
                         Text(
                             text = hero.location.ifBlank { "TIERRAS DEL TAJO" }.uppercase(),
@@ -120,7 +118,7 @@ fun BentoDailySummary(
                                 letterSpacing = 0.8.sp
                             ),
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFFF7E7CE),
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
@@ -132,22 +130,21 @@ fun BentoDailySummary(
                         Box(
                             modifier = Modifier
                                 .size(6.dp)
-                                .background(Color(0xFFD4A338), CircleShape)
+                                .background(MaterialTheme.colorScheme.primary, CircleShape)
                         )
                         Text(
-                            text = "Patrimonio Vivo",
+                            text = "Destacado",
                             style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Medium,
-                            color = Color(0xFFF7E7CE)
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
 
-                // Sello Postal de Bitácora (Opción 2)
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = Color(0xFF2A1B0E).copy(alpha = 0.60f),
-                    border = BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.65f))
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f))
                 ) {
                     Column(
                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
@@ -160,17 +157,16 @@ fun BentoDailySummary(
                                 letterSpacing = 1.2.sp
                             ),
                             fontWeight = FontWeight.Black,
-                            color = Color(0xFFD4A338)
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
                         )
                         Text(
                             text = "$dayNum $monthCode",
                             style = MaterialTheme.typography.labelMedium.copy(
-                                fontFamily = FontFamily.Serif,
                                 fontSize = 12.sp,
                                 lineHeight = 13.sp
                             ),
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFFF7E7CE)
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
                         )
                     }
                 }
@@ -178,16 +174,13 @@ fun BentoDailySummary(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Titular y abstract
             Text(
                 text = hero.title,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 22.sp,
-                    lineHeight = 27.sp
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    lineHeight = 29.sp
                 ),
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
@@ -196,8 +189,8 @@ fun BentoDailySummary(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = hero.description,
-                    style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
-                    color = Color(0xFFF7E7CE).copy(alpha = 0.85f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -205,13 +198,12 @@ fun BentoDailySummary(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Fotografía panorámica con viñeta y badge de artesano
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(150.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .border(BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.35f)), RoundedCornerShape(16.dp))
+                    .height(168.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(20.dp))
             ) {
                 AsyncImage(
                     model = ComarcaImageResolver.resolveEventImage(hero),
@@ -227,7 +219,7 @@ fun BentoDailySummary(
                             Brush.verticalGradient(
                                 colors = listOf(
                                     Color.Transparent,
-                                    Color.Black.copy(alpha = 0.65f)
+                                    Color.Black.copy(alpha = 0.60f)
                                 )
                             )
                         )
@@ -236,20 +228,20 @@ fun BentoDailySummary(
                 Row(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
-                        .padding(10.dp),
+                        .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Palette,
                         contentDescription = null,
-                        tint = Color(0xFFD4A338),
+                        tint = Color.White,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = hero.sourceName.ifBlank { "Talavera y Comarca" },
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.SemiBold,
                         color = Color.White
                     )
                 }
@@ -257,7 +249,6 @@ fun BentoDailySummary(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Pie: Duración y botón de lectura
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -270,24 +261,23 @@ fun BentoDailySummary(
                     Icon(
                         imageVector = Icons.Outlined.Schedule,
                         contentDescription = null,
-                        tint = Color(0xFFD4A338),
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(15.dp)
                     )
                     Text(
                         text = "Lectura ${hero.readingTimeMinutes} min",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFF7E7CE).copy(alpha = 0.85f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
                 Surface(
                     shape = PillShape,
-                    color = Color(0xFF0A2B5E).copy(alpha = 0.80f),
-                    border = BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.50f)),
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { onNewsClick(hero.id) }
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
@@ -295,12 +285,12 @@ fun BentoDailySummary(
                             text = "Explorar crónica",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFFF7E7CE)
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                             contentDescription = null,
-                            tint = Color(0xFFD4A338),
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(14.dp)
                         )
                     }

@@ -120,4 +120,27 @@ class TalaveraRssParserTest {
         val cleaned = parser.cleanHtml(rawHtml)
         assertEquals("Talavera & Comarca – Cerámica de Talavera…", cleaned)
     }
+
+    @Test
+    fun `parseDate maneja formatos RFC 822 e ISO 8601 con zona horaria correctamente`() {
+        // RFC 822 standard
+        val (friendlyRfc, timestampRfc) = parser.parseDate("Wed, 28 Oct 2026 10:30:00 +0100")
+        assertTrue(timestampRfc > 0L)
+        assertTrue(friendlyRfc.isNotBlank())
+
+        // ISO 8601 con offset (+01:00)
+        val (friendlyIsoOffset, timestampIsoOffset) = parser.parseDate("2026-11-16T12:00:00+01:00")
+        assertTrue(timestampIsoOffset > 0L)
+        assertTrue(friendlyIsoOffset.isNotBlank())
+
+        // ISO 8601 con Z (UTC)
+        val (friendlyIsoUtc, timestampIsoUtc) = parser.parseDate("2026-11-16T12:00:00Z")
+        assertTrue(timestampIsoUtc > 0L)
+        assertTrue(friendlyIsoUtc.isNotBlank())
+
+        // Cadena vacía devuelve Hoy y timestamp cercano a ahora
+        val (friendlyEmpty, timestampEmpty) = parser.parseDate("")
+        assertEquals("Hoy", friendlyEmpty)
+        assertTrue(Math.abs(System.currentTimeMillis() - timestampEmpty) < 5000L)
+    }
 }

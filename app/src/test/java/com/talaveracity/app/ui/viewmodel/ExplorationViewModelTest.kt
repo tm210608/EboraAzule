@@ -72,14 +72,16 @@ class ExplorationViewModelTest {
     }
 
     @Test
-    fun `todos los POIs tienen coordenadas validas, duracion, dificultad e imagen dentro de Tierras de Talavera`() {
+    fun `todos los POIs tienen coordenadas validas, duracion, dificultad e imagen local dentro de Tierras de Talavera`() {
         PuntoInteres.values().forEach { poi ->
             assertTrue(poi.coords.latitude in 39.6..40.3, "Latitud fuera de rango en ${poi.id}")
             assertTrue(poi.coords.longitude in -5.4..-4.6, "Longitud fuera de rango en ${poi.id}")
             assertTrue(poi.duracionRuta.isNotBlank(), "Duración vacía en ${poi.id}")
             assertTrue(poi.dificultad.isNotBlank(), "Dificultad vacía en ${poi.id}")
-            assertTrue(poi.imageUrl.startsWith("https://"), "Imagen inválida en ${poi.id}")
+            assertTrue(poi.imageRes != 0, "Recurso local inválido en ${poi.id}")
+            assertEquals(poi, PuntoInteres.fromId(poi.id), "fromId debe resolver ${poi.id}")
         }
+        assertNull(PuntoInteres.fromId("poi_inexistente"))
         ZonaGuia.values().forEach { zona ->
             assertTrue(zona.defaultZoom in 9.0..16.0, "Zoom fuera de rango en $zona")
         }

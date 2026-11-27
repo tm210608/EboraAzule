@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
@@ -19,21 +20,26 @@ import com.talaveracity.app.ui.components.NavSection
 import com.talaveracity.app.ui.screens.CulturalEventsScreen
 import com.talaveracity.app.ui.screens.EventDetailScreen
 import com.talaveracity.app.ui.screens.ExplorationScreen
+import com.talaveracity.app.ui.screens.FeedbackScreen
+import com.talaveracity.app.ui.screens.PoiDetailScreen
 import com.talaveracity.app.ui.screens.SavedNewsScreen
 import com.talaveracity.app.ui.screens.SplashScreen
 import com.talaveracity.app.ui.screens.WelcomeScreen
 import com.talaveracity.app.ui.viewmodel.EventDetailViewModel
 import com.talaveracity.app.ui.viewmodel.EventsViewModel
 import com.talaveracity.app.ui.viewmodel.ExplorationViewModel
+import com.talaveracity.app.ui.viewmodel.FeedbackViewModel
 import com.talaveracity.app.ui.viewmodel.SavedViewModel
 import com.talaveracity.app.ui.viewmodel.StartupDestination
 import com.talaveracity.app.ui.viewmodel.StartupViewModel
+import com.talaveracity.app.util.IntentUtils
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun TalaveraCityNavGraph(
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val backStack = rememberNavBackStack(Route.Splash)
     val startupViewModel: StartupViewModel = hiltViewModel()
     val startupState by startupViewModel.uiState.collectAsStateWithLifecycle()
@@ -154,7 +160,9 @@ fun TalaveraCityNavGraph(
                                     else -> navigateToSection(section)
                                 }
                             },
-                            onEventClick = { id -> backStack.add(Route.EventDetail(id)) }
+                            onEventClick = { id -> backStack.add(Route.EventDetail(id)) },
+                            onPoiClick = { poiId -> backStack.add(Route.PoiDetail(poiId)) },
+                            onFeedbackClick = { backStack.add(Route.Feedback) }
                         )
                     }
                 }
@@ -176,12 +184,47 @@ fun TalaveraCityNavGraph(
                     }
                 }
 
+                entry<Route.PoiDetail> { key ->
+                    PoiDetailScreen(
+                        poiId = key.poiId,
+                        onBack = { if (backStack.size > 1) backStack.removeAt(backStack.size - 1) },
+                        onSharePoi = { title, text ->
+                            IntentUtils.shareContent(context = context, title = title, text = text)
+                        },
+                        onOpenMap = { lat, lng, label ->
+                            IntentUtils.openMapLocation(
+                                context = context,
+                                latitude = lat,
+                                longitude = lng,
+                                label = label
+                            )
+                        },
+                        onViewOnMap = {
+                            if (backStack.dropLast(1).lastOrNull() == Route.Exploration) {
+                                backStack.removeAt(backStack.size - 1)
+                            } else {
+                                navigateToSection(NavSection.MAPA)
+                            }
+                        }
+                    )
+                }
+
                 entry<Route.Exploration> {
                     val explorationViewModel: ExplorationViewModel = hiltViewModel()
                     ExplorationScreen(
                         viewModel = explorationViewModel,
                         onBack = { if (backStack.size > 1) backStack.removeAt(backStack.size - 1) },
-                        onNavigateSection = ::navigateToSection
+                        onNavigateSection = ::navigateToSection,
+                        onOpenPoiDetail = { poiId -> backStack.add(Route.PoiDetail(poiId)) },
+                        onFeedbackClick = { backStack.add(Route.Feedback) }
+                    )
+                }
+
+                entry<Route.Feedback> {
+                    val feedbackViewModel: FeedbackViewModel = hiltViewModel()
+                    FeedbackScreen(
+                        viewModel = feedbackViewModel,
+                        onBack = { if (backStack.size > 1) backStack.removeAt(backStack.size - 1) }
                     )
                 }
 

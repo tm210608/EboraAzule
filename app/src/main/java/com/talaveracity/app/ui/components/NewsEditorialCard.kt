@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,9 +48,9 @@ import com.talaveracity.app.util.ComarcaImageResolver
 import com.talaveracity.app.util.IntentUtils
 
 /**
- * Tarjeta de Crónicas y Actualidad en Cristal Esmerilado (Opción 2 de Stitch):
- * Fotografía cuadrada a la izquierda con marco ámbar, etiqueta dorada de fuente
- * (La Voz del Tajo / LOVE Talavera), titular en tipografía Serif y botón translúcido "Leer >".
+ * Tarjeta compacta de Crónicas y Actualidad estilo Stitch Chronicle:
+ * Miniatura cuadrada de 80.dp a la izquierda, etiqueta de fuente, titular editorial
+ * y acciones limpias con soporte completo Light/Dark.
  */
 @Composable
 fun NewsEditorialCard(
@@ -60,35 +61,33 @@ fun NewsEditorialCard(
     context: Context,
     modifier: Modifier = Modifier
 ) {
-    val isComarca = news.categoryTag == "COMARCA"
     val sourceLabel = news.sourceName.uppercase()
 
     Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = TalaGoGlassTokens.cardContainerColor(),
-        border = TalaGoGlassTokens.cardBorder(),
-        shadowElevation = 4.dp,
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 2.dp,
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.Top
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Imagen cuadrada lateral con borde fino ámbar alfarero
             AsyncImage(
                 model = ComarcaImageResolver.resolveEventImage(news),
                 contentDescription = news.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(96.dp)
+                    .size(80.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .border(BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.35f)), RoundedCornerShape(14.dp))
-                    .background(Color(0xFF0A2B5E))
+                    .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
             )
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -97,7 +96,6 @@ fun NewsEditorialCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // Fila superior: Fuente en oro alfarero + botón guardar
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -107,68 +105,64 @@ fun NewsEditorialCard(
                         text = sourceLabel,
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 10.sp,
-                            letterSpacing = 0.8.sp
+                            letterSpacing = 0.7.sp
                         ),
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFFD4A338),
+                        color = MaterialTheme.colorScheme.primary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
 
                     IconButton(
+                        onClick = {
+                            val shareText = IntentUtils.formatShareContent(
+                                title = news.title,
+                                text = news.description,
+                                url = news.sourceUrl.takeIf { it.isNotBlank() }
+                            )
+                            IntentUtils.shareContent(
+                                context = context,
+                                title = news.title,
+                                text = shareText
+                            )
+                        },
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Share,
+                            contentDescription = "Compartir noticia",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+
+                    IconButton(
                         onClick = onSaveToggle,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
                             contentDescription = if (isSaved) "Quitar de guardados" else "Guardar noticia",
-                            tint = if (isSaved) Color(0xFFD4A338) else Color(0xFFD6C8AC),
-                            modifier = Modifier.size(17.dp)
+                            tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // Titular de la crónica en Serif de alta legibilidad
                 Text(
                     text = news.title,
                     style = MaterialTheme.typography.titleSmall.copy(
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
                         lineHeight = 19.sp
                     ),
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
 
-                if (news.description.isNotBlank() && news.description.trim().length > 12 && !news.description.trim().equals("Leer", ignoreCase = true)) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = news.description,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 11.5.sp,
-                            lineHeight = 15.sp
-                        ),
-                        color = Color(0xFFF7E7CE).copy(alpha = 0.78f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                HorizontalDivider(
-                    thickness = 0.5.dp,
-                    color = Color(0xFFD4A338).copy(alpha = 0.20f)
-                )
-
                 Spacer(modifier = Modifier.height(6.dp))
 
-                // Fila inferior: Categoría y botón "Leer >"
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -176,8 +170,8 @@ fun NewsEditorialCard(
                 ) {
                     Text(
                         text = "${news.date.ifBlank { "Hoy" }} • ${news.readingTimeMinutes} min",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                        color = Color(0xFFD6C8AC).copy(alpha = 0.85f),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -185,25 +179,24 @@ fun NewsEditorialCard(
 
                     Surface(
                         shape = PillShape,
-                        color = Color(0xFF0A2B5E).copy(alpha = 0.70f),
-                        border = BorderStroke(1.dp, Color(0xFFD4A338).copy(alpha = 0.40f)),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
                         modifier = Modifier.clickable(onClick = onClick)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
                                 text = "Leer",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFF7E7CE)
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                             Icon(
                                 imageVector = Icons.Rounded.ChevronRight,
                                 contentDescription = null,
-                                tint = Color(0xFFD4A338),
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(13.dp)
                             )
                         }

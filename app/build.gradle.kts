@@ -21,6 +21,9 @@ android {
 
     buildTypes {
         release {
+            // Firma temporal con debug keystore para pruebas locales e instalación directa en dispositivos.
+            // Sustituir por un keystore de producción propio antes de subir el .aab a Google Play Store.
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -64,6 +67,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.text.google.fonts)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.browser)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     "ksp"(libs.hilt.compiler)

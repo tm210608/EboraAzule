@@ -24,12 +24,15 @@ interface EventDao {
     @Query("SELECT * FROM cached_events WHERE isNews = 0 ORDER BY cachedAt DESC")
     suspend fun getCachedEvents(): List<CachedEventEntity>
 
-    @Query("SELECT * FROM cached_events WHERE isNews = 1 ORDER BY cachedAt DESC")
-    suspend fun getCachedNews(): List<CachedEventEntity>
+    @Query("SELECT * FROM cached_events WHERE isNews = 1 AND publishedTimestamp >= :minTimestamp ORDER BY publishedTimestamp DESC")
+    suspend fun getCachedNews(minTimestamp: Long = 0L): List<CachedEventEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCachedEvents(events: List<CachedEventEntity>)
 
     @Query("DELETE FROM cached_events WHERE isNews = :isNews")
     suspend fun deleteCachedEvents(isNews: Boolean)
+
+    @Query("DELETE FROM cached_events WHERE isNews = 1 AND publishedTimestamp > 0 AND publishedTimestamp < :cutoffTimestamp")
+    suspend fun deleteOldCachedNews(cutoffTimestamp: Long)
 }
