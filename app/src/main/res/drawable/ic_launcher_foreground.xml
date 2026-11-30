@@ -4,37 +4,63 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Sol alfarero dorado asomando sobre el Puente (zona segura 66dp: [21..87]) -->
-    <path
-        android:fillColor="#FFD54F"
-        android:pathData="M43,50 A11,11 0 0,1 65,50 Z" />
+    <!-- Monograma "T" facetado de Tuverá dentro de la zona segura de 66dp ([21..87]) -->
 
-    <!-- Halo cerámico terracota sutil -->
+    <!-- Faceta superior del travesaño (Amarillo Esmalte) -->
+    <path
+        android:fillColor="#FACC15"
+        android:pathData="M29,29 L79,29 L72.5,35.5 L35.5,35.5 Z" />
+
+    <!-- Bisel izquierdo del travesaño (Amarillo luz) -->
+    <path
+        android:fillColor="#FDE047"
+        android:pathData="M29,29 L35.5,35.5 L29,42 Z" />
+
+    <!-- Faceta inferior izquierda del travesaño (Amarillo Esmalte) -->
+    <path
+        android:fillColor="#FACC15"
+        android:pathData="M29,42 L35.5,35.5 L54,35.5 L47,42 Z" />
+
+    <!-- Bisel derecho del travesaño (Cobalto profundo) -->
+    <path
+        android:fillColor="#0F2CB8"
+        android:pathData="M79,29 L79,42 L72.5,35.5 Z" />
+
+    <!-- Faceta inferior derecha del travesaño (Cobalto Ultramar) -->
+    <path
+        android:fillColor="#163CE0"
+        android:pathData="M54,35.5 L72.5,35.5 L79,42 L61,42 Z" />
+
+    <!-- Faceta izquierda del fuste (Amarillo Esmalte) -->
+    <path
+        android:fillColor="#FACC15"
+        android:pathData="M47,42 L54,35.5 L54,72.5 L47,79 Z" />
+
+    <!-- Faceta derecha del fuste (Cobalto Ultramar) -->
+    <path
+        android:fillColor="#163CE0"
+        android:pathData="M54,35.5 L61,42 L61,79 L54,72.5 Z" />
+
+    <!-- Remate inferior del fuste (Cobalto profundo) -->
+    <path
+        android:fillColor="#0D2599"
+        android:pathData="M47,79 L54,72.5 L61,79 Z" />
+
+    <!-- Trazo exterior en Tinta Manganeso (#141414) -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M40,50 A14,14 0 0,1 68,50"
-        android:strokeWidth="2.2"
-        android:strokeColor="#D84315"
-        android:strokeLineCap="round" />
+        android:pathData="M29,29 L79,29 L79,42 L61,42 L61,79 L47,79 L47,42 L29,42 Z"
+        android:strokeWidth="2.8"
+        android:strokeColor="#141414"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 
-    <!-- Puente romano neo-cerámico en blanco talavera con doble arcada -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M27,50 C27,48.5 28.2,47.5 29.7,47.5 L78.3,47.5 C79.8,47.5 81,48.5 81,50 L81,70 L74.5,70 L74.5,61 C74.5,56.3 70.7,52.5 66,52.5 C61.3,52.5 57.5,56.3 57.5,61 L57.5,70 L50.5,70 L50.5,61 C50.5,56.3 46.7,52.5 42,52.5 C37.3,52.5 33.5,56.3 33.5,61 L33.5,70 L27,70 Z" />
-
-    <!-- Línea decorativa cobalto sobre el pretil del puente -->
+    <!-- Aristas internas del bisel cerámico (#141414) -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M31,50.5 L77,50.5"
-        android:strokeWidth="1.6"
-        android:strokeColor="#0052CC"
-        android:strokeLineCap="round" />
-
-    <!-- Onda fluida del río Tajo en menta cerámica -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M28,76 C35,72 41,79 48,76 C55,73 61,79 68,76 C73,74 77,75.5 80,76.5"
-        android:strokeWidth="3.2"
-        android:strokeColor="#80DFD2"
-        android:strokeLineCap="round" />
+        android:pathData="M29,29 L35.5,35.5 L29,42 M79,29 L72.5,35.5 L79,42 M35.5,35.5 L72.5,35.5 M54,35.5 L54,72.5 M47,79 L54,72.5 L61,79 M47,42 L54,35.5 L61,42"
+        android:strokeWidth="2.0"
+        android:strokeColor="#141414"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

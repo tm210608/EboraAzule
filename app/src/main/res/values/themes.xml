@@ -1,8 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="Theme.Tuvera" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/tuvera_cobalto_ultramar</item>
+        <item name="colorPrimaryDark">@color/tuvera_tinta_manganeso</item>
+        <item name="colorAccent">@color/tuvera_amarillo_esmalte</item>
+        <item name="android:windowBackground">@color/tuvera_papel_piedra</item>
+    </style>
 
-    <style name="Theme.TalaveraCity" parent="Theme.MaterialComponents.Light" />
+    <!-- Alias conservado para compatibilidad con AndroidManifest.xml -->
+    <style name="Theme.TalaveraCity" parent="Theme.Tuvera" />
 </resources>
-
-
-
-

@@ -5,6 +5,8 @@ import com.talaveracity.app.data.remote.ArticleContentExtractor
 import com.talaveracity.app.data.remote.CulturalApiService
 import com.talaveracity.app.data.remote.TalaveraRssParser
 import com.talaveracity.app.domain.model.CulturalEvent
+import com.talaveracity.app.domain.model.normalizePlanText
+import com.talaveracity.app.domain.model.normalizePlanUrl
 import com.talaveracity.app.domain.repository.CulturalRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -91,9 +93,17 @@ class CulturalRepositoryImpl @Inject constructor(
                     }
 
                     // Deduplicación por enlace o título normalizado y ordenación cronológica descendente
+                    val seenUrls = mutableSetOf<String>()
+                    val seenTitles = mutableSetOf<String>()
                     val deduplicatedNews = filteredNews
-                        .distinctBy { it.id.ifBlank { it.title.trim().lowercase() } }
                         .sortedByDescending { it.publishedTimestamp }
+                        .filter { item ->
+                            val urlKey = normalizePlanUrl(item.sourceUrl.ifBlank { item.id })
+                            val titleKey = normalizePlanText(item.title)
+                            val urlNew = urlKey.isBlank() || seenUrls.add(urlKey)
+                            val titleNew = titleKey.isBlank() || seenTitles.add(titleKey)
+                            urlNew && titleNew
+                        }
 
                     // Persistencia offline-first en Room: insertar noticias recientes y podar obsoletas
                     if (deduplicatedNews.isNotEmpty()) {

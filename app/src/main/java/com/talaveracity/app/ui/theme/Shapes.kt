@@ -5,19 +5,51 @@ import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
 /**
- * Sistema de Formas Stitch "Chronicle Travel Journal".
- * Radios amplios (16.dp / 32.dp) y píldoras orgánicas.
+ * Escala de formas y juntas cerámicas del sistema "Cobalto Fanzine" para Tuverá.
  */
-val TalaveraCityShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
+val CobaltoOutlineWidth = 1.5.dp
+val CobaltoHairlineWidth = 1.dp
+
+val TuveraShapes = Shapes(
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(8.dp),
     medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(32.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 val PillShape = RoundedCornerShape(9999.dp)
-val HeroCardShape = RoundedCornerShape(32.dp)
-val FloatingBarShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-val BentoTileShape = RoundedCornerShape(16.dp)
+val StampBadgeShape = RoundedCornerShape(8.dp)
+val BentoCardShape = RoundedCornerShape(16.dp)
+val FloatingNavBarShape = RoundedCornerShape(24.dp)
+
+// --- Aliases de compatibilidad temporal (Etapa B -> Etapa C) ---
+@Deprecated(
+    message = "Usa TuveraShapes",
+    replaceWith = ReplaceWith("TuveraShapes")
+)
+val TalaveraCityShapes = TuveraShapes
+
+@Deprecated(
+    message = "Usa TuveraShapes.extraLarge o BentoCardShape",
+    replaceWith = ReplaceWith("TuveraShapes.extraLarge")
+)
+val HeroCardShape = RoundedCornerShape(28.dp)
+
+@Deprecated(
+    message = "Usa FloatingNavBarShape",
+    replaceWith = ReplaceWith("FloatingNavBarShape")
+)
+val FloatingBarShape = FloatingNavBarShape
+
+@Deprecated(
+    message = "Usa BentoCardShape",
+    replaceWith = ReplaceWith("BentoCardShape")
+)
+val BentoTileShape = BentoCardShape
+
+@Deprecated(
+    message = "Usa TuveraShapes.large",
+    replaceWith = ReplaceWith("TuveraShapes.large")
+)
 val AsymmetricCardShape = RoundedCornerShape(24.dp)

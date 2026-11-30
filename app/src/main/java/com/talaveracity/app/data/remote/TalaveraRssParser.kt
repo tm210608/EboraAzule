@@ -1,6 +1,8 @@
 package com.talaveracity.app.data.remote
 
 import com.talaveracity.app.domain.model.CulturalEvent
+import com.talaveracity.app.domain.model.ZonaGuia
+import com.talaveracity.app.domain.model.normalizePlanText
 import org.w3c.dom.Element
 import java.io.InputStream
 import java.text.SimpleDateFormat
@@ -70,6 +72,57 @@ class TalaveraRssParser {
             "campana de oropesa" to "Campana de Oropesa"
         )
 
+        private val MUNICIPIOS_ZONA = mapOf(
+            "cazalegas" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "pepino" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "mejorada" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "segurilla" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "castillo de bayuela" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "real de san vicente" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "hinojosa de san vicente" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "navamorcuende" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "almendral de la cañada" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "sotillo de las palomas" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "marrupe" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "cervera de los montes" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "cardiel de los montes" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "sierra de san vicente" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "pielago" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "piélago" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "calzada de oropesa" to ZonaGuia.CAMPANA_OROPESA,
+            "oropesa" to ZonaGuia.CAMPANA_OROPESA,
+            "lagartera" to ZonaGuia.CAMPANA_OROPESA,
+            "velada" to ZonaGuia.CAMPANA_OROPESA,
+            "parrillas" to ZonaGuia.CAMPANA_OROPESA,
+            "herreruela" to ZonaGuia.CAMPANA_OROPESA,
+            "caleruela" to ZonaGuia.CAMPANA_OROPESA,
+            "campana de oropesa" to ZonaGuia.CAMPANA_OROPESA,
+            "calera y chozas" to ZonaGuia.CAMPANA_OROPESA,
+            "via verde de la jara" to ZonaGuia.LA_JARA,
+            "vía verde de la jara" to ZonaGuia.LA_JARA,
+            "belvís de la jara" to ZonaGuia.LA_JARA,
+            "belvis de la jara" to ZonaGuia.LA_JARA,
+            "los navalmorales" to ZonaGuia.LA_JARA,
+            "los navalucillos" to ZonaGuia.LA_JARA,
+            "alcaudete de la jara" to ZonaGuia.LA_JARA,
+            "la nava de ricomalillo" to ZonaGuia.LA_JARA,
+            "alcolea de tajo" to ZonaGuia.LA_JARA,
+            "puente del arzobispo" to ZonaGuia.LA_JARA,
+            "aldeanueva de barbarroya" to ZonaGuia.LA_JARA,
+            "espinoso del rey" to ZonaGuia.LA_JARA,
+            "torrico" to ZonaGuia.LA_JARA,
+            "valdeverdeja" to ZonaGuia.LA_JARA,
+            "la pueblanueva" to ZonaGuia.LA_JARA,
+            "las herencias" to ZonaGuia.LA_JARA,
+            "san bartolomé de las abiertas" to ZonaGuia.LA_JARA,
+            "santa ana de pusa" to ZonaGuia.LA_JARA,
+            "la jara" to ZonaGuia.LA_JARA,
+            "cebolla" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "montearagón" to ZonaGuia.SIERRA_SAN_VICENTE,
+            "gamonal" to ZonaGuia.TALAVERA_CIUDAD,
+            "talavera la nueva" to ZonaGuia.TALAVERA_CIUDAD
+        )
+
         private val COMARCA_KEYWORDS = MUNICIPIOS_COMARCA.keys + listOf(
             "calera", "chozas", "bayuela", "san vicente", "hinojosa",
             "belvis", "navalmorales", "navalucillos", "alcaudete", "alcolea", "comarca"
@@ -80,14 +133,28 @@ class TalaveraRssParser {
             "fs talavera", "atletismo", "piragüismo", "triatlón"
         )
 
+        private val AGENDA_KEYWORDS = listOf(
+            "agenda", "programación", "programacion", "concierto", "festival",
+            "teatro palenque", "teatro victoria", "entradas", "este fin de semana",
+            "mercado medieval", "mercadillo", "visita guiada", "ruta guiada",
+            "taller", "tardeo", "música en directo", "musica en directo"
+        )
+
+        private val BLOCKED_PRESS_KEYWORDS = listOf(
+            "pleno municipal", "detenido", "detenida", "guardia civil", "policia nacional",
+            "policía nacional", "accidente", "siniestro", "suceso", "juzgado", "tribunal",
+            "condena", "mocion", "moción", "presupuestos", "licitacion", "licitación",
+            "corte de trafico", "corte de tráfico", "huelga", "movilidad y transporte urbano"
+        )
+
         private val CULTURE_KEYWORDS = listOf(
             "cultura", "teatro", "exposición", "exposicion", "museo", "agenda",
             "concierto", "música", "musica", "danza", "cerámica", "ceramica", "patrimonio"
         )
 
         private val LEISURE_KEYWORDS = listOf(
-            "gastro", "gastronomía", "gastronomia", "tapas", "restaurante", "ocio",
-            "fiestas", "feria", "mondas", "san isidro", "san mateo"
+            "gastro", "gastronomía", "gastronomia", "tapas", "tapeo", "restaurante", "ocio",
+            "fiestas", "feria", "mondas", "san isidro", "san mateo", "tardeo"
         )
 
         private val IMG_PATTERN = Pattern.compile("<img[^>]+src=[\"']([^\"']+)[\"']", Pattern.CASE_INSENSITIVE)
@@ -295,6 +362,26 @@ class TalaveraRssParser {
         return if (finalCategory == "COMARCA") "Comarca de Talavera" else "Talavera de la Reina"
     }
 
+    /**
+     * Resuelve la [ZonaGuia] exacta a partir del título, descripción o localidad detectada.
+     */
+    fun resolveZonaGuia(
+        title: String,
+        description: String,
+        location: String = ""
+    ): ZonaGuia {
+        val combined = "$title $location $description".lowercase(Locale.ROOT)
+        val normalizedCombined = normalizePlanText(combined)
+
+        // Priorizar coincidencias específicas como "via verde de la jara" antes que municipios aislados
+        for ((keyword, zona) in MUNICIPIOS_ZONA) {
+            if (combined.contains(keyword) || normalizedCombined.contains(normalizePlanText(keyword))) {
+                return zona
+            }
+        }
+        return ZonaGuia.TALAVERA_CIUDAD
+    }
+
     fun decodeHtmlEntities(input: String): String {
         var text = input
             .replace("&nbsp;", " ")
@@ -394,11 +481,15 @@ class TalaveraRssParser {
         if (SPORTS_KEYWORDS.any { fullText.contains(it) }) {
             return "DEPORTES"
         }
+        val isBlockedPress = BLOCKED_PRESS_KEYWORDS.any { fullText.contains(it) }
+        if (!isBlockedPress && AGENDA_KEYWORDS.any { fullText.contains(it) }) {
+            return "AGENDA"
+        }
+        if (!isBlockedPress && LEISURE_KEYWORDS.any { fullText.contains(it) }) {
+            return "OCIO_GASTRO"
+        }
         if (CULTURE_KEYWORDS.any { fullText.contains(it) }) {
             return "CULTURA"
-        }
-        if (LEISURE_KEYWORDS.any { fullText.contains(it) }) {
-            return "OCIO_GASTRO"
         }
 
         return "CIUDAD"

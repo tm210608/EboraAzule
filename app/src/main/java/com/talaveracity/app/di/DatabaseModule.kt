@@ -2,8 +2,9 @@ package com.talaveracity.app.di
 
 import android.content.Context
 import androidx.room.Room
-import com.talaveracity.app.data.local.TalaveraCityDatabase
 import com.talaveracity.app.data.local.EventDao
+import com.talaveracity.app.data.local.PlanDao
+import com.talaveracity.app.data.local.TalaveraCityDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,7 +23,8 @@ object DatabaseModule {
             context,
             TalaveraCityDatabase::class.java,
             "TalaveraCity_database"
-        ).fallbackToDestructiveMigration()
+        )
+            .addMigrations(TalaveraCityDatabase.MIGRATION_7_8)
             .build()
     }
 
@@ -30,8 +32,9 @@ object DatabaseModule {
     fun provideEventDao(database: TalaveraCityDatabase): EventDao {
         return database.eventDao()
     }
+
+    @Provides
+    fun providePlanDao(database: TalaveraCityDatabase): PlanDao {
+        return database.planDao()
+    }
 }
-
-
-
-

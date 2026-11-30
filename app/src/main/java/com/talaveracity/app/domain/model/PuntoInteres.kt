@@ -43,7 +43,11 @@ enum class PuntoInteres(
     val duracionRuta: String = "45 min",
     val dificultad: String = "Paseo fácil",
     val radioMetros: Double = 100.0,
-    val imageRes: Int
+    val imageRes: Int,
+    val experienceType: PlanExperienceType = PlanExperienceType.PATRIMONIO_HISTORIA,
+    val durationBucket: DurationBucket = DurationBucket.MEDIA_JORNADA,
+    val optimalMoment: PlanMomento = PlanMomento.CUALQUIER_DIA,
+    val costTag: PlanCoste = PlanCoste.GRATIS
 ) {
     // 1. Sierra de San Vicente (Naturaleza, Castillos y Miradores)
     SendaViriatoBayuela(
@@ -56,7 +60,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.SIERRA_SAN_VICENTE,
         duracionRuta = "2h 30m",
         dificultad = "Dificultad media",
-        imageRes = R.drawable.poi_castillo_bayuela
+        imageRes = R.drawable.poi_castillo_bayuela,
+        experienceType = PlanExperienceType.NATURALEZA_RUTA,
+        durationBucket = DurationBucket.MEDIA_JORNADA,
+        optimalMoment = PlanMomento.ESTE_FINDE,
+        costTag = PlanCoste.GRATIS
     ),
     PielagoSanVicente(
         id = "poi_pielago",
@@ -68,7 +76,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.SIERRA_SAN_VICENTE,
         duracionRuta = "3h 00m",
         dificultad = "Senderismo moderado",
-        imageRes = R.drawable.poi_pielago
+        imageRes = R.drawable.poi_pielago,
+        experienceType = PlanExperienceType.NATURALEZA_RUTA,
+        durationBucket = DurationBucket.DIA_COMPLETO,
+        optimalMoment = PlanMomento.ESTE_FINDE,
+        costTag = PlanCoste.GRATIS
     ),
     CumbreSanVicente(
         id = "poi_cerro_san_vicente",
@@ -80,7 +92,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.SIERRA_SAN_VICENTE,
         duracionRuta = "2h 15m",
         dificultad = "Dificultad media",
-        imageRes = R.drawable.poi_cumbre_san_vicente
+        imageRes = R.drawable.poi_cumbre_san_vicente,
+        experienceType = PlanExperienceType.NATURALEZA_RUTA,
+        durationBucket = DurationBucket.MEDIA_JORNADA,
+        optimalMoment = PlanMomento.ESTE_FINDE,
+        costTag = PlanCoste.GRATIS
     ),
     EmbalseCazalegas(
         id = "poi_cazalegas",
@@ -92,7 +108,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.SIERRA_SAN_VICENTE,
         duracionRuta = "1h 30m",
         dificultad = "Paseo llano",
-        imageRes = R.drawable.poi_cazalegas
+        imageRes = R.drawable.poi_cazalegas,
+        experienceType = PlanExperienceType.OCIO_AGUA,
+        durationBucket = DurationBucket.MEDIA_JORNADA,
+        optimalMoment = PlanMomento.ESTE_FINDE,
+        costTag = PlanCoste.GRATIS
     ),
 
     // 2. Comarca de La Jara (Vía Verde, Alfarería y Arqueología)
@@ -106,7 +126,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.LA_JARA,
         duracionRuta = "3h 30m",
         dificultad = "Cicloturismo / Senderismo",
-        imageRes = R.drawable.poi_via_verde_jara
+        imageRes = R.drawable.poi_via_verde_jara,
+        experienceType = PlanExperienceType.NATURALEZA_RUTA,
+        durationBucket = DurationBucket.DIA_COMPLETO,
+        optimalMoment = PlanMomento.ESTE_FINDE,
+        costTag = PlanCoste.GRATIS
     ),
     PuenteArzobispoCeramica(
         id = "poi_puente_arzobispo",
@@ -118,7 +142,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.LA_JARA,
         duracionRuta = "1h 30m",
         dificultad = "Ruta cultural",
-        imageRes = R.drawable.poi_puente_arzobispo
+        imageRes = R.drawable.poi_puente_arzobispo,
+        experienceType = PlanExperienceType.ARTESANIA_PUEBLOS,
+        durationBucket = DurationBucket.MEDIA_JORNADA,
+        optimalMoment = PlanMomento.CUALQUIER_DIA,
+        costTag = PlanCoste.GRATIS
     ),
     CiudadVascos(
         id = "poi_ciudad_vascos",
@@ -130,7 +158,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.LA_JARA,
         duracionRuta = "2h 00m",
         dificultad = "Senderismo arqueológico",
-        imageRes = R.drawable.poi_ciudad_vascos_real
+        imageRes = R.drawable.poi_ciudad_vascos_real,
+        experienceType = PlanExperienceType.PATRIMONIO_HISTORIA,
+        durationBucket = DurationBucket.MEDIA_JORNADA,
+        optimalMoment = PlanMomento.ESTE_FINDE,
+        costTag = PlanCoste.LOW_COST
     ),
     MicroreservaGargantaJara(
         id = "poi_rio_jara",
@@ -142,7 +174,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.LA_JARA,
         duracionRuta = "2h 00m",
         dificultad = "Senderismo suave",
-        imageRes = R.drawable.poi_garganta_jara
+        imageRes = R.drawable.poi_garganta_jara,
+        experienceType = PlanExperienceType.NATURALEZA_RUTA,
+        durationBucket = DurationBucket.MEDIA_JORNADA,
+        optimalMoment = PlanMomento.ESTE_FINDE,
+        costTag = PlanCoste.GRATIS
     ),
 
     // 3. Campana de Oropesa (Castillos Medievales, Bordados y Dehesa)
@@ -156,7 +192,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.CAMPANA_OROPESA,
         duracionRuta = "1h 45m",
         dificultad = "Visita patrimonial",
-        imageRes = R.drawable.poi_castillo_oropesa
+        imageRes = R.drawable.poi_castillo_oropesa,
+        experienceType = PlanExperienceType.PATRIMONIO_HISTORIA,
+        durationBucket = DurationBucket.MEDIA_JORNADA,
+        optimalMoment = PlanMomento.ESTE_FINDE,
+        costTag = PlanCoste.LOW_COST
     ),
     LagarteraBordados(
         id = "poi_lagartera",
@@ -168,7 +208,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.CAMPANA_OROPESA,
         duracionRuta = "1h 15m",
         dificultad = "Ruta cultural",
-        imageRes = R.drawable.poi_lagartera_bordados
+        imageRes = R.drawable.poi_lagartera_bordados,
+        experienceType = PlanExperienceType.ARTESANIA_PUEBLOS,
+        durationBucket = DurationBucket.MEDIA_JORNADA,
+        optimalMoment = PlanMomento.CUALQUIER_DIA,
+        costTag = PlanCoste.LOW_COST
     ),
     DehesaOropesa(
         id = "poi_dehesa_oropesa",
@@ -180,7 +224,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.CAMPANA_OROPESA,
         duracionRuta = "2h 15m",
         dificultad = "Paseo natural",
-        imageRes = R.drawable.poi_dehesa_oropesa
+        imageRes = R.drawable.poi_dehesa_oropesa,
+        experienceType = PlanExperienceType.NATURALEZA_RUTA,
+        durationBucket = DurationBucket.MEDIA_JORNADA,
+        optimalMoment = PlanMomento.ESTE_FINDE,
+        costTag = PlanCoste.GRATIS
     ),
 
     // 4. Talavera de la Reina Ciudad (Patrimonio, Cerámica UNESCO y Ribera del Tajo)
@@ -194,7 +242,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "40 min",
         dificultad = "Paseo urbano",
-        imageRes = R.drawable.poi_puente_hierro
+        imageRes = R.drawable.poi_puente_hierro,
+        experienceType = PlanExperienceType.PATRIMONIO_HISTORIA,
+        durationBucket = DurationBucket.CORTA,
+        optimalMoment = PlanMomento.HOY,
+        costTag = PlanCoste.GRATIS
     ),
     CeramicaAzul(
         id = "poi_museo",
@@ -206,7 +258,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "1h 15m",
         dificultad = "Visita interior",
-        imageRes = R.drawable.poi_museo_ruiz_luna
+        imageRes = R.drawable.poi_museo_ruiz_luna,
+        experienceType = PlanExperienceType.CULTURA_CERAMICA,
+        durationBucket = DurationBucket.MEDIA_JORNADA,
+        optimalMoment = PlanMomento.CUALQUIER_DIA,
+        costTag = PlanCoste.LOW_COST
     ),
     Basilica(
         id = "poi_basilica",
@@ -218,7 +274,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "50 min",
         dificultad = "Paseo en jardines",
-        imageRes = R.drawable.poi_basilica_prado
+        imageRes = R.drawable.poi_basilica_prado,
+        experienceType = PlanExperienceType.CULTURA_CERAMICA,
+        durationBucket = DurationBucket.CORTA,
+        optimalMoment = PlanMomento.CUALQUIER_DIA,
+        costTag = PlanCoste.GRATIS
     ),
     TorreAlbarrana(
         id = "poi_torres",
@@ -230,7 +290,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "45 min",
         dificultad = "Paseo histórico",
-        imageRes = R.drawable.poi_torres_albarranas
+        imageRes = R.drawable.poi_torres_albarranas,
+        experienceType = PlanExperienceType.PATRIMONIO_HISTORIA,
+        durationBucket = DurationBucket.CORTA,
+        optimalMoment = PlanMomento.ESTA_NOCHE,
+        costTag = PlanCoste.GRATIS
     ),
     PlazaPan(
         id = "poi_plaza",
@@ -242,7 +306,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "40 min",
         dificultad = "Paseo urbano",
-        imageRes = R.drawable.poi_plaza_del_pan
+        imageRes = R.drawable.poi_plaza_del_pan,
+        experienceType = PlanExperienceType.PATRIMONIO_HISTORIA,
+        durationBucket = DurationBucket.CORTA,
+        optimalMoment = PlanMomento.HOY,
+        costTag = PlanCoste.GRATIS
     ),
     MuralesCeramicos(
         id = "poi_murales",
@@ -254,7 +322,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "1h 30m",
         dificultad = "Paseo urbano llano",
-        imageRes = R.drawable.poi_murales_ceramicos
+        imageRes = R.drawable.poi_murales_ceramicos,
+        experienceType = PlanExperienceType.CULTURA_CERAMICA,
+        durationBucket = DurationBucket.MEDIA_JORNADA,
+        optimalMoment = PlanMomento.HOY,
+        costTag = PlanCoste.GRATIS
     ),
     PuenteReinaSofia(
         id = "poi_puente_hierro",
@@ -266,7 +338,11 @@ enum class PuntoInteres(
         zona = ZonaGuia.TALAVERA_CIUDAD,
         duracionRuta = "1h 00m",
         dificultad = "Paseo fluvial",
-        imageRes = R.drawable.poi_puente_hierro
+        imageRes = R.drawable.poi_puente_hierro,
+        experienceType = PlanExperienceType.OCIO_AGUA,
+        durationBucket = DurationBucket.CORTA,
+        optimalMoment = PlanMomento.HOY,
+        costTag = PlanCoste.GRATIS
     );
 
     companion object {

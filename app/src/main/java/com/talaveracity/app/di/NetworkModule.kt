@@ -1,10 +1,16 @@
 package com.talaveracity.app.di
 
+import android.content.Context
+import android.content.pm.ApplicationInfo
 import com.talaveracity.app.data.remote.CulturalApiService
 import com.talaveracity.app.data.remote.GoogleFormsFeedbackApi
+import com.talaveracity.app.data.remote.OpenMeteoApiService
+import com.talaveracity.app.data.remote.StaticPlansApiService
+import com.talaveracity.app.data.remote.StaticPlansConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -12,6 +18,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
 @Module
@@ -27,11 +34,20 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
+    fun provideOkHttpClient(@ApplicationContext context: Context): OkHttpClient {
+        val isDebuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        val loggingInterceptor = HttpLoggingInterceptor().apply {
+            level = if (isDebuggable) {
+                HttpLoggingInterceptor.Level.BASIC
+            } else {
+                HttpLoggingInterceptor.Level.NONE
+            }
+        }
         return OkHttpClient.Builder()
-            .addInterceptor(HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BODY
-            })
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .readTimeout(8, TimeUnit.SECONDS)
+            .writeTimeout(8, TimeUnit.SECONDS)
+            .addInterceptor(loggingInterceptor)
             .build()
     }
 
@@ -54,6 +70,30 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    fun provideStaticPlansApiService(retrofit: Retrofit): StaticPlansApiService {
+        return retrofit.create(StaticPlansApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideStaticPlansConfig(): StaticPlansConfig {
+        return StaticPlansConfig(url = StaticPlansApiService.STATIC_PLANS_URL)
+    }
+
+    @Provides
+    @Singleton
+    fun provideOpenMeteoApiService(okHttpClient: OkHttpClient, json: Json): OpenMeteoApiService {
+        val contentType = "application/json".toMediaType()
+        return Retrofit.Builder()
+            .baseUrl(OpenMeteoApiService.BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(json.asConverterFactory(contentType))
+            .build()
+            .create(OpenMeteoApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
     fun provideGoogleFormsFeedbackApi(okHttpClient: OkHttpClient): GoogleFormsFeedbackApi {
         return Retrofit.Builder()
             .baseUrl("https://docs.google.com/")
@@ -62,7 +102,3 @@ object NetworkModule {
             .create(GoogleFormsFeedbackApi::class.java)
     }
 }
-
-
-
-

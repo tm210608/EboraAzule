@@ -1,8 +1,8 @@
 package com.talaveracity.app.domain.model
 
 enum class FeedbackCategory(val label: String) {
+    PROPONER_PLAN("Proponer plan o evento"),
     SUGERIR_RUTA("Sugerir ruta o pueblo"),
-    PROPONER_EVENTO("Proponer evento"),
     DATO_DESACTUALIZADO("Dato desactualizado"),
     ERROR_MEJORA("Error o mejora")
 }

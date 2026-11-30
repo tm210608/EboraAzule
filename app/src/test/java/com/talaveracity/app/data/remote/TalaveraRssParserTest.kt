@@ -1,6 +1,9 @@
 package com.talaveracity.app.data.remote
 
+import com.talaveracity.app.domain.model.CulturalEvent
+import com.talaveracity.app.domain.model.ZonaGuia
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.ByteArrayInputStream
@@ -142,5 +145,65 @@ class TalaveraRssParserTest {
         val (friendlyEmpty, timestampEmpty) = parser.parseDate("")
         assertEquals("Hoy", friendlyEmpty)
         assertTrue(Math.abs(System.currentTimeMillis() - timestampEmpty) < 5000L)
+    }
+
+    @Test
+    fun `classifyCategory y isActionableLeisurePlan separan agenda y ocio de prensa general o sucesos`() {
+        val concertCategory = parser.classifyCategory(
+            title = "Concierto gratuito en el Teatro Palenque este fin de semana",
+            description = "Entrada libre hasta completar aforo para disfrutar de música en directo.",
+            categories = listOf("Cultura"),
+            defaultCategory = "CIUDAD"
+        )
+        assertEquals("AGENDA", concertCategory)
+
+        val pressCategory = parser.classifyCategory(
+            title = "El pleno municipal aprueba los presupuestos y debate sobre obras",
+            description = "Sesión ordinaria del Ayuntamiento de Talavera.",
+            categories = listOf("Ciudad"),
+            defaultCategory = "CIUDAD"
+        )
+        assertEquals("CIUDAD", pressCategory)
+
+        val leisureEvent = CulturalEvent(
+            id = "e1",
+            title = "Ruta de tapas y tardeo en Talavera",
+            date = "Hoy",
+            location = "Talavera",
+            imageUrl = "",
+            description = "Este fin de semana habrá tapas y música.",
+            categoryTag = "OCIO_GASTRO"
+        )
+        val crimeNews = CulturalEvent(
+            id = "e2",
+            title = "Detenido tras un accidente en la Ronda",
+            date = "Hoy",
+            location = "Talavera",
+            imageUrl = "",
+            description = "Intervención de la Policía Nacional.",
+            categoryTag = "CULTURA"
+        )
+        assertTrue(leisureEvent.isActionableLeisurePlan())
+        assertFalse(crimeNews.isActionableLeisurePlan())
+    }
+
+    @Test
+    fun `resolveZonaGuia asigna exactamente cada comarca segun el municipio detectado`() {
+        assertEquals(
+            ZonaGuia.SIERRA_SAN_VICENTE,
+            parser.resolveZonaGuia("Senderismo por El Real de San Vicente", "")
+        )
+        assertEquals(
+            ZonaGuia.LA_JARA,
+            parser.resolveZonaGuia("Cicloturismo en la Vía Verde de la Jara", "")
+        )
+        assertEquals(
+            ZonaGuia.CAMPANA_OROPESA,
+            parser.resolveZonaGuia("Feria artesanal en Lagartera y Oropesa", "")
+        )
+        assertEquals(
+            ZonaGuia.TALAVERA_CIUDAD,
+            parser.resolveZonaGuia("Exposición en el Museo Ruiz de Luna", "")
+        )
     }
 }

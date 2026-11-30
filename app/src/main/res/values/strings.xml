@@ -1,49 +1,134 @@
 <resources>
-    <string name="app_name">TalaGo</string>
-    <string name="brand_name">TalaGo</string>
-    <string name="city_name">Talavera y su Comarca</string>
+    <!-- Marca Oficial Tuverá -->
+    <string name="app_name">Tuverá</string>
+    <string name="brand_name">Tuverá</string>
+    <string name="brand_tagline">Planes en Talavera y comarca que no fallan.</string>
+    <string name="city_name">Talavera y comarca</string>
 
-    <!-- Saludos y Bienvenida Bento M3 Expressive -->
-    <string name="greeting_morning">¡Buenos días!</string>
-    <string name="greeting_afternoon">¡Buenas tardes!</string>
-    <string name="greeting_night">¡Buenas noches!</string>
-    <string name="welcome_headline">Tu pulso diario de Talavera y Comarca</string>
-    <string name="welcome_subtitle">Actualidad local al día, mapa comarcal con audio-guías y lectura sin cobertura en una app ligera.</string>
-    <string name="bento_news_title">Prensa diaria unificada</string>
-    <string name="bento_news_desc">La Voz del Tajo, LOVE Talavera y Cover Talavera en un solo vistazo limpio.</string>
-    <string name="bento_map_title">Mapa y Comarca</string>
-    <string name="bento_map_desc">Ciudad, Sierra de San Vicente, La Jara y audio-guías.</string>
-    <string name="bento_offline_title">Lectura sin cobertura</string>
-    <string name="bento_offline_desc">Guarda noticias y agenda para consultar offline.</string>
-    <string name="btn_start_now">Empezar ahora</string>
-    <string name="btn_explore_map">Explorar el Mapa</string>
+    <!-- Saludos y Bienvenida Exprés -->
+    <string name="greeting_morning">¿Qué hacemos hoy en Talavera?</string>
+    <string name="greeting_afternoon">Planes para esta tarde</string>
+    <string name="greeting_night">Lo que queda de hoy</string>
+    <string name="greeting_weekend">Finde en marcha por Talavera</string>
+    <string name="welcome_headline">Planes en Talavera y comarca, sin rollos</string>
+    <string name="welcome_subtitle">Elige qué te mueve para afinar tu portada. Sin registro: todo se guarda solo en tu móvil.</string>
+    <string name="welcome_interests_question">¿Qué te suele apetecer?</string>
+    <string name="welcome_zone_question">¿Por dónde te mueves más?</string>
+    <string name="welcome_zone_city">Talavera Ciudad</string>
+    <string name="welcome_zone_comarca">Comarca</string>
+    <string name="welcome_zone_both">Las dos</string>
+    <string name="welcome_cta_primary">Entrar a los planes</string>
+    <string name="welcome_cta_skip">Saltar e ir directo a Hoy</string>
+    <string name="bento_news_title">Prensa local de apoyo</string>
+    <string name="bento_news_desc">La Voz del Tajo, LOVE Talavera y Cover Talavera, sin banners ni rodeos.</string>
+    <string name="bento_map_title">Explorar ciudad y comarca</string>
+    <string name="bento_map_desc">Talavera, Sierra de San Vicente, La Jara y Campana de Oropesa.</string>
+    <string name="bento_offline_title">Planes sin cobertura</string>
+    <string name="bento_offline_desc">Guarda tus planes y rutas para tenerlos a mano incluso en la sierra.</string>
+    <string name="btn_start_now">Entrar a los planes</string>
+    <string name="btn_explore_map">Explorar comarca</string>
 
-    <!-- Access Screen -->
-    <string name="access_title">Explora tu Entorno</string>
-    <string name="access_desc">Para mostrarte los eventos culturales y el patrimonio que te rodea en Talavera, necesitamos conocer tu ubicación.</string>
-    <string name="btn_allow_location">Activar Ubicación</string>
-    <string name="btn_skip_location">Ver eventos sin ubicación</string>
+    <!-- TopBar y Navegación (4 pestañas) -->
+    <string name="nav_hoy">Hoy</string>
+    <string name="nav_explorar">Explorar</string>
+    <string name="nav_actualidad">Actualidad y Servicios</string>
+    <string name="nav_mis_planes">Mis Planes</string>
+    <string name="nav_home">Hoy</string>
+    <string name="nav_map">Explorar</string>
+    <string name="topbar_subtitle_default">TALAVERA Y COMARCA</string>
+    <string name="topbar_search_desc">Buscar planes o pueblos</string>
+    <string name="topbar_theme_to_dark_desc">Cambiar a modo oscuro</string>
+    <string name="topbar_theme_to_light_desc">Cambiar a modo claro</string>
+    <string name="topbar_inbox_desc">Buzón Local: proponer un plan</string>
+    <string name="topbar_offline_badge">OFFLINE</string>
 
-    <!-- Cultural Events -->
-    <string name="nav_home">Inicio</string>
-    <string name="nav_map">Mapa</string>
-    <string name="section_news">Actualidad Municipal</string>
-    <string name="section_experiences">Experiencias Únicas</string>
-    <string name="btn_read_more">Leer noticia</string>
-    <string name="btn_explore_more">Explorar</string>
+    <!-- Home "¿Qué hago hoy?" -->
+    <string name="home_subtitle_morning">Planes a mano por la ciudad y escapadas cerca por si te da el aire.</string>
+    <string name="home_subtitle_afternoon">Tardeo, cultura y rutas cortas sin complicarte.</string>
+    <string name="home_subtitle_night">Conciertos, tapeo y planes abiertos ahora mismo.</string>
+    <string name="home_subtitle_weekend">Música, buen tapeo y escapadas a menos de media hora.</string>
+    <string name="moment_hoy">Hoy</string>
+    <string name="moment_esta_noche">Esta noche</string>
+    <string name="moment_este_finde">Este finde</string>
+    <string name="moment_cualquier_dia">Cualquier día</string>
+    <string name="vibe_todo">Todo</string>
+    <string name="vibe_gratis">Gratis</string>
+    <string name="vibe_colegas">Con colegas</string>
+    <string name="vibe_aire_libre">Aire libre</string>
+    <string name="vibe_tapeo">Tapeo y gastro</string>
+    <string name="vibe_cultura">Cultura y música</string>
+    <string name="vibe_escapada">Escapada comarca</string>
+    <string name="btn_surprise_me">Sorpréndeme</string>
+    <string name="surprise_header">Hoy toca esto</string>
+    <string name="surprise_subtitle">Si no te convence, tira otra vez.</string>
+    <string name="surprise_another">Otro plan</string>
+    <string name="home_press_title">Lo que suena hoy en prensa local</string>
+    <string name="home_press_subtitle">La Voz del Tajo, LOVE Talavera y Cover Talavera, sin banners ni rodeos.</string>
+    <string name="home_press_cta">Ver toda la actualidad</string>
 
-    <!-- Exploration Map -->
-    <string name="map_title">Mapa del Patrimonio</string>
-    <string name="btn_directions">Cómo llegar</string>
-    <string name="poi_type">Patrimonio Histórico</string>
+    <!-- Detalle de Plan / Noticias / Rutas -->
+    <string name="section_news">Prensa local (últimos 15 días)</string>
+    <string name="section_experiences">Escapadas y rutas</string>
+    <string name="btn_read_more">Leer en modo limpio</string>
+    <string name="btn_explore_more">Ver plan</string>
+    <string name="btn_save">Guardar</string>
+    <string name="btn_saved">Guardado</string>
+    <string name="btn_directions">Cómo llegar en Mapas</string>
+    <string name="btn_remind_me">Recordármelo hoy</string>
+    <string name="btn_reminder_set">Recordatorio puesto</string>
+    <string name="btn_audio_guide">Escuchar audio-guía</string>
+    <string name="btn_share">Compartir plan</string>
+    <string name="share_plan_template">Oye, ¿nos apuntamos a esto? 👉 %1$s (%2$s). Visto en Tuverá.</string>
+    <string name="share_footer">Visto en Tuverá.</string>
+
+    <!-- Explorar y Ubicación -->
+    <string name="map_title">Explorar Talavera y comarca</string>
+    <string name="poi_type">Enclave y ruta</string>
     <string name="osm_attribution">© OpenStreetMap colaboradores</string>
+    <string name="access_title">Activa tu ubicación</string>
+    <string name="access_desc">Sin acceso a tu ubicación. Puedes explorar el mapa y todas las rutas igualmente.</string>
+    <string name="btn_allow_location">Activar ubicación</string>
+    <string name="btn_skip_location">Seguir sin ubicación</string>
 
-    <!-- Notifications & Share -->
-    <string name="btn_share">Compartir</string>
-    <string name="btn_remind_me">Recordarme</string>
-    <string name="share_footer">Compartido desde TalaGo</string>
-    <string name="notification_title">Recordatorio de Evento</string>
-    <string name="notification_desc">¡No te pierdas este evento hoy!</string>
-    <string name="perm_notif_title">Permiso de Notificación</string>
-    <string name="perm_notif_desc">Necesitamos permiso para enviarte recordatorios de tus eventos favoritos.</string>
+    <!-- Actualidad, Servicios y Buzón Local -->
+    <string name="utilities_title">Utilidades Talavera</string>
+    <string name="utility_pharmacy">Farmacias 24h</string>
+    <string name="utility_bus">Buses y Búho</string>
+    <string name="utility_agenda">Agenda Municipal</string>
+    <string name="utility_inbox">Buzón Local: Propón un plan</string>
+    <string name="inbox_card_title">¿Falta algún planazo o garito?</string>
+    <string name="inbox_card_subtitle">Cuéntanoslo en 30 segundos y lo sumamos al radar de Tuverá.</string>
+    <string name="inbox_card_cta">Proponer plan</string>
+    <string name="inbox_submitted_msg">Gracias. Revisamos tu propuesta para las próximas actualizaciones.</string>
+
+    <!-- Mis Planes Offline y Estados Vacíos / Error -->
+    <string name="saved_offline_badge">OFFLINE OK</string>
+    <string name="saved_tab_todo">Para hacer</string>
+    <string name="saved_tab_routes">Rutas</string>
+    <string name="saved_tab_readings">Lecturas</string>
+    <string name="snackbar_plan_saved">Plan guardado. Lo tendrás listo incluso sin cobertura en la sierra.</string>
+    <string name="snackbar_plan_removed">Quitado de Mis Planes.</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="empty_home_title">Cero planes con esa combinación.</string>
+    <string name="empty_home_body">Has afinado demasiado. Prueba a abrir el radio a la comarca o quita algún filtro.</string>
+    <string name="empty_home_cta">Ver todo lo de hoy</string>
+    <string name="empty_search_title">Nada por aquí con \"%1$s\".</string>
+    <string name="empty_search_body">Prueba con otro barrio, un pueblo de la comarca o una palabra más corta.</string>
+    <string name="empty_search_cta">Limpiar búsqueda</string>
+    <string name="empty_saved_title">Todavía no has guardado nada.</string>
+    <string name="empty_saved_body">Guarda los planes que te llamen para tenerlos a mano aunque te quedes sin datos.</string>
+    <string name="empty_saved_cta">Explorar planes de hoy</string>
+    <string name="offline_banner_title">Sin cobertura ahora mismo.</string>
+    <string name="offline_banner_body">Te enseñamos los últimos planes, rutas y noticias guardados en tu móvil.</string>
+    <string name="btn_retry">Reintentar</string>
+
+    <!-- Recordatorios y Notificaciones -->
+    <string name="notification_title">En un rato tienes plan</string>
+    <string name="notification_desc">Tu plan guardado empieza pronto en Talavera o comarca.</string>
+    <string name="notification_weekend_title">Finde a la vista en Talavera</string>
+    <string name="notification_weekend_body">Música en directo, tapeo y buen plan para subir a San Vicente o la Jara. Tienes novedades listas.</string>
+    <string name="perm_notif_title">¿Te avisamos antes de tus planes?</string>
+    <string name="perm_notif_desc">Solo para recordarte los planes que tú guardes. Cero spam.</string>
+    <string name="btn_allow_notif">Activar avisos</string>
+    <string name="btn_later_notif">Ahora no</string>
 </resources>

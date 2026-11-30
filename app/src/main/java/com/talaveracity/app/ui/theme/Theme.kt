@@ -9,12 +9,16 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val LightColorScheme = lightColorScheme(
+private val TuveraLightColorScheme = lightColorScheme(
     primary = PrimaryLight,
     onPrimary = OnPrimaryLight,
     primaryContainer = PrimaryContainerLight,
@@ -27,6 +31,10 @@ private val LightColorScheme = lightColorScheme(
     onTertiary = OnTertiaryLight,
     tertiaryContainer = TertiaryContainerLight,
     onTertiaryContainer = OnTertiaryContainerLight,
+    error = ErrorLight,
+    onError = OnErrorLight,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = OnErrorContainerLight,
     background = BackgroundLight,
     onBackground = OnBackgroundLight,
     surface = SurfaceLight,
@@ -42,7 +50,7 @@ private val LightColorScheme = lightColorScheme(
     outlineVariant = OutlineVariantLight
 )
 
-private val DarkColorScheme = darkColorScheme(
+private val TuveraDarkColorScheme = darkColorScheme(
     primary = PrimaryDark,
     onPrimary = OnPrimaryDark,
     primaryContainer = PrimaryContainerDark,
@@ -55,6 +63,10 @@ private val DarkColorScheme = darkColorScheme(
     onTertiary = OnTertiaryDark,
     tertiaryContainer = TertiaryContainerDark,
     onTertiaryContainer = OnTertiaryContainerDark,
+    error = ErrorDark,
+    onError = OnErrorDark,
+    errorContainer = ErrorContainerDark,
+    onErrorContainer = OnErrorContainerDark,
     background = BackgroundDark,
     onBackground = OnBackgroundDark,
     surface = SurfaceDark,
@@ -70,10 +82,28 @@ private val DarkColorScheme = darkColorScheme(
     outlineVariant = OutlineVariantDark
 )
 
+/**
+ * Tokens semánticos extendidos del sistema visual Cobalto Fanzine.
+ */
+@Immutable
+data class TuveraExtraColors(
+    val stampYellow: Color = AmarilloEsmalte,
+    val onStampYellow: Color = OnAmarilloEsmalte,
+    val cardSurface: Color = SurfaceContainerLowestLight,
+    val floatingNavContainer: Color = TintaManganeso,
+    val onFloatingNavContainer: Color = PapelPiedra,
+    val isDark: Boolean = false
+)
+
+val LocalTuveraColors = staticCompositionLocalOf { TuveraExtraColors() }
+
+/**
+ * Tema oficial de Tuverá basado en el sistema visual "Cobalto Fanzine".
+ * Mantiene `dynamicColor = false` por defecto para preservar la identidad cromática.
+ */
 @Composable
-fun TalaveraCityTheme(
+fun TuveraTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // En TalaveraCity la identidad de color 'Cobalto & Tajo' se mantiene por defecto (dynamicColor = false)
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -82,24 +112,84 @@ fun TalaveraCityTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        darkTheme -> TuveraDarkColorScheme
+        else -> TuveraLightColorScheme
+    }
+
+    val extraColors = if (darkTheme) {
+        TuveraExtraColors(
+            stampYellow = AmarilloEsmalte,
+            onStampYellow = OnAmarilloEsmalte,
+            cardSurface = SurfaceContainerLowDark,
+            floatingNavContainer = AzulejoGrafito,
+            onFloatingNavContainer = PapelPiedra,
+            isDark = true
+        )
+    } else {
+        TuveraExtraColors(
+            stampYellow = AmarilloEsmalte,
+            onStampYellow = OnAmarilloEsmalte,
+            cardSurface = SurfaceContainerLowestLight,
+            floatingNavContainer = TintaManganeso,
+            onFloatingNavContainer = PapelPiedra,
+            isDark = false
+        )
     }
 
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val window = (view.context as Activity).window
-            val insetsController = WindowCompat.getInsetsController(window, view)
-            insetsController.isAppearanceLightStatusBars = !darkTheme
-            insetsController.isAppearanceLightNavigationBars = !darkTheme
+            val window = (view.context as? Activity)?.window
+            if (window != null) {
+                val insetsController = WindowCompat.getInsetsController(window, view)
+                insetsController.isAppearanceLightStatusBars = !darkTheme
+                insetsController.isAppearanceLightNavigationBars = !darkTheme
+            }
         }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        shapes = TalaveraCityShapes,
-        typography = Typography,
+    CompositionLocalProvider(LocalTuveraColors provides extraColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            shapes = TuveraShapes,
+            typography = TuveraTypography,
+            content = content
+        )
+    }
+}
+
+/**
+ * Alias semántico del sistema de diseño "Cobalto Fanzine".
+ */
+@Composable
+fun CobaltoFanzineTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = false,
+    content: @Composable () -> Unit
+) {
+    TuveraTheme(
+        darkTheme = darkTheme,
+        dynamicColor = dynamicColor,
+        content = content
+    )
+}
+
+/**
+ * Alias de compatibilidad temporal hasta migrar las pantallas en Etapa C.
+ */
+@Deprecated(
+    message = "Usa TuveraTheme",
+    replaceWith = ReplaceWith("TuveraTheme(darkTheme = darkTheme, dynamicColor = dynamicColor, content = content)")
+)
+@Composable
+fun TalaveraCityTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = false,
+    content: @Composable () -> Unit
+) {
+    TuveraTheme(
+        darkTheme = darkTheme,
+        dynamicColor = dynamicColor,
         content = content
     )
 }

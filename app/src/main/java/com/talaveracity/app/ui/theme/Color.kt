@@ -3,89 +3,182 @@ package com.talaveracity.app.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Paleta de Colores de Talavera de la Reina — Sistema M3 Expressive "Neo-Cerámica Juvenil".
- * Identidad tradicional: Azul Cobalto Eléctrico (#0052CC) y Blanco Vidriado Cerámico (#F7F9FC).
- * 100% libre de tonalidades verde lima o verde oliva discordantes.
+ * Paleta oficial del sistema de diseño "Cobalto Fanzine" (Dirección 2) para Tuverá.
+ * Fanzine cultural urbano + cerámica talaverana contemporánea (18-35 años).
  */
 
-// Esquema Light Talavera Cerámica (Azul Cobalto & Blanco Vidriado)
-val PrimaryLight = Color(0xFF0052CC)                 // Azul Cobalto Eléctrico Talavera
-val OnPrimaryLight = Color(0xFFFFFFFF)               // Blanco puro
-val PrimaryContainerLight = Color(0xFFDCE8FF)        // Tinte azul cerámico suave
-val OnPrimaryContainerLight = Color(0xFF001B44)      // Azul cobalto noche
+// --- Tokens de Marca y Acentos Gráficos Cobalto Fanzine ---
+val CobaltoUltramar = Color(0xFF163CE0)
+val CobaltoElectricoNocturno = Color(0xFF7CA1FF)
+val AmarilloEsmalte = Color(0xFFFACC15)
+val OnAmarilloEsmalte = Color(0xFF141414)
+val TintaManganeso = Color(0xFF141414)
+val PapelPiedra = Color(0xFFF4F1EA)
+val BlancoCartel = Color(0xFFFFFFFF)
+val AsfaltoManganeso = Color(0xFF101014)
+val AzulejoGrafito = Color(0xFF2A2A37)
+val VerdeCobreFanzine = Color(0xFF0F766E)
+val VerdeCobreVivo = Color(0xFF34D399)
 
-val SecondaryLight = Color(0xFF006399)               // Azul Tajo
-val OnSecondaryLight = Color(0xFFFFFFFF)
-val SecondaryContainerLight = Color(0xFFE8F1FD)      // Azul hielo cerámico
-val OnSecondaryContainerLight = Color(0xFF001E30)
+// --- Modo Claro: Papel Piedra & Junta Manganeso ---
+val PrimaryLight = CobaltoUltramar
+val OnPrimaryLight = Color(0xFFFFFFFF)
+val PrimaryContainerLight = Color(0xFFDBE4FF)
+val OnPrimaryContainerLight = Color(0xFF071654)
 
-val TertiaryLight = Color(0xFFB06000)                // Amarillo Alfarero Dorado tradicional
+val SecondaryLight = TintaManganeso
+val OnSecondaryLight = PapelPiedra
+val SecondaryContainerLight = Color(0xFFE4DDD0)
+val OnSecondaryContainerLight = TintaManganeso
+
+val TertiaryLight = VerdeCobreFanzine
 val OnTertiaryLight = Color(0xFFFFFFFF)
-val TertiaryContainerLight = Color(0xFFFFECCF)       // Ocre cerámico suave
-val OnTertiaryContainerLight = Color(0xFF2E1500)
+val TertiaryContainerLight = Color(0xFFCCFBF1)
+val OnTertiaryContainerLight = Color(0xFF042F2E)
 
-// Fondos y Superficies 100% LIBRES de verde lima
-val BackgroundLight = Color(0xFFF7F9FC)             // Blanco Cerámico Porcelana (puro, fresco)
-val OnBackgroundLight = Color(0xFF141B24)           // Negro Manganeso Carbón
-val SurfaceLight = Color(0xFFF7F9FC)                // Blanco Cerámico
-val OnSurfaceLight = Color(0xFF141B24)
-val SurfaceVariantLight = Color(0xFFE2E8F0)         // Gris cerámico neutro
-val OnSurfaceVariantLight = Color(0xFF424B57)
+val ErrorLight = Color(0xFFB91C1C)
+val OnErrorLight = Color(0xFFFFFFFF)
+val ErrorContainerLight = Color(0xFFFEE2E2)
+val OnErrorContainerLight = Color(0xFF450A0A)
 
-val SurfaceContainerLowestLight = Color(0xFFFFFFFF) // Blanco puro vidriado para tarjetas
-val SurfaceContainerLowLight = Color(0xFFF0F4F9)    // Superficie suave elevada
-val SurfaceContainerLight = Color(0xFFEAEFF5)
-val SurfaceContainerHighLight = Color(0xFFE4E9F0)
-val SurfaceContainerHighestLight = Color(0xFFDEE4EB)
-val OutlineLight = Color(0xFF737D8C)
-val OutlineVariantLight = Color(0xFFD0D7E2)
+val BackgroundLight = PapelPiedra
+val OnBackgroundLight = TintaManganeso
+val SurfaceLight = PapelPiedra
+val OnSurfaceLight = TintaManganeso
+val SurfaceVariantLight = Color(0xFFE4DDD0)
+val OnSurfaceVariantLight = Color(0xFF4B4740)
 
-// Esquema Dark Talavera Cerámica (Noche en el Tajo & Reflejos Cobalto)
-val PrimaryDark = Color(0xFF82B1FF)                  // Cobalto Eléctrico Luminoso
-val OnPrimaryDark = Color(0xFF002B66)
-val PrimaryContainerDark = Color(0xFF003E99)
-val OnPrimaryContainerDark = Color(0xFFDCE8FF)
+val SurfaceContainerLowestLight = BlancoCartel
+val SurfaceContainerLowLight = Color(0xFFECE7DC)
+val SurfaceContainerLight = Color(0xFFE4DDD0)
+val SurfaceContainerHighLight = Color(0xFFDDD5C6)
+val SurfaceContainerHighestLight = Color(0xFFD5CCBC)
+val OutlineLight = TintaManganeso
+val OutlineVariantLight = Color(0xFFC9C0B0)
 
-val SecondaryDark = Color(0xFF76C4FF)
-val OnSecondaryDark = Color(0xFF003450)
-val SecondaryContainerDark = Color(0xFF004B72)
-val OnSecondaryContainerDark = Color(0xFFC7E7FF)
+// --- Modo Oscuro: Asfalto Nocturno & Cobalto Eléctrico ---
+val PrimaryDark = CobaltoElectricoNocturno
+val OnPrimaryDark = Color(0xFF081952)
+val PrimaryContainerDark = Color(0xFF10286E)
+val OnPrimaryContainerDark = Color(0xFFDBE4FF)
 
-val TertiaryDark = Color(0xFFFFB74D)                 // Amarillo Alfarero Cálido
-val OnTertiaryDark = Color(0xFF482900)
-val TertiaryContainerDark = Color(0xFF673C00)
-val OnTertiaryContainerDark = Color(0xFFFFDDB3)
+val SecondaryDark = AmarilloEsmalte
+val OnSecondaryDark = TintaManganeso
+val SecondaryContainerDark = AzulejoGrafito
+val OnSecondaryContainerDark = PapelPiedra
 
-val BackgroundDark = Color(0xFF0B121E)              // Azul Noche Índigo Profundo
-val OnBackgroundDark = Color(0xFFE2E8F0)
-val SurfaceDark = Color(0xFF0B121E)
-val OnSurfaceDark = Color(0xFFE2E8F0)
-val SurfaceVariantDark = Color(0xFF1B2433)
-val OnSurfaceVariantDark = Color(0xFF9DA8B9)
+val TertiaryDark = VerdeCobreVivo
+val OnTertiaryDark = Color(0xFF03261B)
+val TertiaryContainerDark = Color(0xFF0C3B2E)
+val OnTertiaryContainerDark = Color(0xFFCCFBF1)
 
-val SurfaceContainerLowestDark = Color(0xFF060B13)
-val SurfaceContainerLowDark = Color(0xFF101928)
-val SurfaceContainerDark = Color(0xFF152032)
-val SurfaceContainerHighDark = Color(0xFF1B283D)
-val SurfaceContainerHighestDark = Color(0xFF223149)
-val OutlineDark = Color(0xFF566275)
-val OutlineVariantDark = Color(0xFF283548)
+val ErrorDark = Color(0xFFF87171)
+val OnErrorDark = Color(0xFF450A0A)
+val ErrorContainerDark = Color(0xFF7F1D1D)
+val OnErrorContainerDark = Color(0xFFFEE2E2)
 
-// Tokens Semánticos y Compatibilidad de Identidad Talavera
-val CobaltoElectrico = Color(0xFF0052CC)
-val CobaltoElectricoDark = Color(0xFF82B1FF)
-val AmarilloAlfarero = Color(0xFFB06000)
-val AmarilloAlfareroDark = Color(0xFFFFB74D)
+val BackgroundDark = AsfaltoManganeso
+val OnBackgroundDark = PapelPiedra
+val SurfaceDark = AsfaltoManganeso
+val OnSurfaceDark = PapelPiedra
+val SurfaceVariantDark = Color(0xFF20202A)
+val OnSurfaceVariantDark = Color(0xFFB3AEA5)
+
+val SurfaceContainerLowestDark = Color(0xFF09090C)
+val SurfaceContainerLowDark = Color(0xFF18181F)
+val SurfaceContainerDark = Color(0xFF20202A)
+val SurfaceContainerHighDark = AzulejoGrafito
+val SurfaceContainerHighestDark = Color(0xFF343444)
+val OutlineDark = Color(0xFF4A4A5E)
+val OutlineVariantDark = Color(0xFF343444)
+
+// --- Aliases de compatibilidad temporal (Etapa B -> Etapa C) ---
+@Deprecated(
+    message = "Usa CobaltoUltramar o MaterialTheme.colorScheme.primary",
+    replaceWith = ReplaceWith("CobaltoUltramar")
+)
+val CobaltoElectrico = CobaltoUltramar
+
+@Deprecated(
+    message = "Usa CobaltoElectricoNocturno o MaterialTheme.colorScheme.primary",
+    replaceWith = ReplaceWith("CobaltoElectricoNocturno")
+)
+val CobaltoElectricoDark = CobaltoElectricoNocturno
+
+@Deprecated(
+    message = "Usa AmarilloEsmalte",
+    replaceWith = ReplaceWith("AmarilloEsmalte")
+)
+val AmarilloAlfarero = AmarilloEsmalte
+
+@Deprecated(
+    message = "Usa AmarilloEsmalte",
+    replaceWith = ReplaceWith("AmarilloEsmalte")
+)
+val AmarilloAlfareroDark = AmarilloEsmalte
+
+@Deprecated(
+    message = "Usa MaterialTheme.colorScheme.error o tokens Cobalto Fanzine",
+    replaceWith = ReplaceWith("CobaltoUltramar")
+)
 val TerracotaCoral = Color(0xFFD9531E)
+
+@Deprecated(
+    message = "Usa MaterialTheme.colorScheme.error o tokens Cobalto Fanzine",
+    replaceWith = ReplaceWith("CobaltoElectricoNocturno")
+)
 val TerracotaCoralDark = Color(0xFFFF8A65)
-val VerdeTajoMenta = Color(0xFF00897B)
-val VerdeTajoMentaDark = Color(0xFF80CBC4)
 
-val AzulCobalto = Color(0xFF0052CC)
-val BlancoVidriado = Color(0xFFFFFFFF)
-val CremaCeramica = Color(0xFFF7F9FC)
-val NegroManganeso = Color(0xFF141B24)
-val AmarilloCeramica = Color(0xFFFFC107)
-val VerdeCobre = Color(0xFF00897B)
+@Deprecated(
+    message = "Usa VerdeCobreFanzine o MaterialTheme.colorScheme.tertiary",
+    replaceWith = ReplaceWith("VerdeCobreFanzine")
+)
+val VerdeTajoMenta = VerdeCobreFanzine
+
+@Deprecated(
+    message = "Usa VerdeCobreVivo o MaterialTheme.colorScheme.tertiary",
+    replaceWith = ReplaceWith("VerdeCobreVivo")
+)
+val VerdeTajoMentaDark = VerdeCobreVivo
+
+@Deprecated(
+    message = "Usa CobaltoUltramar",
+    replaceWith = ReplaceWith("CobaltoUltramar")
+)
+val AzulCobalto = CobaltoUltramar
+
+@Deprecated(
+    message = "Usa BlancoCartel",
+    replaceWith = ReplaceWith("BlancoCartel")
+)
+val BlancoVidriado = BlancoCartel
+
+@Deprecated(
+    message = "Usa PapelPiedra",
+    replaceWith = ReplaceWith("PapelPiedra")
+)
+val CremaCeramica = PapelPiedra
+
+@Deprecated(
+    message = "Usa TintaManganeso",
+    replaceWith = ReplaceWith("TintaManganeso")
+)
+val NegroManganeso = TintaManganeso
+
+@Deprecated(
+    message = "Usa AmarilloEsmalte",
+    replaceWith = ReplaceWith("AmarilloEsmalte")
+)
+val AmarilloCeramica = AmarilloEsmalte
+
+@Deprecated(
+    message = "Usa VerdeCobreFanzine",
+    replaceWith = ReplaceWith("VerdeCobreFanzine")
+)
+val VerdeCobre = VerdeCobreFanzine
+
+@Deprecated(
+    message = "Usa tokens de Cobalto Fanzine",
+    replaceWith = ReplaceWith("CobaltoUltramar")
+)
 val Terracota = Color(0xFFD9531E)
-
