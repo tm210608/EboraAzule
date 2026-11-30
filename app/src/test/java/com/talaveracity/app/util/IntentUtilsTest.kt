@@ -12,17 +12,32 @@ import org.junit.jupiter.api.Test
 class IntentUtilsTest {
 
     @Test
-    fun `formatShareContent combina titulo texto y url cuando estan presentes`() {
+    fun `formatShareContent combina titulo texto y url con firma Tuvera`() {
         val result = IntentUtils.formatShareContent(
             title = "Senda de Viriato",
             text = "Ruta serrana en Castillo de Bayuela.",
-            url = "https://talaveracity.es/senda"
+            url = "https://tuvera.es/senda"
         )
 
         assertTrue(result.contains("Senda de Viriato"))
         assertTrue(result.contains("Ruta serrana en Castillo de Bayuela."))
-        assertTrue(result.contains("https://talaveracity.es/senda"))
-        assertTrue(result.contains("Compartido desde TalaveraCity"))
+        assertTrue(result.contains("https://tuvera.es/senda"))
+        assertTrue(result.contains("Visto en Tuverá."))
+        assertFalse(result.contains("TalaveraCity"))
+        assertFalse(result.contains("TalaGo"))
+    }
+
+    @Test
+    fun `formatPlanShareText usa la plantilla oficial de Tuvera`() {
+        val formatted = IntentUtils.formatPlanShareText(
+            title = "Acústico en el Puente Romano",
+            zone = "Talavera Ciudad",
+            schedule = "Hoy · 20:30"
+        )
+        assertEquals(
+            "Oye, ¿nos apuntamos a esto? 👉 Acústico en el Puente Romano (Talavera Ciudad · Hoy · 20:30). Visto en Tuverá.",
+            formatted
+        )
     }
 
     @Test
@@ -40,7 +55,7 @@ class IntentUtilsTest {
     fun `formatShareContent nunca devuelve cadena vacia ante entradas en blanco`() {
         val result = IntentUtils.formatShareContent("", "  ", null)
         assertTrue(result.isNotBlank())
-        assertTrue(result.contains("TalaveraCity"))
+        assertTrue(result.contains("Tuverá"))
     }
 
     @Test
@@ -63,7 +78,17 @@ class IntentUtilsTest {
     }
 
     @Test
-    fun `los 4 POIs previamente genericos usan fotos locales especificas y fromId funciona`() {
+    fun `NotificationHelper formatea aviso con marca Tuvera`() {
+        val (title, body) = NotificationHelper.formatScheduledReminderCopy(
+            planTitle = "Tapeo por Plaza del Pan",
+            zoneLabel = "Talavera Ciudad"
+        )
+        assertEquals("En un rato tienes plan", title)
+        assertEquals("Tapeo por Plaza del Pan empieza pronto en Talavera Ciudad.", body)
+    }
+
+    @Test
+    fun `los 18 POIs usan fotos locales especificas y fromId funciona`() {
         val bannerResources = setOf(
             R.drawable.comarca_sierra_san_vicente,
             R.drawable.comarca_la_jara,

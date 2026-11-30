@@ -39,12 +39,12 @@ class SavedViewModelTest {
 
     @Test
     fun `NavSection contiene exactamente las 4 secciones editoriales aprobadas`() {
-        val sections = NavSection.values()
+        val sections = NavSection.entries
         assertEquals(4, sections.size)
         assertEquals(NavSection.HOY, sections[0])
-        assertEquals(NavSection.MAPA, sections[1])
-        assertEquals(NavSection.AGENDA, sections[2])
-        assertEquals(NavSection.GUARDADOS, sections[3])
+        assertEquals(NavSection.EXPLORAR, sections[1])
+        assertEquals(NavSection.ACTUALIDAD, sections[2])
+        assertEquals(NavSection.MIS_PLANES, sections[3])
     }
 
     @Test

@@ -63,8 +63,8 @@ class EventDetailViewModel @Inject constructor(
         // En una app real calcularíamos el tiempo real del evento
         // Para la demo, programamos a los 10 segundos
         notificationHelper.scheduleNotification(
-            title = "TalaGo: ${event.title}",
-            message = "¡Tu evento en ${event.location} comienza pronto!",
+            title = "Tuverá: ${event.title}",
+            message = "¡Tu plan en ${event.location} comienza pronto!",
             delayMillis = 10000 
         )
     }

@@ -10,17 +10,35 @@ import java.nio.charset.StandardCharsets
 
 object IntentUtils {
 
+    private const val SHARE_SIGNATURE = "Visto en Tuverá."
+
     /**
-     * Formatea el contenido compartible en texto plano combinando título, descripción y URL opcional.
+     * Formatea el contenido compartible en texto plano combinando título, descripción y URL opcional
+     * con la firma oficial de Tuverá.
      */
     fun formatShareContent(title: String, text: String, url: String? = null): String {
         val parts = buildList {
             if (title.isNotBlank()) add(title.trim())
             if (text.isNotBlank()) add(text.trim())
             if (!url.isNullOrBlank()) add(url.trim())
-            add("Compartido desde TalaveraCity")
+            add(SHARE_SIGNATURE)
         }
         return parts.joinToString("\n\n")
+    }
+
+    /**
+     * Formatea la invitación directa para compartir un plan con la voz de Tuverá.
+     */
+    fun formatPlanShareText(title: String, zone: String, schedule: String): String {
+        val cleanTitle = title.trim().ifBlank { "Plan en Talavera" }
+        val meta = listOf(zone.trim(), schedule.trim())
+            .filter { it.isNotBlank() }
+            .joinToString(" · ")
+        return if (meta.isNotBlank()) {
+            "Oye, ¿nos apuntamos a esto? 👉 $cleanTitle ($meta). $SHARE_SIGNATURE"
+        } else {
+            "Oye, ¿nos apuntamos a esto? 👉 $cleanTitle. $SHARE_SIGNATURE"
+        }
     }
 
     /**
@@ -54,7 +72,7 @@ object IntentUtils {
         subject: String = title
     ): Boolean {
         return runCatching {
-            val shareBody = text.ifBlank { title }.ifBlank { "TalaveraCity" }
+            val shareBody = text.ifBlank { title }.ifBlank { "Tuverá" }
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, shareBody)
@@ -72,7 +90,7 @@ object IntentUtils {
 
     /**
      * Abre una URL web integrada dentro de la propia app mediante Chrome Custom Tabs,
-     * aplicando el color de barra de TalaveraCity y con respaldo automático al navegador externo.
+     * aplicando el color de barra de Tuverá y con respaldo automático al navegador externo.
      */
     fun openInAppBrowser(
         context: Context,

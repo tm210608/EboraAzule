@@ -209,7 +209,7 @@ private fun configureOsmClient(context: Context) {
         appCtx,
         appCtx.getSharedPreferences("osmdroid_prefs", Context.MODE_PRIVATE)
     )
-    config.userAgentValue = "TalaGo/1.0 (${appCtx.packageName})"
+    config.userAgentValue = "Tuvera/1.0 (${appCtx.packageName})"
     val baseDir = File(appCtx.cacheDir, "osmdroid")
     val tileDir = File(baseDir, "tiles")
     if (!tileDir.exists()) {

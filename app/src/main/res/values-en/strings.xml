@@ -1,49 +1,134 @@
 <resources>
-    <string name="app_name">TalaGo</string>
-    <string name="brand_name">TalaGo</string>
+    <!-- Official Brand Tuverá -->
+    <string name="app_name">Tuverá</string>
+    <string name="brand_name">Tuverá</string>
+    <string name="brand_tagline">Plans in Talavera &amp; comarca that never miss.</string>
     <string name="city_name">Talavera &amp; Comarca</string>
 
-    <!-- Greetings & M3 Expressive Bento Welcome -->
-    <string name="greeting_morning">Good morning!</string>
-    <string name="greeting_afternoon">Good afternoon!</string>
-    <string name="greeting_night">Good evening!</string>
-    <string name="welcome_headline">Your daily pulse of Talavera &amp; Comarca</string>
-    <string name="welcome_subtitle">Local news every day, regional audio-guided map and offline reading in a fast, clean guide.</string>
-    <string name="bento_news_title">Unified Daily Press</string>
-    <string name="bento_news_desc">La Voz del Tajo, LOVE Talavera and Cover Talavera together in one clean feed.</string>
-    <string name="bento_map_title">City &amp; Comarca Map</string>
-    <string name="bento_map_desc">Heritage sites, Sierra de San Vicente, La Jara and audio guides.</string>
-    <string name="bento_offline_title">Offline Reading</string>
-    <string name="bento_offline_desc">Save news and agenda to browse without signal.</string>
-    <string name="btn_start_now">Start now</string>
-    <string name="btn_explore_map">Explore Map</string>
+    <!-- Greetings & Express Welcome -->
+    <string name="greeting_morning">What are we doing today in Talavera?</string>
+    <string name="greeting_afternoon">Plans for this afternoon</string>
+    <string name="greeting_night">What is on tonight</string>
+    <string name="greeting_weekend">Weekend underway around Talavera</string>
+    <string name="welcome_headline">Plans in Talavera &amp; comarca, no fuss</string>
+    <string name="welcome_subtitle">Pick what moves you to tune your feed. No sign-up: everything stays on your phone.</string>
+    <string name="welcome_interests_question">What do you usually fancy?</string>
+    <string name="welcome_zone_question">Where do you hang out most?</string>
+    <string name="welcome_zone_city">Talavera City</string>
+    <string name="welcome_zone_comarca">Comarca</string>
+    <string name="welcome_zone_both">Both</string>
+    <string name="welcome_cta_primary">Jump into the plans</string>
+    <string name="welcome_cta_skip">Skip straight to Today</string>
+    <string name="bento_news_title">Supporting local press</string>
+    <string name="bento_news_desc">La Voz del Tajo, LOVE Talavera and Cover Talavera, without banners or clutter.</string>
+    <string name="bento_map_title">Explore city &amp; comarca</string>
+    <string name="bento_map_desc">Talavera, Sierra de San Vicente, La Jara and Campana de Oropesa.</string>
+    <string name="bento_offline_title">Plans without signal</string>
+    <string name="bento_offline_desc">Save your plans and trails to keep them handy even up in the sierra.</string>
+    <string name="btn_start_now">Jump into the plans</string>
+    <string name="btn_explore_map">Explore comarca</string>
 
-    <!-- Access Screen -->
-    <string name="access_title">Explore Your Surroundings</string>
-    <string name="access_desc">To show you the cultural events and heritage around you in Talavera, we need to know your location.</string>
-    <string name="btn_allow_location">Enable Location</string>
-    <string name="btn_skip_location">View events without location</string>
+    <!-- TopBar & Navigation (4 tabs) -->
+    <string name="nav_hoy">Today</string>
+    <string name="nav_explorar">Explore</string>
+    <string name="nav_actualidad">News &amp; Services</string>
+    <string name="nav_mis_planes">My Plans</string>
+    <string name="nav_home">Today</string>
+    <string name="nav_map">Explore</string>
+    <string name="topbar_subtitle_default">TALAVERA &amp; COMARCA</string>
+    <string name="topbar_search_desc">Search plans or villages</string>
+    <string name="topbar_theme_to_dark_desc">Switch to dark mode</string>
+    <string name="topbar_theme_to_light_desc">Switch to light mode</string>
+    <string name="topbar_inbox_desc">Local Inbox: suggest a plan</string>
+    <string name="topbar_offline_badge">OFFLINE</string>
 
-    <!-- Cultural Events -->
-    <string name="nav_home">Home</string>
-    <string name="nav_map">Map</string>
-    <string name="section_news">Municipal News</string>
-    <string name="section_experiences">Unique Experiences</string>
-    <string name="btn_read_more">Read more</string>
-    <string name="btn_explore_more">Explore</string>
+    <!-- Home "What should I do today?" -->
+    <string name="home_subtitle_morning">Handy city plans and quick getaways if you want fresh air.</string>
+    <string name="home_subtitle_afternoon">Afternoon drinks, culture and short routes made easy.</string>
+    <string name="home_subtitle_night">Gigs, tapas and plans open right now.</string>
+    <string name="home_subtitle_weekend">Live music, great tapas and getaways under 30 minutes away.</string>
+    <string name="moment_hoy">Today</string>
+    <string name="moment_esta_noche">Tonight</string>
+    <string name="moment_este_finde">This weekend</string>
+    <string name="moment_cualquier_dia">Any day</string>
+    <string name="vibe_todo">All</string>
+    <string name="vibe_gratis">Free</string>
+    <string name="vibe_colegas">With friends</string>
+    <string name="vibe_aire_libre">Outdoors</string>
+    <string name="vibe_tapeo">Tapas &amp; food</string>
+    <string name="vibe_cultura">Culture &amp; music</string>
+    <string name="vibe_escapada">Comarca escape</string>
+    <string name="btn_surprise_me">Surprise me</string>
+    <string name="surprise_header">Today\'s pick</string>
+    <string name="surprise_subtitle">Not feeling it? Roll again.</string>
+    <string name="surprise_another">Another plan</string>
+    <string name="home_press_title">What is making headlines today</string>
+    <string name="home_press_subtitle">La Voz del Tajo, LOVE Talavera and Cover Talavera, clean and direct.</string>
+    <string name="home_press_cta">See all local news</string>
 
-    <!-- Exploration Map -->
-    <string name="map_title">Heritage Map</string>
-    <string name="btn_directions">Directions</string>
-    <string name="poi_type">Historical Heritage</string>
+    <!-- Plan / News / Trail Detail -->
+    <string name="section_news">Local press (last 15 days)</string>
+    <string name="section_experiences">Getaways &amp; trails</string>
+    <string name="btn_read_more">Read in clean mode</string>
+    <string name="btn_explore_more">View plan</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_saved">Saved</string>
+    <string name="btn_directions">Directions in Maps</string>
+    <string name="btn_remind_me">Remind me today</string>
+    <string name="btn_reminder_set">Reminder set</string>
+    <string name="btn_audio_guide">Listen to audio guide</string>
+    <string name="btn_share">Share plan</string>
+    <string name="share_plan_template">Hey, shall we do this? 👉 %1$s (%2$s). Seen on Tuverá.</string>
+    <string name="share_footer">Seen on Tuverá.</string>
+
+    <!-- Explore & Location -->
+    <string name="map_title">Explore Talavera &amp; comarca</string>
+    <string name="poi_type">Landmark &amp; trail</string>
     <string name="osm_attribution">© OpenStreetMap contributors</string>
+    <string name="access_title">Enable your location</string>
+    <string name="access_desc">No access to your location. You can still explore the map and all trails freely.</string>
+    <string name="btn_allow_location">Enable location</string>
+    <string name="btn_skip_location">Continue without location</string>
 
-    <!-- Notifications & Share -->
-    <string name="btn_share">Share</string>
-    <string name="btn_remind_me">Remind me</string>
-    <string name="share_footer">Shared from TalaGo</string>
-    <string name="notification_title">Event Reminder</string>
-    <string name="notification_desc">Don\'t miss this event today!</string>
-    <string name="perm_notif_title">Notification Permission</string>
-    <string name="perm_notif_desc">We need permission to send you reminders for your favorite events.</string>
+    <!-- News, Services & Local Inbox -->
+    <string name="utilities_title">Talavera Utilities</string>
+    <string name="utility_pharmacy">24h Pharmacies</string>
+    <string name="utility_bus">Buses &amp; Night Bus</string>
+    <string name="utility_agenda">Municipal Agenda</string>
+    <string name="utility_inbox">Local Inbox: Suggest a plan</string>
+    <string name="inbox_card_title">Missing a great plan or spot?</string>
+    <string name="inbox_card_subtitle">Tell us in 30 seconds and we will add it to Tuverá\'s radar.</string>
+    <string name="inbox_card_cta">Suggest a plan</string>
+    <string name="inbox_submitted_msg">Thanks. We will review your suggestion for upcoming updates.</string>
+
+    <!-- My Plans Offline & Empty / Error States -->
+    <string name="saved_offline_badge">OFFLINE OK</string>
+    <string name="saved_tab_todo">To do</string>
+    <string name="saved_tab_routes">Trails</string>
+    <string name="saved_tab_readings">Reads</string>
+    <string name="snackbar_plan_saved">Plan saved. Ready to check even without signal in the sierra.</string>
+    <string name="snackbar_plan_removed">Removed from My Plans.</string>
+    <string name="action_undo">Undo</string>
+    <string name="empty_home_title">Zero plans with that combination.</string>
+    <string name="empty_home_body">Too specific! Try widening to the comarca or removing a filter.</string>
+    <string name="empty_home_cta">Show all for today</string>
+    <string name="empty_search_title">Nothing around here for \"%1$s\".</string>
+    <string name="empty_search_body">Try another neighbourhood, a comarca village or a shorter word.</string>
+    <string name="empty_search_cta">Clear search</string>
+    <string name="empty_saved_title">Nothing saved yet.</string>
+    <string name="empty_saved_body">Save plans that catch your eye so you have them handy even offline.</string>
+    <string name="empty_saved_cta">Explore today\'s plans</string>
+    <string name="offline_banner_title">No signal right now.</string>
+    <string name="offline_banner_body">Showing the latest plans, trails and news cached on your phone.</string>
+    <string name="btn_retry">Retry</string>
+
+    <!-- Reminders & Notifications -->
+    <string name="notification_title">You have a plan coming up</string>
+    <string name="notification_desc">Your saved plan starts soon in Talavera or comarca.</string>
+    <string name="notification_weekend_title">Weekend ahead in Talavera</string>
+    <string name="notification_weekend_body">Live music, tapas and great escapes to San Vicente or La Jara. Fresh picks ready.</string>
+    <string name="perm_notif_title">Shall we remind you before your plans?</string>
+    <string name="perm_notif_desc">Only for plans you explicitly save. Zero spam.</string>
+    <string name="btn_allow_notif">Enable reminders</string>
+    <string name="btn_later_notif">Not now</string>
 </resources>

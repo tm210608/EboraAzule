@@ -94,19 +94,32 @@ class StartupViewModelTest {
     }
 
     @Test
-    fun `completeOnboarding persiste primer uso y navega a HOME o MAP`() = runTest(testDispatcher) {
+    fun `toggleInterest y selectZone actualizan preferencias locales y persisten al completar`() = runTest(testDispatcher) {
         every { settingsDataStore.isFirstRun } returns flowOf(true)
-        coEvery { settingsDataStore.setFirstRunCompleted() } returns Unit
+        coEvery { settingsDataStore.saveOnboardingPreferences(any(), any()) } returns Unit
 
         val viewModel = StartupViewModel(settingsDataStore)
         advanceUntilIdle()
+
+        viewModel.toggleInterest("Conciertos y cultura")
+        viewModel.toggleInterest("Tapeo y tardeo")
+        viewModel.toggleInterest("Tapeo y tardeo") // desmarca
+        viewModel.selectZone(StartupViewModel.ZONE_COMARCA)
+
+        assertEquals(setOf("Conciertos y cultura"), viewModel.uiState.value.selectedInterests)
+        assertEquals(StartupViewModel.ZONE_COMARCA, viewModel.uiState.value.selectedZone)
 
         viewModel.navigationEvents.test {
             viewModel.completeOnboarding(goToMap = false)
             advanceUntilIdle()
 
             assertTrue(viewModel.uiState.value.isFinishingOnboarding)
-            coVerify(exactly = 1) { settingsDataStore.setFirstRunCompleted() }
+            coVerify(exactly = 1) {
+                settingsDataStore.saveOnboardingPreferences(
+                    interests = setOf("Conciertos y cultura"),
+                    zone = StartupViewModel.ZONE_COMARCA
+                )
+            }
             assertEquals(StartupDestination.HOME, awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
@@ -115,7 +128,7 @@ class StartupViewModelTest {
     @Test
     fun `completeOnboarding con goToMap true navega a MAP incluso si DataStore falla`() = runTest(testDispatcher) {
         every { settingsDataStore.isFirstRun } returns flowOf(true)
-        coEvery { settingsDataStore.setFirstRunCompleted() } throws IOException("Disk full")
+        coEvery { settingsDataStore.saveOnboardingPreferences(any(), any()) } throws IOException("Disk full")
 
         val viewModel = StartupViewModel(settingsDataStore)
         advanceUntilIdle()
@@ -124,8 +137,27 @@ class StartupViewModelTest {
             viewModel.completeOnboarding(goToMap = true)
             advanceUntilIdle()
 
-            coVerify(exactly = 1) { settingsDataStore.setFirstRunCompleted() }
+            coVerify(exactly = 1) { settingsDataStore.saveOnboardingPreferences(any(), any()) }
             assertEquals(StartupDestination.MAP, awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `skipOnboarding marca primer uso completado y navega directo a HOME`() = runTest(testDispatcher) {
+        every { settingsDataStore.isFirstRun } returns flowOf(true)
+        coEvery { settingsDataStore.setFirstRunCompleted() } returns Unit
+
+        val viewModel = StartupViewModel(settingsDataStore)
+        advanceUntilIdle()
+
+        viewModel.navigationEvents.test {
+            viewModel.skipOnboarding()
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.isFinishingOnboarding)
+            coVerify(exactly = 1) { settingsDataStore.setFirstRunCompleted() }
+            assertEquals(StartupDestination.HOME, awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
     }

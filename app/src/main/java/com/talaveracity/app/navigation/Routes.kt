@@ -12,13 +12,19 @@ sealed interface Route : NavKey {
     data object Welcome : Route
 
     @Serializable
-    data object CulturalEvents : Route
-    
-    @Serializable
-    data object Exploration : Route
+    data object Hoy : Route
 
     @Serializable
-    data object SavedNews : Route
+    data object Explorar : Route
+
+    @Serializable
+    data object ActualidadServicios : Route
+
+    @Serializable
+    data object MisPlanes : Route
+
+    @Serializable
+    data class PlanDetail(val planId: String) : Route
 
     @Serializable
     data class EventDetail(val eventId: String) : Route

@@ -378,8 +378,8 @@ class Tier2BoundaryCornerCasesTest {
         @DisplayName("2.36 Share content with empty title and empty URL has non-empty fallback")
         fun testShareContentWithEmptyTitleAndEmptyUrl() {
             val parts = listOf("", "").filter { it.isNotBlank() }
-            val shareText = if (parts.isNotEmpty()) parts.joinToString("\n\n") else "TalaveraCity"
-            assertEquals("TalaveraCity", shareText)
+            val shareText = if (parts.isNotEmpty()) parts.joinToString("\n\n") else "Tuverá"
+            assertEquals("Tuverá", shareText)
         }
 
         @Test

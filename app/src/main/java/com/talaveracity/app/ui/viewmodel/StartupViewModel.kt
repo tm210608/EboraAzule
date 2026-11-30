@@ -22,7 +22,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 /**
- * Posibles destinos del flujo de arranque inicial.
+ * Posibles destinos del flujo de arranque inicial de Tuverá.
  */
 enum class StartupDestination {
     WELCOME,
@@ -33,13 +33,15 @@ enum class StartupDestination {
 @Immutable
 data class StartupUiState(
     val resolvedDestination: StartupDestination? = null,
-    val isFinishingOnboarding: Boolean = false
+    val isFinishingOnboarding: Boolean = false,
+    val selectedInterests: Set<String> = emptySet(),
+    val selectedZone: String = StartupViewModel.ZONE_CITY
 )
 
 /**
- * ViewModel responsable del arranque rápido (< 500 ms) y del onboarding de primer uso.
- * Lee [SettingsDataStore.isFirstRun] en paralelo con el retardo mínimo visual y provee
- * fallback seguro a portada si DataStore falla o excede el timeout.
+ * ViewModel responsable del arranque rápido (< 500 ms) y la bienvenida exprés de Tuverá.
+ * Lee [SettingsDataStore.isFirstRun] en paralelo con el retardo mínimo visual y guarda
+ * intereses y zona de partida únicamente en local sin cuenta de usuario.
  */
 @HiltViewModel
 class StartupViewModel @Inject constructor(
@@ -49,6 +51,23 @@ class StartupViewModel @Inject constructor(
     companion object {
         const val MIN_SPLASH_DURATION_MS = 450L
         const val DATASTORE_TIMEOUT_MS = 1_500L
+
+        const val ZONE_CITY = "Talavera Ciudad"
+        const val ZONE_COMARCA = "Comarca"
+        const val ZONE_BOTH = "Las dos"
+
+        val DEFAULT_INTEREST_OPTIONS = listOf(
+            "Conciertos y cultura",
+            "Tapeo y tardeo",
+            "Naturaleza y sierra",
+            "Pueblos con encanto"
+        )
+
+        val DEFAULT_ZONE_OPTIONS = listOf(
+            ZONE_CITY,
+            ZONE_COMARCA,
+            ZONE_BOTH
+        )
     }
 
     private val _uiState = MutableStateFlow(StartupUiState())
@@ -87,11 +106,49 @@ class StartupViewModel @Inject constructor(
         }
     }
 
+    fun toggleInterest(interest: String) {
+        _uiState.update { state ->
+            val updated = if (interest in state.selectedInterests) {
+                state.selectedInterests - interest
+            } else {
+                state.selectedInterests + interest
+            }
+            state.copy(selectedInterests = updated)
+        }
+    }
+
+    fun selectZone(zone: String) {
+        if (zone.isBlank()) return
+        _uiState.update { it.copy(selectedZone = zone) }
+    }
+
     /**
-     * Marca la bienvenida de primer uso como completada antes de navegar
-     * al destino elegido (portada o mapa).
+     * Guarda preferencias locales (intereses + zona) y marca el primer uso como completado
+     * antes de navegar a portada (`Hoy`) o a `Explorar`.
      */
-    fun completeOnboarding(goToMap: Boolean) {
+    fun completeOnboarding(goToMap: Boolean = false) {
+        val current = _uiState.value
+        if (current.isFinishingOnboarding) return
+        _uiState.update { it.copy(isFinishingOnboarding = true) }
+
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                runCatching {
+                    settingsDataStore.saveOnboardingPreferences(
+                        interests = current.selectedInterests,
+                        zone = current.selectedZone
+                    )
+                }
+            }
+            val destination = if (goToMap) StartupDestination.MAP else StartupDestination.HOME
+            _navigationEvents.send(destination)
+        }
+    }
+
+    /**
+     * Salta la bienvenida en un toque entrando directo a `Hoy`.
+     */
+    fun skipOnboarding() {
         if (_uiState.value.isFinishingOnboarding) return
         _uiState.update { it.copy(isFinishingOnboarding = true) }
 
@@ -99,8 +156,7 @@ class StartupViewModel @Inject constructor(
             withContext(NonCancellable) {
                 runCatching { settingsDataStore.setFirstRunCompleted() }
             }
-            val destination = if (goToMap) StartupDestination.MAP else StartupDestination.HOME
-            _navigationEvents.send(destination)
+            _navigationEvents.send(StartupDestination.HOME)
         }
     }
 }

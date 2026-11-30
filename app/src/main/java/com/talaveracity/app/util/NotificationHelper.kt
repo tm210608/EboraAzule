@@ -15,7 +15,17 @@ import com.talaveracity.app.R
 class NotificationHelper(private val context: Context) {
     companion object {
         const val CHANNEL_ID = "cultural_events_channel"
-        const val CHANNEL_NAME = "Eventos Culturales"
+        const val CHANNEL_NAME = "Recordatorios de Tuverá"
+        const val CHANNEL_DESCRIPTION = "Avisos para tus planes guardados en Talavera y comarca."
+
+        /**
+         * Formatea título y cuerpo de recordatorio de plan siguiendo la voz de Tuverá.
+         */
+        fun formatScheduledReminderCopy(planTitle: String, zoneLabel: String): Pair<String, String> {
+            val cleanTitle = planTitle.trim().ifBlank { "Tu plan guardado" }
+            val cleanZone = zoneLabel.trim().ifBlank { "Talavera o comarca" }
+            return "En un rato tienes plan" to "$cleanTitle empieza pronto en $cleanZone."
+        }
     }
 
     init {
@@ -29,7 +39,7 @@ class NotificationHelper(private val context: Context) {
                 CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Notificaciones para recordatorios de eventos"
+                description = CHANNEL_DESCRIPTION
             }
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
@@ -50,7 +60,7 @@ class NotificationHelper(private val context: Context) {
         runCatching {
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle(title)
+                .setContentTitle(title.ifBlank { "Tuverá" })
                 .setContentText(message)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)

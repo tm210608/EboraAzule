@@ -5,9 +5,11 @@ import com.talaveracity.app.domain.model.FeedbackCategory
 import com.talaveracity.app.domain.model.FeedbackComarca
 import com.talaveracity.app.domain.repository.FeedbackRepository
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -38,14 +40,39 @@ class FeedbackViewModelTest {
     }
 
     @Test
-    fun `mensaje menor a 10 caracteres deshabilita envio y mayor o igual a 10 lo habilita`() = runTest(testDispatcher) {
+    fun `categoria por defecto es PROPONER_PLAN y valida rango 10 a 500 caracteres`() = runTest(testDispatcher) {
         val viewModel = FeedbackViewModel(repository, SavedStateHandle())
+        assertEquals(FeedbackCategory.PROPONER_PLAN, viewModel.uiState.value.selectedCategory)
 
         viewModel.onMessageChange("Hola")
         assertFalse(viewModel.uiState.value.canSubmit)
 
-        viewModel.onMessageChange("Falta una ruta por el Piélago")
+        viewModel.onMessageChange("Concierto acústico en Plaza del Pan este viernes.")
         assertTrue(viewModel.uiState.value.canSubmit)
+
+        viewModel.onMessageChange("a".repeat(600))
+        assertEquals(500, viewModel.uiState.value.messageLength)
+        assertTrue(viewModel.uiState.value.canSubmit)
+    }
+
+    @Test
+    fun `doble pulsacion rapida en submit solo dispara un envio al repositorio`() = runTest(testDispatcher) {
+        coEvery { repository.submitFeedback(any()) } coAnswers {
+            delay(100)
+            Result.success(Unit)
+        }
+        val viewModel = FeedbackViewModel(repository, SavedStateHandle())
+        viewModel.onMessageChange("Tardeo con música en directo junto al Tajo este sábado.")
+
+        viewModel.submit()
+        viewModel.submit()
+        assertTrue(viewModel.uiState.value.isSubmitting)
+        assertFalse(viewModel.uiState.value.canSubmit)
+
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.submitFeedback(any()) }
+        assertTrue(viewModel.uiState.value.submitSuccess)
+        assertFalse(viewModel.uiState.value.isSubmitting)
     }
 
     @Test
@@ -79,5 +106,21 @@ class FeedbackViewModelTest {
         assertFalse(state.submitSuccess)
         assertEquals(texto, state.message)
         assertNotNull(state.errorMessage)
+    }
+
+    @Test
+    fun `borrador y selectores sobreviven a recreacion via SavedStateHandle`() = runTest(testDispatcher) {
+        val handle = SavedStateHandle()
+        val vm1 = FeedbackViewModel(repository, handle)
+        vm1.selectCategory(FeedbackCategory.PROPONER_PLAN)
+        vm1.selectComarca(FeedbackComarca.LA_JARA)
+        vm1.onMessageChange("Mercado artesanal en El Puente del Arzobispo.")
+        vm1.onAliasChange("Lucía")
+
+        val vm2 = FeedbackViewModel(repository, handle)
+        assertEquals(FeedbackCategory.PROPONER_PLAN, vm2.uiState.value.selectedCategory)
+        assertEquals(FeedbackComarca.LA_JARA, vm2.uiState.value.selectedComarca)
+        assertEquals("Mercado artesanal en El Puente del Arzobispo.", vm2.uiState.value.message)
+        assertEquals("Lucía", vm2.uiState.value.alias)
     }
 }

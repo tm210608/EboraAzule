@@ -613,7 +613,7 @@ class Tier1FeatureCoverageTest {
             if (title.isNotBlank()) parts.add(title)
             if (description.isNotBlank()) parts.add(description)
             if (url.isNotBlank()) parts.add(url)
-            parts.add("Compartido desde TalaveraCity")
+            parts.add("Visto en Tuverá.")
             return parts.joinToString("\n\n")
         }
 
@@ -628,7 +628,7 @@ class Tier1FeatureCoverageTest {
             assertTrue(shareText.contains("Ruta de la Cerámica"))
             assertTrue(shareText.contains("Descubre los murales artísticos."))
             assertTrue(shareText.contains("https://talaveracity.es/ruta-ceramica"))
-            assertTrue(shareText.contains("Compartido desde TalaveraCity"))
+            assertTrue(shareText.contains("Visto en Tuverá."))
         }
 
         @Test

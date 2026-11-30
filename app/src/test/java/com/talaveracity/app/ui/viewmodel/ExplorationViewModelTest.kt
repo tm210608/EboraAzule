@@ -1,6 +1,10 @@
 package com.talaveracity.app.ui.viewmodel
 
 import android.app.Application
+import androidx.lifecycle.SavedStateHandle
+import com.talaveracity.app.domain.model.CoordenadaGeo
+import com.talaveracity.app.domain.model.DurationBucket
+import com.talaveracity.app.domain.model.PlanExperienceType
 import com.talaveracity.app.domain.model.PuntoInteres
 import com.talaveracity.app.domain.model.ZonaGuia
 import io.mockk.mockk
@@ -20,6 +24,7 @@ class ExplorationViewModelTest {
         assertNull(state.puntoInteresSeleccionado)
         assertNull(state.puntoAudioActivo)
         assertEquals(ZonaGuia.TODAS, state.selectedZona)
+        assertEquals(ExplorationViewMode.MAPA, state.viewMode)
         assertFalse(state.estaReproduciendoAudio)
         assertEquals(18, state.puntosFiltrados.size)
     }
@@ -69,6 +74,60 @@ class ExplorationViewModelTest {
         assertTrue(ciudadList.any { it.id == "poi_puente" })
         assertTrue(ciudadList.any { it.id == "poi_basilica" })
         assertTrue(ciudadList.any { it.id == "poi_murales" })
+    }
+
+    @Test
+    fun `filtros combinados de duracion, experiencia y busqueda sin tildes devuelven coincidencias exactas`() {
+        val viewModel = ExplorationViewModel(application)
+        viewModel.seleccionarZona(ZonaGuia.SIERRA_SAN_VICENTE)
+        viewModel.seleccionarDuracion(DurationBucket.DIA_COMPLETO)
+        viewModel.seleccionarExperiencia(PlanExperienceType.NATURALEZA_RUTA)
+        viewModel.actualizarBusqueda("pielago")
+
+        val filtrados = viewModel.uiState.value.puntosFiltrados
+        assertEquals(listOf(PuntoInteres.PielagoSanVicente), filtrados)
+
+        // Toggle del mismo filtro de duración lo desactiva
+        viewModel.seleccionarDuracion(DurationBucket.DIA_COMPLETO)
+        assertNull(viewModel.uiState.value.selectedDuration)
+    }
+
+    @Test
+    fun `cambiarVista y filtros persisten en SavedStateHandle ante recreacion`() {
+        val savedStateHandle = SavedStateHandle()
+        val vm1 = ExplorationViewModel(application, savedStateHandle)
+        vm1.cambiarVista(ExplorationViewMode.LISTA)
+        vm1.seleccionarZona(ZonaGuia.LA_JARA)
+        vm1.seleccionarDuracion(DurationBucket.DIA_COMPLETO)
+        vm1.actualizarBusqueda("jara")
+
+        val vm2 = ExplorationViewModel(application, savedStateHandle)
+        assertEquals(ExplorationViewMode.LISTA, vm2.uiState.value.viewMode)
+        assertEquals(ZonaGuia.LA_JARA, vm2.uiState.value.selectedZona)
+        assertEquals(DurationBucket.DIA_COMPLETO, vm2.uiState.value.selectedDuration)
+        assertEquals("jara", vm2.uiState.value.searchQuery)
+        assertEquals(listOf(PuntoInteres.ViaVerdeJara), vm2.uiState.value.puntosFiltrados)
+    }
+
+    @Test
+    fun `permiso de ubicacion denegado muestra aviso no bloqueante sin vaciar rutas`() {
+        val viewModel = ExplorationViewModel(application)
+        viewModel.onLocationPermissionResult(granted = false)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.locationPermissionDenied)
+        assertTrue(state.showLocationBanner)
+        assertEquals(18, state.puntosFiltrados.size)
+
+        viewModel.dismissLocationBanner()
+        assertFalse(viewModel.uiState.value.showLocationBanner)
+
+        viewModel.onLocationPermissionResult(
+            granted = true,
+            location = CoordenadaGeo(39.9575, -4.8315)
+        )
+        assertFalse(viewModel.uiState.value.locationPermissionDenied)
+        assertEquals(PuntoInteres.PuenteViejo, viewModel.uiState.value.puntoInteresSeleccionado)
     }
 
     @Test

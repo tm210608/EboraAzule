@@ -6,18 +6,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -26,32 +27,40 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.talaveracity.app.R
 import com.talaveracity.app.domain.model.FeedbackCategory
 import com.talaveracity.app.domain.model.FeedbackComarca
+import com.talaveracity.app.ui.components.CeramicPillChip
+import com.talaveracity.app.ui.components.CeramicStampCard
+import com.talaveracity.app.ui.components.StampBadgeStyle
+import com.talaveracity.app.ui.components.StampMonoBadge
+import com.talaveracity.app.ui.theme.CobaltoOutlineWidth
+import com.talaveracity.app.ui.theme.LocalTuveraColors
+import com.talaveracity.app.ui.theme.MonoTagStyle
 import com.talaveracity.app.ui.theme.PillShape
-import com.talaveracity.app.ui.theme.TalaveraCityTheme
+import com.talaveracity.app.ui.theme.TuveraShapes
+import com.talaveracity.app.ui.theme.TuveraTheme
 import com.talaveracity.app.ui.viewmodel.FeedbackUiState
 import com.talaveracity.app.ui.viewmodel.FeedbackViewModel
 
@@ -88,32 +97,43 @@ fun FeedbackContent(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .statusBarsPadding()
             .imePadding(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Column {
-                CenterAlignedTopAppBar(
+                TopAppBar(
                     title = {
-                        Text(
-                            text = "Buzón de Sugerencias",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "Buzón Local",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            StampMonoBadge(
+                                text = "TUVERÁ",
+                                style = StampBadgeStyle.ENAMEL_YELLOW
+                            )
+                        }
                     },
                     navigationIcon = {
-                        IconButton(onClick = onBack) {
+                        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription = "Volver"
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
                     )
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(
+                    thickness = CobaltoOutlineWidth,
+                    color = MaterialTheme.colorScheme.outline
+                )
             }
         }
     ) { innerPadding ->
@@ -121,153 +141,170 @@ fun FeedbackContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            CeramicStampCard(
+                containerColor = LocalTuveraColors.current.stampYellow,
+                contentPadding = PaddingValues(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                Text(
+                    text = stringResource(R.string.inbox_card_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = LocalTuveraColors.current.onStampYellow
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.inbox_card_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LocalTuveraColors.current.onStampYellow
+                )
+            }
+
+            CeramicStampCard(
+                contentPadding = PaddingValues(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "TIPO DE APORTE",
+                    style = MonoTagStyle,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = "¿Qué te gustaría contarnos?",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        FeedbackCategory.values().forEach { category ->
-                            val selected = category == uiState.selectedCategory
-                            FilterChip(
-                                selected = selected,
-                                onClick = { onCategorySelected(category) },
-                                label = { Text(category.label, fontWeight = FontWeight.SemiBold) },
-                                shape = PillShape,
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                )
-                            )
-                        }
+                    FeedbackCategory.entries.forEach { category ->
+                        CeramicPillChip(
+                            label = category.label,
+                            selected = category == uiState.selectedCategory,
+                            onClick = { onCategorySelected(category) }
+                        )
                     }
-
-                    Text(
-                        text = "Zona o comarca (opcional)",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        FeedbackComarca.values().forEach { comarca ->
-                            val selected = comarca == uiState.selectedComarca
-                            FilterChip(
-                                selected = selected,
-                                onClick = { onComarcaSelected(comarca) },
-                                label = { Text(comarca.label) },
-                                shape = PillShape,
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
-                            )
-                        }
-                    }
-
-                    OutlinedTextField(
-                        value = uiState.message,
-                        onValueChange = onMessageChange,
-                        label = { Text("Tu comentario o sugerencia") },
-                        placeholder = { Text("Ej: Añadir la ruta del Piélago o corregir horario...") },
-                        minLines = 4,
-                        maxLines = 7,
-                        supportingText = {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = if (uiState.message.trim().length < 10) "Mínimo 10 caracteres" else "Listo para enviar",
-                                    color = if (uiState.message.trim().length < 10) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary
-                                )
-                                Text("${uiState.messageLength}/500")
-                            }
-                        },
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    OutlinedTextField(
-                        value = uiState.alias,
-                        onValueChange = onAliasChange,
-                        label = { Text("Tu nombre o alias (opcional)") },
-                        placeholder = { Text("Anónimo") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
                 }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Text(
+                    text = "ZONA O COMARCA",
+                    style = MonoTagStyle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FeedbackComarca.entries.forEach { comarca ->
+                        CeramicPillChip(
+                            label = comarca.label,
+                            selected = comarca == uiState.selectedComarca,
+                            onClick = { onComarcaSelected(comarca) },
+                            selectedContainerColor = MaterialTheme.colorScheme.tertiary,
+                            selectedContentColor = MaterialTheme.colorScheme.onTertiary
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                OutlinedTextField(
+                    value = uiState.message,
+                    onValueChange = onMessageChange,
+                    label = { Text("Cuéntanos el plan, sitio o aviso") },
+                    placeholder = { Text("Ej: Concierto acústico en la Plaza del Pan este viernes a las 21:00...") },
+                    minLines = 4,
+                    maxLines = 7,
+                    supportingText = {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = if (uiState.message.trim().length < 10) "Mínimo 10 caracteres" else "Listo para enviar",
+                                color = if (uiState.message.trim().length < 10) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                } else {
+                                    MaterialTheme.colorScheme.tertiary
+                                }
+                            )
+                            Text("${uiState.messageLength}/500", style = MonoTagStyle)
+                        }
+                    },
+                    shape = TuveraShapes.medium,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                OutlinedTextField(
+                    value = uiState.alias,
+                    onValueChange = onAliasChange,
+                    label = { Text("Tu nombre o alias (opcional)") },
+                    placeholder = { Text("Anónimo") },
+                    singleLine = true,
+                    shape = TuveraShapes.medium,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             if (uiState.submitSuccess) {
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
+                CeramicStampCard(
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentPadding = PaddingValues(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        modifier = Modifier.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.tertiary
                         )
                         Text(
-                            text = "¡Gracias! Tu sugerencia se ha enviado correctamente.",
+                            text = stringResource(R.string.inbox_submitted_msg),
                             style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
                         )
                     }
                 }
             }
 
             uiState.errorMessage?.let { error ->
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                CeramicStampCard(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentPadding = PaddingValues(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        modifier = Modifier.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.ErrorOutline,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onTertiaryContainer
+                            tint = MaterialTheme.colorScheme.error
                         )
                         Text(
                             text = error,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                            color = MaterialTheme.colorScheme.onErrorContainer
                         )
                     }
                 }
@@ -277,13 +314,14 @@ fun FeedbackContent(
                 onClick = onSubmit,
                 enabled = uiState.canSubmit,
                 shape = PillShape,
+                border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .defaultMinSize(minHeight = 52.dp)
             ) {
                 if (uiState.isSubmitting) {
                     CircularProgressIndicator(
@@ -294,19 +332,22 @@ fun FeedbackContent(
                 } else {
                     Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Enviar sugerencia", fontWeight = FontWeight.Bold)
+                    Text(
+                        text = stringResource(R.string.inbox_card_cta),
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }
     }
 }
 
-@Preview(name = "Feedback Light", showBackground = true)
+@Preview(name = "Buzón Local Light", showBackground = true, heightDp = 820)
 @Composable
 private fun FeedbackLightPreview() {
-    TalaveraCityTheme(darkTheme = false) {
+    TuveraTheme(darkTheme = false) {
         FeedbackContent(
-            uiState = FeedbackUiState(message = "Sugiero añadir la ruta del Castillo de Bayuela."),
+            uiState = FeedbackUiState(message = "Tardeo acústico este sábado junto al Puente Romano."),
             onBack = {},
             onCategorySelected = {},
             onComarcaSelected = {},
@@ -317,10 +358,15 @@ private fun FeedbackLightPreview() {
     }
 }
 
-@Preview(name = "Feedback Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    name = "Buzón Local Dark",
+    showBackground = true,
+    heightDp = 820,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 private fun FeedbackDarkPreview() {
-    TalaveraCityTheme(darkTheme = true) {
+    TuveraTheme(darkTheme = true) {
         FeedbackContent(
             uiState = FeedbackUiState(submitSuccess = true),
             onBack = {},

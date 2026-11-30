@@ -9,6 +9,7 @@ import com.talaveracity.app.domain.model.FeedbackComarca
 import com.talaveracity.app.domain.model.FeedbackSubmission
 import com.talaveracity.app.domain.repository.FeedbackRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,7 +19,7 @@ import javax.inject.Inject
 
 @Immutable
 data class FeedbackUiState(
-    val selectedCategory: FeedbackCategory = FeedbackCategory.ERROR_MEJORA,
+    val selectedCategory: FeedbackCategory = FeedbackCategory.PROPONER_PLAN,
     val selectedComarca: FeedbackComarca = FeedbackComarca.GENERAL,
     val message: String = "",
     val alias: String = "",
@@ -37,19 +38,29 @@ class FeedbackViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(
-        FeedbackUiState(
+    private val _uiState = MutableStateFlow(restoreInitialState())
+    val uiState: StateFlow<FeedbackUiState> = _uiState.asStateFlow()
+
+    private fun restoreInitialState(): FeedbackUiState {
+        val categoryName = savedStateHandle.get<String>(KEY_CATEGORY)
+        val comarcaName = savedStateHandle.get<String>(KEY_COMARCA)
+        return FeedbackUiState(
+            selectedCategory = categoryName?.let { runCatching { FeedbackCategory.valueOf(it) }.getOrNull() }
+                ?: FeedbackCategory.PROPONER_PLAN,
+            selectedComarca = comarcaName?.let { runCatching { FeedbackComarca.valueOf(it) }.getOrNull() }
+                ?: FeedbackComarca.GENERAL,
             message = savedStateHandle.get<String>(KEY_MESSAGE).orEmpty(),
             alias = savedStateHandle.get<String>(KEY_ALIAS).orEmpty()
         )
-    )
-    val uiState: StateFlow<FeedbackUiState> = _uiState.asStateFlow()
+    }
 
     fun selectCategory(category: FeedbackCategory) {
+        savedStateHandle[KEY_CATEGORY] = category.name
         _uiState.update { it.copy(selectedCategory = category, errorMessage = null) }
     }
 
     fun selectComarca(comarca: FeedbackComarca) {
+        savedStateHandle[KEY_COMARCA] = comarca.name
         _uiState.update { it.copy(selectedComarca = comarca, errorMessage = null) }
     }
 
@@ -71,38 +82,53 @@ class FeedbackViewModel @Inject constructor(
         val current = _uiState.value
         if (!current.canSubmit) return
 
+        // Bloqueamos sincrónicamente antes de lanzar la corrutina para evitar doble envío en clics rápidos.
+        _uiState.update { it.copy(isSubmitting = true, errorMessage = null, submitSuccess = false) }
+
         viewModelScope.launch {
-            _uiState.update { it.copy(isSubmitting = true, errorMessage = null, submitSuccess = false) }
-            val result = repository.submitFeedback(
-                FeedbackSubmission(
-                    category = current.selectedCategory,
-                    comarca = current.selectedComarca,
-                    message = current.message,
-                    alias = current.alias
+            try {
+                val result = repository.submitFeedback(
+                    FeedbackSubmission(
+                        category = current.selectedCategory,
+                        comarca = current.selectedComarca,
+                        message = current.message.trim(),
+                        alias = current.alias.trim()
+                    )
                 )
-            )
-            result.fold(
-                onSuccess = {
-                    savedStateHandle[KEY_MESSAGE] = ""
-                    _uiState.update {
-                        it.copy(
-                            message = "",
-                            isSubmitting = false,
-                            submitSuccess = true,
-                            errorMessage = null
-                        )
+                result.fold(
+                    onSuccess = {
+                        savedStateHandle[KEY_MESSAGE] = ""
+                        _uiState.update {
+                            it.copy(
+                                message = "",
+                                isSubmitting = false,
+                                submitSuccess = true,
+                                errorMessage = null
+                            )
+                        }
+                    },
+                    onFailure = { error ->
+                        _uiState.update {
+                            it.copy(
+                                isSubmitting = false,
+                                submitSuccess = false,
+                                errorMessage = error.message ?: "No se pudo enviar tu propuesta ahora mismo."
+                            )
+                        }
                     }
-                },
-                onFailure = { error ->
-                    _uiState.update {
-                        it.copy(
-                            isSubmitting = false,
-                            submitSuccess = false,
-                            errorMessage = error.message ?: "No se pudo enviar la sugerencia."
-                        )
-                    }
+                )
+            } catch (e: CancellationException) {
+                _uiState.update { it.copy(isSubmitting = false) }
+                throw e
+            } catch (_: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isSubmitting = false,
+                        submitSuccess = false,
+                        errorMessage = "Sin conexión. Guarda el texto e inténtalo cuando tengas red."
+                    )
                 }
-            )
+            }
         }
     }
 
@@ -111,6 +137,8 @@ class FeedbackViewModel @Inject constructor(
     }
 
     private companion object {
+        const val KEY_CATEGORY = "feedback_category"
+        const val KEY_COMARCA = "feedback_comarca"
         const val KEY_MESSAGE = "feedback_message"
         const val KEY_ALIAS = "feedback_alias"
     }
