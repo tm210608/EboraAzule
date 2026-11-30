@@ -6,6 +6,12 @@
 **Propósito central:** App gratuita todo-en-uno local cuya **función estrella** y pantalla principal responde a *"Planes y ocio: ¿qué hago hoy / este finde?"*, apoyada por actualidad diaria local/comarcal (*La Voz del Tajo*, *LOVE Talavera*, *Cover Talavera*), guía de escapadas/POIs y servicios útiles — **sin cuentas ni comunidad en el MVP** (comunidad diferida a Fase 2).  
 **Dirección visual seleccionada:** **Dirección 2 — `Cobalto Fanzine`** (estética urbano-editorial directa, alto contraste cobalto/amarillo esmalte/tinta manganeso, cero infantilismo).
 
+> ## Decisión Final de Marca (ELEGIDA DEFINITIVAMENTE)
+> - **Nombre definitivo elegido:** **`Tuverá`**
+> - **Tagline oficial:** **`"Planes en Talavera y comarca que no fallan."`**
+> - **Subtítulo Google Play:** **`Tuverá — Planes en Talavera y comarca`**
+> - **Origen y cierre:** Seleccionada por el cliente de entre el Top-3 de la **Ronda 3 — Escucha social** (derivada de la expresión talaverana `#1`, *«¡Tú veráh!»*, sintetizada en 6 letras adultas y gráficas para `Cobalto Fanzine`). Las Rondas 1, 2 y 3 se conservan íntegras abajo como registro histórico.
+
 ---
 
 ## 1. Auditoría Rápida del Naming Anterior
@@ -154,10 +160,10 @@ Se derivan 12 nombres (1–2 palabras, priorizando **1 palabra <= 8 letras**), d
 - **Subtítulo Google Play:** `Tinglao — Planes en Talavera y comarca`
 - **Por qué #1:** Es el único candidato que une **evidencia local directa en Talavera** (*El Tinglao del Casco* en *La Voz del Tajo* y *Cover Talavera*), **lenguaje real español adulto** (nada infantil ni forzado), **1 palabra de 7 letras**, **cero colisiones de app de ocio en Google Play España** y encaje visual impecable con el espíritu urbano-editorial de **Cobalto Fanzine** (`TINGLAO` en *Space Grotesk* bold). *(Única cautela recomendada antes del registro definitivo: confirmar que no exista marca registrada conflictiva ligada al ciclo de conciertos homónimo local).*
 
-#### #2 Finalista: **Tuverá**
-- **Tagline:** **"Planes en Talavera y comarca que no fallan."**
+#### #2 Finalista — **ELEGIDA DEFINITIVAMENTE POR EL CLIENTE: Tuverá**
+- **Tagline oficial:** **"Planes en Talavera y comarca que no fallan."**
 - **Subtítulo Google Play:** `Tuverá — Planes en Talavera y comarca`
-- **Por qué #2:** Es la opción con mayor **ADN talaverano irrepetible**. Convierte la expresión #1 de la ciudad (`¡Tú veráh!`) en una marca compacta de 6 letras, limpia en Google Play España, intergeneracional dentro del rango 18–35 y con un guiño cómplice inmediato para cualquiera de Talavera o su comarca (asumiendo convivencia SEO con `tuverah.com` parafarmacia y el restaurante *A Tuvera*).
+- **Por qué #2 (y por qué gana en la decisión final):** Es la opción con mayor **ADN talaverano irrepetible**. Convierte la expresión #1 de la ciudad (`¡Tú veráh!`) en una marca compacta de 6 letras, limpia en Google Play España, intergeneracional dentro del rango 18–35 y con un guiño cómplice inmediato para cualquiera de Talavera o su comarca (asumiendo convivencia SEO con `tuverah.com` parafarmacia y el restaurante *A Tuvera*).
 
 #### #3 Finalista: **Liarla**
 - **Tagline:** **"Planes para salir de casa en Talavera y comarca."**
@@ -166,13 +172,13 @@ Se derivan 12 nombres (1–2 palabras, priorizando **1 palabra <= 8 letras**), d
 
 ---
 
-## 6. Plataforma de Marca *(Actualizada con `[NOMBRE]`)*
+## 6. Plataforma de Marca *(Actualizada para `Tuverá`)*
 
 ### Misión
 Convertir cada día y cada fin de semana en Talavera de la Reina y su comarca en una oportunidad fácil de disfrutar: reunir en un vistazo limpio qué hacer hoy, adónde escaparse por las Tierras de Talavera y qué está pasando en la ciudad, sin ruido publicitario ni registro obligatorio.
 
 ### Propuesta de Valor
-Para jóvenes y adultos jóvenes (18–35) de Talavera de la Reina y comarca que abren tres webs llenas de banners o grupos dispersos para enterarse de un concierto, una ruta o una feria, **`[NOMBRE]`** es la app local gratuita que responde en cinco segundos a **"¿qué hago hoy?"**, combinando planes curados, escapadas cercanas por *Sierra de San Vicente, La Jara y Campana de Oropesa*, y prensa local limpia sin necesidad de crear cuenta.
+Para jóvenes y adultos jóvenes (18–35) de Talavera de la Reina y comarca que abren tres webs llenas de banners o grupos dispersos para enterarse de un concierto, una ruta o una feria, **`Tuverá`** es la app local gratuita que responde en cinco segundos a **"¿qué hago hoy?"**, combinando planes curados, escapadas cercanas por *Sierra de San Vicente, La Jara y Campana de Oropesa*, y prensa local limpia sin necesidad de crear cuenta.
 
 ### Pilares de Personalidad (Equilibrio Urbano + Artesano)
 
@@ -184,13 +190,15 @@ Para jóvenes y adultos jóvenes (18–35) de Talavera de la Reina y comarca que
 
 ---
 
-## 7. Guía de Tono de Voz y Microcopy Real *(Actualizada con `[NOMBRE]`)*
+## 7. Guía de Tono de Voz y Microcopy Real *(Actualizada para `Tuverá`)*
 
 ### Reglas de Voz
 - **Tuteo cercano y adulto:** Como el colega de Talavera que siempre sabe dónde hay música en directo, qué terraza merece la pena o qué sendero de la sierra está mejor este finde — sin exagerar ni hacerse el gracioso.
 - **Brevedad móvil primero:** Títulos de máximo 4–6 palabras y cuerpos de 1–2 frases. En móvil, el humor está en el remate seco y reconocible, nunca en un chiste largo ni infantil.
 - **Guiños locales orgánicos:** Mencionar el Tajo, los Puentes, el Prado, Las Mondas o los pueblos comarcales como parte natural del día a día, nunca como lección de historia ni metáfora forzada.
 - **Honestidad en el error:** Si falla la red o no hay datos, no culpamos al usuario ni usamos tecnicismos (`HTTP 500`); explicamos qué sigue disponible offline.
+
+*(El catálogo ampliado completo para todas las pantallas, estados vacíos, errores, notificaciones y Buzón Local vive en la skill `.agent/skills/tuvera-brand-voice/SKILL.md`.)*
 
 ### Ejemplos de Microcopy para Pantallas Clave (8 Escenarios)
 
@@ -219,7 +227,7 @@ Para jóvenes y adultos jóvenes (18–35) de Talavera de la Reina y comarca que
 5. **Botón y Texto de Compartir Plan (WhatsApp / Instagram / Share Sheet)**  
    - **Etiqueta del botón:** `Compartir plan` *(variante contextual en tarjetas rápidas: `Pasar este plan`)*  
    - **Mensaje pre-rellenado al compartir:**  
-     `Oye, ¿nos apuntamos a esto? 👉 [Título del plan] ([Zona/Fecha]). Visto en [NOMBRE].`
+     `Oye, ¿nos apuntamos a esto? 👉 [Título del plan] ([Zona/Fecha]). Visto en Tuverá.`
 
 6. **Tarjeta de Descubrimiento Comarcal (apoyo en Home / Guía)**  
    - **Badge:** `A 20 min · Comarca`  

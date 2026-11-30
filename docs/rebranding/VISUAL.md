@@ -4,7 +4,7 @@
 > **Conservación histórica:** Por petición expresa del cliente, las Direcciones 1 (`Barro & Neón`) y 3 (`Sol de Alfar & Tajo`), junto con todos sus logos, paletas, tipografías y capturas de Stitch, se conservan íntegramente en la sección **[Alternativas archivadas (conservar)](#alternativas-archivadas-conservar)**.  
 > **Público objetivo:** Jóvenes y adultos jóvenes (18–35 años) de Talavera de la Reina y su comarca (*Sierra de San Vicente*, *La Jara*, *Campana de Oropesa*).  
 > **Propósito estrella:** Responder en segundos a *"¿Qué hago hoy / este finde?"* (planes, ocio, cultura, terraceo y escapadas), integrando noticias locales y servicios útiles como apoyo secundario.  
-> **Wordmark provisional en mockups:** Los bocetos de Fase 1 emplearon el marcador neutro provisional `TALAVERA HOY` + monograma cerámico `T`; en producción se sustituirá por el nombre definitivo seleccionado tras la Ronda 2 de `BRAND.md` (`[NOMBRE]`).
+> **Marca y wordmark definitivos (Etapa A):** Los bocetos exploratorios de Fase 1 y 2a emplearon el marcador neutro provisional `TALAVERA HOY` / `[TALAVERA HOY]` + monograma cerámico `T`; el nombre definitivo elegido por el cliente es **`Tuverá`** (subtítulo Play Store: *"Tuverá — Planes en Talavera y comarca"*).
 
 ---
 
@@ -91,11 +91,11 @@ Inspirada en **fanzines culturales independientes, carteles de conciertos y mura
 | Flujo / Pantalla | Screen ID en StitchMCP | Captura local verificada | Notas específicas de traslado a Compose |
 | :--- | :--- | :--- | :--- |
 | **Home — "¿Qué hago hoy?"** | `612a1571a3b44ac3a0ae536016168e3a` | [`home_dir2_cobalto_fanzine.png`](assets/home_dir2_cobalto_fanzine.png) | Anclar barra inferior en `Scaffold.bottomBar` con las 4 pestañas definitivas (`Hoy`, `Explorar`, `Actualidad y Servicios`, `Mis Planes`). |
-| **Detalle de plan** | `826b33ec324d47b582c1f2397309fc6d` | [`screen_dir2_detalle_plan.png`](assets/screen_dir2_detalle_plan.png) | Sustituir el hueco `<img>` roto del render HTML de Stitch por foto real local (`drawable-nodpi/`) o Coil cacheada; reemplazar `[TALAVERA HOY]` por `[NOMBRE]`. |
+| **Detalle de plan** | `826b33ec324d47b582c1f2397309fc6d` | [`screen_dir2_detalle_plan.png`](assets/screen_dir2_detalle_plan.png) | Sustituir el hueco `<img>` roto del render HTML de Stitch por foto real local (`drawable-nodpi/`) o Coil cacheada; reemplazar `[TALAVERA HOY]` por `Tuverá`. |
 | **Explorar (Mapa + Lista y Comarcas)** | `9490aafb190b400dbeb31df22767a112` | [`screen_dir2_explorar.png`](assets/screen_dir2_explorar.png) | Sustituir huecos `<img>` rotos en pines circulares y miniatura por fotos reales locales; **omitir el badge `★ 4.9`** de la ficha inferior (puntuaciones/reseñas están fuera del alcance MVP en `SPEC.md`). |
 | **Actualidad y Servicios** | `2eb45a1f788449b792b385edfcec6cdc` | [`screen_dir2_actualidad_servicios.png`](assets/screen_dir2_actualidad_servicios.png) | Mantener grid 2x2 de utilidades (`Farmacias 24h`, `Buses y Búho`, `Agenda Municipal`, `Buzón Local` en amarillo `#FACC15`) y tarjetas RSS de *La Voz del Tajo*, *LOVE Talavera* y *Cover Talavera* sin avatar en top bar. |
 | **Mis Planes (Offline)** | `57a381e6a924411ea15965e72b9c38e9` | [`screen_dir2_mis_planes.png`](assets/screen_dir2_mis_planes.png) | Aplicar en Compose los bordes `1.5.dp` `#141414` (`outline`) sobre el control segmentado y las tarjetas guardadas (omitidos en este render de Stitch) para mantener coherencia 100% con el resto de pantallas. |
-| **Bienvenida exprés (1 pantalla)** | `8aa96da8bdd04fe881d9c821d3c47285` | [`screen_dir2_bienvenida.png`](assets/screen_dir2_bienvenida.png) | Usar el icono oficial [`logo_dir2_cobalto_fanzine.jpg`](assets/logo_dir2_cobalto_fanzine.jpg) + `[NOMBRE]`; 1 sola pantalla sin login ni barra inferior, con selector local de intereses/zona y salto directo. |
+| **Bienvenida exprés (1 pantalla)** | `8aa96da8bdd04fe881d9c821d3c47285` | [`screen_dir2_bienvenida.png`](assets/screen_dir2_bienvenida.png) | Usar el icono oficial [`logo_dir2_cobalto_fanzine.jpg`](assets/logo_dir2_cobalto_fanzine.jpg) + `Tuverá`; 1 sola pantalla sin login ni barra inferior, con selector local de intereses/zona y salto directo. |
 
 ### Notas Técnicas de Adaptación de `Cobalto Fanzine` a Jetpack Compose / Material 3
 
@@ -109,7 +109,7 @@ Para trasladar fielmente el mockup de `Cobalto Fanzine` a Compose (`ui/theme/`, 
    - Mantener la estética del mockup: contenedor flotante oscuro (`#141414` en claro / `#2A2A37` en oscuro con borde `1.5.dp`) y píldora activa en cobalto (`#163CE0` en claro / `#7CA1FF` en oscuro).
 3. **Cabecera superior (`TopBar`) sin cuentas ni avatar (MVP):**
    - El MVP no contempla registro, perfiles ni avatares de usuario (`SPEC.md` / `PRODUCT.md`). En la derecha de la cabecera se colocarán únicamente acciones locales sin login: botón de **búsqueda** y acceso rápido a **Buzón Local / Cambio de tema Claro-Oscuro** (con área táctil mínima de `48.dp`).
-   - A la izquierda irá el icono/monograma elegido (`logo_dir2_cobalto_fanzine.jpg`) + el wordmark definitivo `[NOMBRE]` (pulsable en `Hoy` para restablecer filtros al estado inicial).
+   - A la izquierda irá el icono/monograma elegido (`logo_dir2_cobalto_fanzine.jpg`) + el wordmark definitivo **`Tuverá`** (pulsable en `Hoy` para restablecer filtros al estado inicial).
 4. **Bordes manganeso `1.5.dp`, elevación plana e imágenes reales locales:**
    - Reemplazar elevaciones de sombra difusa por superficie `surfaceContainerLowest` (`#FFFFFF` en claro / `#18181F` en oscuro) + `BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline)` (`#141414` en claro / `#4A4A5E` en oscuro) en tarjetas Bento, tarjetas de planes (incluido `Mis Planes`), controles segmentados y badges sello.
    - Reemplazar los huecos de imagen rotos visibles en los renders HTML de Stitch (`Detalle` y `Explorar`) por los recursos locales verificados (`res/drawable-nodpi/`) y carga Coil con caché/placeholder coherente.
@@ -124,7 +124,7 @@ Para trasladar fielmente el mockup de `Cobalto Fanzine` a Compose (`ui/theme/`, 
 
 ## Notas de Coherencia con `BRAND.md`, `PRODUCT.md` y `SPEC.md`
 
-1. **Wordmark provisional `[NOMBRE]`:** Las capturas de Stitch de Fase 1 y 2a muestran `TALAVERA HOY` / `[TALAVERA HOY]` + monograma `T` únicamente como marcador neutro provisional de exploración visual (`BRAND.md` descarta `Talavera Hoy` por colisión con `talaverahoy.com`). En implementación se aplicará el nombre final seleccionado tras la Ronda 3 de `BRAND.md` (`[NOMBRE]`).
+1. **Marca definitiva `Tuverá`:** Las capturas de Stitch de Fase 1 y 2a muestran `TALAVERA HOY` / `[TALAVERA HOY]` + monograma `T` únicamente como marcador neutro provisional de exploración visual (`BRAND.md` descarta `Talavera Hoy` por colisión con `talaverahoy.com`). En implementación se aplicará el nombre final elegido por el cliente: **`Tuverá`** (*"Tuverá — Planes en Talavera y comarca"*).
 2. **Alcance MVP sin cuentas de usuario:** Coherencia total entre `BRAND.md`, `PRODUCT.md`, `SPEC.md` y la adaptación técnica de `Cobalto Fanzine`: cero login, cero avatares personales y almacenamiento 100% local en Room/DataStore.
 3. **Arquitectura de navegación:** El orden visual de la Home de `Cobalto Fanzine` prioriza *"¿Qué hago hoy / este finde?"* arriba (~85% del primer impacto) y relega prensa local y servicios útiles al bloque inferior de apoyo y a la pestaña `Actualidad y Servicios`.
 
