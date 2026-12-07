@@ -209,8 +209,31 @@ fun HoyContent(
                     }
 
                     else -> {
+                        val headlineHero = uiState.featuredHeadline
                         val hero = uiState.featuredPlan
-                        if (hero != null) {
+                        val preferHeadlineHero = headlineHero != null &&
+                            uiState.selectedMomento == null &&
+                            uiState.searchQuery.isBlank() &&
+                            (hero == null || (hero.origen != PlanOrigen.CURADO_REMOTO && hero.origen != PlanOrigen.RSS_OCIO))
+
+                        if (preferHeadlineHero && headlineHero != null) {
+                            item(key = "hero_headline_${headlineHero.id}") {
+                                HoyHeroHeadlineCard(
+                                    event = headlineHero,
+                                    onClick = { onEventClick(headlineHero.id) }
+                                )
+                            }
+                            if (hero != null) {
+                                item(key = "demoted_hero_${hero.id}") {
+                                    HoyPlanRowCard(
+                                        plan = hero,
+                                        isSaved = hero.id in uiState.savedPlanIds,
+                                        onClick = { onPlanClick(hero) },
+                                        onToggleSave = { onToggleSavePlan(hero) }
+                                    )
+                                }
+                            }
+                        } else if (hero != null) {
                             item(key = "hero_${hero.id}") {
                                 HoyHeroBentoCard(
                                     plan = hero,

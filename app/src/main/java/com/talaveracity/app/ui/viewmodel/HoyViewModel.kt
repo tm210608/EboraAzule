@@ -8,6 +8,7 @@ import com.talaveracity.app.data.local.SettingsDataStore
 import com.talaveracity.app.domain.model.CulturalEvent
 import com.talaveracity.app.domain.model.Plan
 import com.talaveracity.app.domain.model.PlanMomento
+import com.talaveracity.app.domain.model.PlanOrigen
 import com.talaveracity.app.domain.model.PlanVibra
 import com.talaveracity.app.domain.model.WeatherSummary
 import com.talaveracity.app.domain.model.ZonaGuia
@@ -47,6 +48,7 @@ data class HoyUiState(
     val weatherSummary: WeatherSummary? = null,
     val surprisePlan: Plan? = null,
     val lastRandomPlanId: String? = null,
+    val featuredHeadline: CulturalEvent? = null,
     val supportHeadlines: List<CulturalEvent> = emptyList(),
     val preferredInterests: Set<String> = emptySet(),
     val preferredZone: String = ""
@@ -65,6 +67,7 @@ private data class HoyTransientExtras(
     val weatherSummary: WeatherSummary? = null,
     val surprisePlan: Plan? = null,
     val lastRandomPlanId: String? = null,
+    val featuredHeadline: CulturalEvent? = null,
     val supportHeadlines: List<CulturalEvent> = emptyList()
 )
 
@@ -144,7 +147,16 @@ class HoyViewModel @Inject constructor(
                     weather = extras.weatherSummary
                 )
 
-                val featured = filtered.firstOrNull { it.isFeatured } ?: filtered.firstOrNull()
+                val featured = filtered.firstOrNull {
+                    it.isFeatured && it.momento != PlanMomento.ESTE_FINDE
+                } ?: filtered.firstOrNull {
+                    it.zona == ZonaGuia.TALAVERA_CIUDAD &&
+                        (it.origen == PlanOrigen.CURADO_REMOTO || it.origen == PlanOrigen.RSS_OCIO) &&
+                        it.momento != PlanMomento.ESTE_FINDE
+                } ?: filtered.firstOrNull {
+                    it.zona == ZonaGuia.TALAVERA_CIUDAD && it.momento != PlanMomento.ESTE_FINDE
+                } ?: filtered.firstOrNull { it.isFeatured }
+                    ?: filtered.firstOrNull()
                 val remaining = if (featured != null) {
                     filtered.filterNot { it.id == featured.id }
                 } else {
@@ -172,6 +184,7 @@ class HoyViewModel @Inject constructor(
                     weatherSummary = extras.weatherSummary,
                     surprisePlan = extras.surprisePlan,
                     lastRandomPlanId = extras.lastRandomPlanId,
+                    featuredHeadline = extras.featuredHeadline,
                     supportHeadlines = extras.supportHeadlines,
                     preferredInterests = interests,
                     preferredZone = zone
@@ -219,10 +232,17 @@ class HoyViewModel @Inject constructor(
                 val newsResult = newsDeferred.await()
 
                 val cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(MAX_NEWS_AGE_DAYS)
-                val headlines = newsResult.getOrNull()
+                val allRecent = newsResult.getOrNull()
                     ?.filter { it.publishedTimestamp >= cutoff || it.publishedTimestamp == 0L }
-                    ?.take(MAX_SUPPORT_HEADLINES)
                     .orEmpty()
+                val leadHeadline = allRecent.firstOrNull {
+                    !it.categoryTag.equals("COMARCA", ignoreCase = true)
+                } ?: allRecent.firstOrNull()
+                val headlines = if (allRecent.size > MAX_SUPPORT_HEADLINES && leadHeadline != null) {
+                    allRecent.filterNot { it.id == leadHeadline.id }.take(MAX_SUPPORT_HEADLINES)
+                } else {
+                    allRecent.take(MAX_SUPPORT_HEADLINES)
+                }
 
                 val allRemoteFailed = plansResult.isFailure && newsResult.isFailure
 
@@ -231,6 +251,7 @@ class HoyViewModel @Inject constructor(
                         isRefreshing = false,
                         isOffline = allRemoteFailed,
                         weatherSummary = weather ?: current.weatherSummary,
+                        featuredHeadline = leadHeadline ?: current.featuredHeadline,
                         supportHeadlines = if (headlines.isNotEmpty()) headlines else current.supportHeadlines
                     )
                 }

@@ -39,8 +39,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.talaveracity.app.R
+import com.talaveracity.app.domain.model.CulturalEvent
 import com.talaveracity.app.domain.model.Plan
 import com.talaveracity.app.domain.model.PlanCoste
+import com.talaveracity.app.domain.model.ZonaGuia
 import com.talaveracity.app.ui.components.CeramicStampCard
 import com.talaveracity.app.ui.components.StampBadgeStyle
 import com.talaveracity.app.ui.components.StampMonoBadge
@@ -91,6 +93,48 @@ internal fun HoySectionHeader(
             ) {
                 Text(text = actionLabel, style = MaterialTheme.typography.labelLarge)
             }
+        }
+    }
+}
+
+@Composable
+internal fun HoyHeroHeadlineCard(
+    event: CulturalEvent,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val fallbackRes = ComarcaImageResolver.resolveZonaToDrawable(ZonaGuia.TALAVERA_CIUDAD)
+    CeramicStampCard(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp), onClick = onClick) {
+        Box(modifier = Modifier.fillMaxWidth().height(210.dp)) {
+            AsyncImage(
+                model = event.imageUrl.takeIf { it.isNotBlank() } ?: fallbackRes,
+                contentDescription = event.title,
+                placeholder = painterResource(fallbackRes),
+                error = painterResource(fallbackRes),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            StampMonoBadge(
+                text = "ACTUALIDAD · ${event.sourceName.uppercase()}",
+                style = StampBadgeStyle.ENAMEL_YELLOW,
+                modifier = Modifier.align(Alignment.TopStart).padding(12.dp)
+            )
+        }
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = event.title,
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = "${event.location} · ${event.date}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
