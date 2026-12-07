@@ -60,7 +60,7 @@ import com.talaveracity.app.ui.components.CeramicPillChip
 import com.talaveracity.app.ui.components.CeramicStampCard
 import com.talaveracity.app.ui.components.StampBadgeStyle
 import com.talaveracity.app.ui.components.StampMonoBadge
-import com.talaveracity.app.ui.theme.CobaltoOutlineWidth
+import com.talaveracity.app.ui.theme.CobaltoHairlineWidth
 import com.talaveracity.app.ui.theme.LocalTuveraColors
 import com.talaveracity.app.ui.theme.MonoTagStyle
 import com.talaveracity.app.ui.theme.PillShape
@@ -95,7 +95,7 @@ fun ExplorationSearchField(query: String, onQueryChange: (String) -> Unit, modif
             focusedContainerColor = LocalTuveraColors.current.cardSurface,
             unfocusedContainerColor = LocalTuveraColors.current.cardSurface,
             focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
         ),
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)
     )
@@ -197,7 +197,7 @@ fun CompactPoiBottomSheet(
     Surface(
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         color = LocalTuveraColors.current.cardSurface,
-        border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(CobaltoHairlineWidth, MaterialTheme.colorScheme.outlineVariant),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         modifier = modifier.fillMaxWidth()
@@ -224,7 +224,7 @@ fun CompactPoiBottomSheet(
                     model = punto.imageRes,
                     contentDescription = punto.titulo,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(88.dp).clip(TuveraShapes.small).border(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline, TuveraShapes.small)
+                    modifier = Modifier.size(88.dp).clip(TuveraShapes.small)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -239,7 +239,7 @@ fun CompactPoiBottomSheet(
                     onClick = onToggleAudio,
                     shape = CircleShape,
                     color = if (estaReproduciendo) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
+                    border = BorderStroke(CobaltoHairlineWidth, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.size(48.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -250,7 +250,7 @@ fun CompactPoiBottomSheet(
                     onClick = onOpenExternalMaps,
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
+                    border = BorderStroke(CobaltoHairlineWidth, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.size(48.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Directions, contentDescription = stringResource(R.string.btn_directions)) }

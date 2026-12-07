@@ -289,23 +289,38 @@ fun PoiMapCarousel(
             CeramicStampCard(
                 onClick = { onPoiClick(punto) },
                 contentPadding = PaddingValues(10.dp),
-                modifier = Modifier.width(280.dp).heightIn(min = 96.dp)
+                modifier = Modifier.width(248.dp)
             ) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     AsyncImage(
                         model = punto.imageRes,
                         contentDescription = punto.titulo,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(72.dp).clip(TuveraShapes.small).border(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline, TuveraShapes.small)
+                        modifier = Modifier
+                            .size(68.dp)
+                            .clip(TuveraShapes.small)
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column(modifier = Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        StampMonoBadge(
-                            text = if (driveMin == 0) "EN TALAVERA" else "$driveMin MIN EN COCHE",
-                            style = if (driveMin == 0) StampBadgeStyle.COPPER_GREEN else StampBadgeStyle.ENAMEL_YELLOW
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = punto.titulo,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        Text(punto.titulo, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("${punto.municipio} · ${punto.duracionRuta}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        val distanceLabel = if (driveMin == 0) "Talavera" else "$driveMin min"
+                        Text(
+                            text = "$distanceLabel · ${punto.duracionRuta}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
