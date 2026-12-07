@@ -25,6 +25,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -136,9 +137,11 @@ fun OsmComarcaMap(
     }
 
     AndroidView(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().clipToBounds(),
         factory = { viewContext ->
             MapView(viewContext).apply {
+                clipChildren = true
+                clipToPadding = true
                 // Evita destruir el motor de teselas si Navigation 3 reubica o desacopla temporalmente la vista
                 setDestroyMode(false)
                 setTileSource(TileSourceFactory.MAPNIK)

@@ -45,7 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.talaveracity.app.R
 import com.talaveracity.app.ui.theme.AmarilloEsmalte
-import com.talaveracity.app.ui.theme.CobaltoOutlineWidth
+import com.talaveracity.app.ui.theme.CobaltoHairlineWidth
 import com.talaveracity.app.ui.theme.LocalTuveraColors
 import com.talaveracity.app.ui.theme.MonoTagStyle
 import com.talaveracity.app.ui.theme.TuveraShapes
@@ -71,7 +71,7 @@ fun BrandTopBar(
     onInboxClick: (() -> Unit)? = null
 ) {
     val resolvedTitle = title ?: stringResource(R.string.brand_name)
-    val resolvedSubtitle = subtitle ?: stringResource(R.string.topbar_subtitle_default)
+    val resolvedSubtitle = subtitle.orEmpty()
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -190,8 +190,8 @@ fun BrandTopBar(
             }
 
             HorizontalDivider(
-                thickness = CobaltoOutlineWidth,
-                color = MaterialTheme.colorScheme.outline
+                thickness = CobaltoHairlineWidth,
+                color = MaterialTheme.colorScheme.outlineVariant
             )
         }
     }
@@ -223,7 +223,10 @@ private fun TopBarActionButton(
         shape = CircleShape,
         color = containerColor,
         contentColor = iconTint,
-        border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(
+            CobaltoHairlineWidth,
+            if (highlightYellow) AmarilloEsmalte else MaterialTheme.colorScheme.outlineVariant
+        ),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {

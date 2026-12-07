@@ -150,7 +150,7 @@ fun HoyContent(
                     top = innerPadding.calculateTopPadding() + 14.dp,
                     bottom = innerPadding.calculateBottomPadding() + 24.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 item(key = "header") {
                     HoyContextualHeader(
@@ -174,10 +174,8 @@ fun HoyContent(
                 item(key = "filters_and_surprise") {
                     HoyFilterAndSurpriseBar(
                         selectedMomento = uiState.selectedMomento,
-                        selectedVibra = uiState.selectedVibra,
                         hasCandidates = uiState.plans.isNotEmpty(),
                         onSelectMomento = onSelectMomento,
-                        onSelectVibra = onSelectVibra,
                         onSurpriseMe = onSurpriseMe
                     )
                 }
@@ -213,12 +211,6 @@ fun HoyContent(
                     else -> {
                         val hero = uiState.featuredPlan
                         if (hero != null) {
-                            item(key = "hero_section_title") {
-                                HoySectionHeader(
-                                    tag = "Bento · Planazo del día",
-                                    title = "Lo que no falla hoy"
-                                )
-                            }
                             item(key = "hero_${hero.id}") {
                                 HoyHeroBentoCard(
                                     plan = hero,
@@ -242,8 +234,8 @@ fun HoyContent(
                         if (uiState.regularPlans.isNotEmpty()) {
                             item(key = "more_plans_header") {
                                 HoySectionHeader(
-                                    tag = "Más opciones (${uiState.regularPlans.size})",
-                                    title = "Planes en Talavera y alrededores"
+                                    tag = "",
+                                    title = "Más planes"
                                 )
                             }
                             items(uiState.regularPlans, key = { it.id }) { plan ->

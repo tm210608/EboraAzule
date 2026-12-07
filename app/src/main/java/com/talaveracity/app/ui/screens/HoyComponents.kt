@@ -45,7 +45,7 @@ import com.talaveracity.app.ui.components.CeramicStampCard
 import com.talaveracity.app.ui.components.StampBadgeStyle
 import com.talaveracity.app.ui.components.StampMonoBadge
 import com.talaveracity.app.ui.theme.AmarilloEsmalte
-import com.talaveracity.app.ui.theme.CobaltoOutlineWidth
+import com.talaveracity.app.ui.theme.CobaltoHairlineWidth
 import com.talaveracity.app.ui.theme.MonoTagStyle
 import com.talaveracity.app.ui.theme.OnAmarilloEsmalte
 import com.talaveracity.app.ui.theme.PillShape
@@ -76,14 +76,16 @@ internal fun HoySectionHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = tag.uppercase(), style = MonoTagStyle, color = MaterialTheme.colorScheme.primary)
+            if (tag.isNotBlank()) {
+                Text(text = tag.uppercase(), style = MonoTagStyle, color = MaterialTheme.colorScheme.primary)
+            }
             Text(text = title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         }
         if (actionLabel != null && onActionClick != null) {
             OutlinedButton(
                 onClick = onActionClick,
                 shape = PillShape,
-                border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
+                border = BorderStroke(CobaltoHairlineWidth, MaterialTheme.colorScheme.outlineVariant),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
@@ -115,41 +117,22 @@ internal fun HoyHeroBentoCard(
             )
             Row(
                 modifier = Modifier.fillMaxWidth().padding(12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 StampMonoBadge(text = plan.scheduleLabel, style = StampBadgeStyle.ENAMEL_YELLOW)
-                StampMonoBadge(
-                    text = if (plan.coste == PlanCoste.GRATIS) "GRATIS" else plan.priceLabel,
-                    style = StampBadgeStyle.COBALT
-                )
-            }
-            Surface(
-                modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
-                shape = TuveraShapes.small,
-                color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.92f),
-                border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(Icons.Rounded.LocationOn, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(13.dp))
-                    Text(plan.location, style = MonoTagStyle, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
             }
         }
 
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                Text(text = plan.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(text = plan.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Spacer(modifier = Modifier.width(8.dp))
                 Surface(
                     onClick = onToggleSave,
                     shape = CircleShape,
                     color = if (isSaved) AmarilloEsmalte else MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
+                    border = BorderStroke(CobaltoHairlineWidth, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.size(48.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -162,17 +145,14 @@ internal fun HoyHeroBentoCard(
                 }
             }
 
-            Text(text = plan.summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    plan.vibras.take(2).forEach { vibra -> StampMonoBadge(text = vibra.label, style = StampBadgeStyle.NEUTRAL) }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.btn_explore_more), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-                }
-            }
+            val priceText = if (plan.coste == PlanCoste.GRATIS) "Gratis" else plan.priceLabel
+            Text(
+                text = "${plan.location} · $priceText",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -186,8 +166,8 @@ internal fun HoyComarcaEscapesRow(
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HoySectionHeader(
-            tag = "A menos de 30 min",
-            title = "Escapadas por la comarca",
+            tag = "",
+            title = "Escapadas cerca",
             actionLabel = stringResource(R.string.nav_explorar),
             onActionClick = onNavigateToExplorar
         )
@@ -234,15 +214,11 @@ internal fun HoyPlanRowCard(
                 placeholder = painterResource(fallbackRes),
                 error = painterResource(fallbackRes),
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(82.dp).clip(TuveraShapes.small)
+                modifier = Modifier.size(76.dp).clip(TuveraShapes.small)
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    StampMonoBadge(text = plan.momento.label, style = StampBadgeStyle.ENAMEL_YELLOW)
-                    StampMonoBadge(text = if (plan.coste == PlanCoste.GRATIS) "GRATIS" else plan.priceLabel, style = StampBadgeStyle.NEUTRAL)
-                }
                 Text(plan.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(plan.location, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("${plan.location} · ${plan.momento.label}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             IconButton(onClick = onToggleSave, modifier = Modifier.size(48.dp)) {
                 Icon(

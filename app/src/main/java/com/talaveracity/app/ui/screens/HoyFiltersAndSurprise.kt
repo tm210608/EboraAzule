@@ -61,8 +61,7 @@ import com.talaveracity.app.ui.components.CeramicStampCard
 import com.talaveracity.app.ui.components.StampBadgeStyle
 import com.talaveracity.app.ui.components.StampMonoBadge
 import com.talaveracity.app.ui.theme.AmarilloEsmalte
-import com.talaveracity.app.ui.theme.CobaltoOutlineWidth
-import com.talaveracity.app.ui.theme.MonoTagStyle
+import com.talaveracity.app.ui.theme.CobaltoHairlineWidth
 import com.talaveracity.app.ui.theme.OnAmarilloEsmalte
 import com.talaveracity.app.ui.theme.PillShape
 import com.talaveracity.app.ui.theme.TuveraShapes
@@ -94,39 +93,11 @@ internal fun HoyContextualHeader(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            StampMonoBadge(text = "AGENDA VIVA · TALAVERA", style = StampBadgeStyle.COPPER_GREEN)
-            if (weatherSummary != null) {
-                Surface(
-                    shape = PillShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(Icons.Rounded.WbSunny, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
-                        Text(
-                            text = "${weatherSummary.temperatureCelsius}°C · ${weatherSummary.conditionLabel}",
-                            style = MonoTagStyle,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-        }
-
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(text = stringResource(headerCopy.titleRes), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
-        Text(text = stringResource(headerCopy.subtitleRes), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val subtitleBase = stringResource(headerCopy.subtitleRes)
+        val subtitleWithWeather = if (weatherSummary != null) "$subtitleBase · ${weatherSummary.temperatureCelsius}°C" else subtitleBase
+        Text(text = subtitleWithWeather, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         AnimatedVisibility(visible = isOffline) {
             CeramicStampCard(
@@ -186,8 +157,8 @@ internal fun HoyInlineSearchBar(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MaterialTheme.colorScheme.outline,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
             )
@@ -198,52 +169,37 @@ internal fun HoyInlineSearchBar(
 @Composable
 internal fun HoyFilterAndSurpriseBar(
     selectedMomento: PlanMomento?,
-    selectedVibra: PlanVibra?,
     hasCandidates: Boolean,
     onSelectMomento: (PlanMomento?) -> Unit,
-    onSelectVibra: (PlanVibra?) -> Unit,
     onSurpriseMe: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            items(PlanMomento.entries) { momento ->
-                CeramicPillChip(label = momento.label, selected = selectedMomento == momento, onClick = { onSelectMomento(momento) })
-            }
-            item {
-                Button(
-                    onClick = onSurpriseMe,
-                    enabled = hasCandidates,
-                    shape = PillShape,
-                    border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AmarilloEsmalte,
-                        contentColor = OnAmarilloEsmalte,
-                        disabledContainerColor = AmarilloEsmalte.copy(alpha = 0.45f),
-                        disabledContentColor = OnAmarilloEsmalte.copy(alpha = 0.6f)
-                    ),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) {
-                    Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.btn_surprise_me), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                }
-            }
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items(PlanMomento.entries) { momento ->
+            CeramicPillChip(label = momento.label, selected = selectedMomento == momento, onClick = { onSelectMomento(momento) })
         }
-
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            item {
-                CeramicPillChip(
-                    label = stringResource(R.string.vibe_todo),
-                    selected = selectedVibra == null,
-                    onClick = { onSelectVibra(null) },
-                    selectedContainerColor = MaterialTheme.colorScheme.secondary,
-                    selectedContentColor = MaterialTheme.colorScheme.onSecondary
-                )
-            }
-            items(PlanVibra.entries) { vibra ->
-                CeramicPillChip(label = vibra.label, selected = selectedVibra == vibra, onClick = { onSelectVibra(vibra) })
+        item {
+            Button(
+                onClick = onSurpriseMe,
+                enabled = hasCandidates,
+                shape = PillShape,
+                border = BorderStroke(CobaltoHairlineWidth, MaterialTheme.colorScheme.outlineVariant),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AmarilloEsmalte,
+                    contentColor = OnAmarilloEsmalte,
+                    disabledContainerColor = AmarilloEsmalte.copy(alpha = 0.45f),
+                    disabledContentColor = OnAmarilloEsmalte.copy(alpha = 0.6f)
+                ),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(stringResource(R.string.btn_surprise_me), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -280,7 +236,7 @@ internal fun HoySurpriseResultCard(
             Button(
                 onClick = onOpenPlan,
                 shape = PillShape,
-                border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
+                border = BorderStroke(CobaltoHairlineWidth, MaterialTheme.colorScheme.primary),
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) {
                 Text(stringResource(R.string.btn_explore_more), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -291,7 +247,7 @@ internal fun HoySurpriseResultCard(
                 OutlinedButton(
                     onClick = onPickAnother,
                     shape = PillShape,
-                    border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
+                    border = BorderStroke(CobaltoHairlineWidth, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text(stringResource(R.string.surprise_another), maxLines = 1)

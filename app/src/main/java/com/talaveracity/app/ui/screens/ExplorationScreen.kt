@@ -38,10 +38,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.gms.location.LocationServices
@@ -158,7 +160,6 @@ fun ExplorationContent(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             BrandTopBar(
-                subtitle = "EXPLORAR · ${puntosVisibles.size} ENCLAVES",
                 onLogoClick = { isSearchExpanded = false; onResetFilters() },
                 onSearchClick = { isSearchExpanded = !isSearchExpanded },
                 onThemeToggleClick = onThemeToggleClick,
@@ -177,7 +178,6 @@ fun ExplorationContent(
                     ExplorationSearchField(query = uiState.searchQuery, onQueryChange = onSearchQueryChange)
                 }
                 ComarcasFilterChips(selectedZona = uiState.selectedZona, onZonaSelected = onZonaSelected)
-                DurationAndExperienceChips(uiState.selectedDuration, uiState.selectedExperienceType, onDurationSelected, onExperienceSelected)
                 AnimatedVisibility(visible = uiState.showLocationBanner) {
                     LocationPermissionNoticeBanner(onRequestPermission = onRequestLocation, onDismiss = onDismissLocationBanner)
                 }
@@ -186,7 +186,7 @@ fun ExplorationContent(
             AnimatedContent(
                 targetState = uiState.viewMode,
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).clipToBounds(),
                 label = "explorationViewMode"
             ) { mode ->
                 when (mode) {
@@ -242,11 +242,17 @@ private fun ExplorationMapPane(
     val puntoSeleccionado = uiState.puntoInteresSeleccionado
     val nextPoi = remember(puntoSeleccionado, puntosVisibles) { puntoSeleccionado?.let { suggestedNextPoi(it, puntosVisibles) } }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        OsmComarcaMap(puntosVisibles, puntoSeleccionado, uiState.selectedZona, onPoiSelected)
+    Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
+        OsmComarcaMap(
+            puntos = puntosVisibles,
+            puntoSeleccionado = puntoSeleccionado,
+            selectedZona = uiState.selectedZona,
+            onPoiSelected = onPoiSelected,
+            modifier = Modifier.fillMaxSize().zIndex(0f)
+        )
 
         Row(
-            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+            modifier = Modifier.align(Alignment.TopEnd).zIndex(1f).padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -262,7 +268,7 @@ private fun ExplorationMapPane(
             visible = puntoSeleccionado != null,
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier.align(Alignment.BottomCenter).zIndex(1f)
         ) {
             puntoSeleccionado?.let { punto ->
                 CompactPoiBottomSheet(
@@ -280,7 +286,7 @@ private fun ExplorationMapPane(
         }
 
         if (puntoSeleccionado == null && puntosVisibles.isNotEmpty()) {
-            Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(modifier = Modifier.align(Alignment.BottomCenter).zIndex(1f).fillMaxWidth().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 uiState.puntoAudioActivo?.let { audioPoi ->
                     FloatingAudioMiniPlayer(audioPoi, uiState.estaReproduciendoAudio, uiState.progresoAudio, { onPoiSelected(audioPoi) }, onToggleAudio, onStopAudio)
                 }

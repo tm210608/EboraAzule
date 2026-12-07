@@ -39,7 +39,7 @@ import com.talaveracity.app.ui.components.CeramicStampCard
 import com.talaveracity.app.ui.components.StampBadgeStyle
 import com.talaveracity.app.ui.components.StampMonoBadge
 import com.talaveracity.app.ui.theme.AmarilloEsmalte
-import com.talaveracity.app.ui.theme.CobaltoOutlineWidth
+import com.talaveracity.app.ui.theme.CobaltoHairlineWidth
 import com.talaveracity.app.ui.theme.MonoTagStyle
 import com.talaveracity.app.ui.theme.OnAmarilloEsmalte
 import com.talaveracity.app.ui.theme.PillShape
@@ -54,11 +54,6 @@ internal fun HoySupportPressBlock(
     modifier: Modifier = Modifier
 ) {
     CeramicStampCard(modifier = modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Rounded.Newspaper, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-            StampMonoBadge(text = "PRENSA LOCAL", style = StampBadgeStyle.INK)
-        }
-        Spacer(modifier = Modifier.height(8.dp))
         Text(stringResource(R.string.home_press_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
         Text(stringResource(R.string.home_press_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
@@ -85,7 +80,7 @@ internal fun HoySupportPressBlock(
             Button(
                 onClick = onNavigateToNewsServices,
                 shape = PillShape,
-                border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
+                border = BorderStroke(CobaltoHairlineWidth, MaterialTheme.colorScheme.primary),
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) {
                 Text(stringResource(R.string.home_press_cta), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -93,7 +88,7 @@ internal fun HoySupportPressBlock(
             OutlinedButton(
                 onClick = onOpenFeedback,
                 shape = PillShape,
-                border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
+                border = BorderStroke(CobaltoHairlineWidth, MaterialTheme.colorScheme.outlineVariant),
                 colors = ButtonDefaults.outlinedButtonColors(containerColor = AmarilloEsmalte, contentColor = OnAmarilloEsmalte),
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
@@ -130,7 +125,7 @@ internal fun HoyEmptyStateCard(
         Button(
             onClick = onResetFilters,
             shape = PillShape,
-            border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
+            border = BorderStroke(CobaltoHairlineWidth, MaterialTheme.colorScheme.primary),
             modifier = Modifier.heightIn(min = 48.dp)
         ) {
             Text(stringResource(if (isSearchEmpty) R.string.empty_search_cta else R.string.empty_home_cta))

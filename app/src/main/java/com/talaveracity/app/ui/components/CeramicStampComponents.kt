@@ -53,6 +53,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.talaveracity.app.ui.theme.AmarilloEsmalte
+import com.talaveracity.app.ui.theme.CobaltoHairlineWidth
 import com.talaveracity.app.ui.theme.CobaltoOutlineWidth
 import com.talaveracity.app.ui.theme.CobaltoUltramar
 import com.talaveracity.app.ui.theme.ExpressiveMotion
@@ -151,12 +152,12 @@ fun CeramicStampCard(
     modifier: Modifier = Modifier,
     shape: Shape = TuveraShapes.medium,
     containerColor: Color = LocalTuveraColors.current.cardSurface,
-    borderColor: Color = MaterialTheme.colorScheme.outline,
+    borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val border = BorderStroke(CobaltoOutlineWidth, borderColor)
+    val border = BorderStroke(CobaltoHairlineWidth, borderColor)
     val body: @Composable () -> Unit = { Column(Modifier.padding(contentPadding), content = content) }
     if (onClick != null) {
         Surface(
@@ -216,7 +217,10 @@ fun CeramicPillChip(
         shape = PillShape,
         color = containerColor,
         contentColor = contentColor,
-        border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(
+            CobaltoHairlineWidth,
+            if (selected) selectedContainerColor else MaterialTheme.colorScheme.outlineVariant
+        ),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -270,7 +274,6 @@ fun StampMonoBadge(
         shape = StampBadgeShape,
         color = containerColor,
         contentColor = contentColor,
-        border = BorderStroke(CobaltoOutlineWidth, MaterialTheme.colorScheme.outline),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
