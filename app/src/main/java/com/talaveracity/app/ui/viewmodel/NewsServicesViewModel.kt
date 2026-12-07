@@ -204,14 +204,14 @@ fun defaultTalaveraUtilities(): List<LocalUtilityItem> = listOf(
         title = "Farmacias 24h",
         subtitle = "Guardias de hoy en Talavera",
         actionType = UtilityActionType.EXTERNAL_URL,
-        target = "https://www.cof-toledo.org/farmacias-de-guardia"
+        target = "https://farmaciasdeguardia.cofcam.es/"
     ),
     LocalUtilityItem(
         id = "buses_buho",
-        title = "Buses y Búho",
-        subtitle = "Horarios, paradas y nocturno de finde",
+        title = "Autobuses Urbanos",
+        subtitle = "Líneas y horarios de Talavera",
         actionType = UtilityActionType.EXTERNAL_URL,
-        target = "https://www.talavera.es/content/transporte-urbano"
+        target = "https://www.monbus.es/es"
     ),
     LocalUtilityItem(
         id = "agenda_municipal",
