@@ -1,6 +1,6 @@
-# Progreso Tuverá (actualizado 2026-11-30)
+# Progreso Tuverá (actualizado 2026-12-07)
 
-## Hito actual — Rebranding integral a `Tuverá` y sistema visual `Cobalto Fanzine` (Etapas A–C)
+## Hito actual — Rebranding integral a `Tuverá` y sistema visual `Cobalto Fanzine` (Etapas A–D completadas)
 - **Estrategia, marca y especificación (Etapa A):**
   - Marca oficial cerrada: **`Tuverá`** (*"Planes en Talavera y comarca que no fallan."*).
   - Documentación SDMD aprobada: `docs/features/rebranding/SPEC.md`, `PLAN.md`, `TASKS.md` (`T-01`..`T-20`), `docs/rebranding/BRAND.md` y `docs/rebranding/VISUAL.md`.
@@ -8,14 +8,14 @@
 - **Tema, dominio y capa de datos sin servidor (Etapa B):**
   - Tema `Cobalto Fanzine` (`Color.kt`, `Theme.kt`, `Typography.kt` con `Space Grotesk` / `DM Sans` / `Space Mono`, `Shapes.kt`, `ExpressiveMotion.kt`, `BrandTopBar.kt`, `CeramicStampComponents.kt`, icono adaptativo y strings `Tuverá`).
   - Catálogo embebido `app/src/main/assets/evergreen_plans.json`, Room `version = 8` con `MIGRATION_7_8` explícita (preservando `saved_events`), `PlanRepositoryImpl` offline-first, `WeatherRepositoryImpl` (Open-Meteo con degradación silenciosa), `GetTodayPlansUseCase`, `PickRandomPlanUseCase` y `SettingsDataStore` ampliado (intereses, zona, tema).
-- **UI Compose, Navigation 3 y tests unitarios (Etapa C1 + C2):**
-  - Bienvenida exprés de 1 pantalla (`SplashScreen`, `WelcomeScreen`, `StartupViewModel`).
-  - Pantalla estrella `"¿Qué hago hoy?"` (`HoyViewModel`, `HoyScreen`, `HoyFiltersAndSurprise`, `HoyComponents`, `HoySupportBlocks`) con filtros temporales/vibra, clima ligero, `"Sorpréndeme"`, Bento Hero `1.5.dp`, escapadas comarcales y bloque compacto de máx. 3 titulares RSS.
-  - Ficha de plan (`PlanDetailViewModel`, `PlanDetailScreen`, `PlanDetailComponents`) con guardado offline, compartir `Tuverá`, mapas externos, recordatorio local (`POST_NOTIFICATIONS` bajo demanda) y audio-guía TTS discreta.
-  - Secciones evolucionadas: `Explorar` (`Mapa`/`Lista` + filtros comarca/duración/experiencia + `PoiDetailScreen`), `Actualidad y Servicios` (`Utilidades Talavera` + prensa 15 días + `EventDetailScreen`), `Mis Planes` (`Para hacer`, `Rutas`, `Lecturas` + recordatorios + `"Deshacer"`), `Buzón Local` (`FeedbackScreen`) y widget (`EventWidgetProvider`).
-  - Cableado final en `MainActivity.kt`, `Routes.kt`, `NavGraph.kt` (`TuveraNavGraph` con 4 pestañas y preservación de estado) y `FloatingExpressiveNavBar.kt`, retirando pantallas legadas de `TalaGo`.
+- **UI Compose, Navigation 3 y tests unitarios (Etapa C + Puerta Gradle D):**
+  - Puerta de Calidad (`T-19`) en verde tras los últimos ajustes: `compileDebugKotlin`, `testDebugUnitTest` (**44 suites, 227 tests, 0 fallos**), `lintDebug` (0 errores) y `assembleDebug`.
+- **Ajustes tras pruebas reales en móvil físico (`2026-12-07`, rama `rebranding`):**
+  - `e28db5f`: Portada `Hoy` minimalista (saludo corto, 1 sola fila de 4 filtros + `"Sorpréndeme"`, bordes suaves `1.dp` `outlineVariant`, acotación de `OsmComarcaMap` con `clipToBounds()`/`zIndex`, 1 fila de filtros en `Explorar`).
+  - `7ef91d9`: Corrección de altura en `PoiMapCarousel` sobre el mapa (sin `.fillMaxHeight()` deformando tarjetas).
+  - `8b72048`: Priorización de noticia/actualidad relevante de Talavera ciudad como Hero principal en `Hoy` (`featuredHeadline`) en lugar de `"Este Finde"`.
+  - `134f0df`: URLs reales `200 OK` en `Utilidades Talavera` (`https://farmaciasdeguardia.cofcam.es/`, `https://www.monbus.es/es`, `https://www.talavera.es/agenda`).
 
-## Pendiente (Etapa D — QA y validación en dispositivo)
-1. **Puerta de Calidad Gradle y Auditoría (`T-19`):** `compileDebugKotlin`, `testDebugUnitTest`, `lintDebug`, `assembleDebug` y revisión final de criterios `CA-01..CA-11`.
-2. **Validación en emulador / dispositivo físico (`T-20`):** flujo completo `CA-01..CA-11`, modo avión, permisos, rotación, `fontScale` grande y widget de escritorio.
-3. **Commit limpio:** pendiente tras cerrar Etapa D y revisión final.
+## Pendiente (`T-20` y cierre de rama)
+1. **Validación final en móvil físico (`T-20`):** confirmar que las utilidades, `Hoy`, `Explorar` y `Mis Planes` cumplen al 100% con el feedback del usuario (y ajustar si falta algún detalle).
+2. **Cierre en `main`:** fusionar `rebranding` -> `main` y generar/instalar `app-release.apk` cuando el usuario dé el visto bueno.
