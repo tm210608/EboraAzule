@@ -211,16 +211,17 @@ fun HoyContent(
                     else -> {
                         val headlineHero = uiState.featuredHeadline
                         val hero = uiState.featuredPlan
-                        val preferHeadlineHero = headlineHero != null &&
+                        val activeHeadlineHero = headlineHero?.takeIf {
                             uiState.selectedMomento == null &&
-                            uiState.searchQuery.isBlank() &&
-                            (hero == null || (hero.origen != PlanOrigen.CURADO_REMOTO && hero.origen != PlanOrigen.RSS_OCIO))
+                                uiState.searchQuery.isBlank() &&
+                                (hero == null || (hero.origen != PlanOrigen.CURADO_REMOTO && hero.origen != PlanOrigen.RSS_OCIO))
+                        }
 
-                        if (preferHeadlineHero && headlineHero != null) {
-                            item(key = "hero_headline_${headlineHero.id}") {
+                        if (activeHeadlineHero != null) {
+                            item(key = "hero_headline_${activeHeadlineHero.id}") {
                                 HoyHeroHeadlineCard(
-                                    event = headlineHero,
-                                    onClick = { onEventClick(headlineHero.id) }
+                                    event = activeHeadlineHero,
+                                    onClick = { onEventClick(activeHeadlineHero.id) }
                                 )
                             }
                             if (hero != null) {

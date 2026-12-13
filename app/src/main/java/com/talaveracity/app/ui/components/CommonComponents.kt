@@ -8,9 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.talaveracity.app.ui.theme.AmarilloCeramica
-import com.talaveracity.app.ui.theme.AzulCobalto
-import com.talaveracity.app.ui.theme.VerdeCobre
+import com.talaveracity.app.ui.theme.AmarilloEsmalte
+import com.talaveracity.app.ui.theme.CobaltoUltramar
+import com.talaveracity.app.ui.theme.VerdeCobreFanzine
 
 @Composable
 fun GrecaTalavera(modifier: Modifier = Modifier) {
@@ -27,7 +27,7 @@ fun GrecaTalavera(modifier: Modifier = Modifier) {
             
             // Línea base azul cobalto
             drawLine(
-                color = AzulCobalto,
+                color = CobaltoUltramar,
                 start = Offset(startX, size.height / 2),
                 end = Offset(startX + patternWidth, size.height / 2),
                 strokeWidth = 4f
@@ -35,13 +35,13 @@ fun GrecaTalavera(modifier: Modifier = Modifier) {
             
             // Rombos decorativos tricolores
             drawCircle(
-                color = AmarilloCeramica,
+                color = AmarilloEsmalte,
                 radius = 6f,
                 center = Offset(startX + patternWidth / 4, size.height / 2)
             )
             
             drawCircle(
-                color = VerdeCobre,
+                color = VerdeCobreFanzine,
                 radius = 6f,
                 center = Offset(startX + (patternWidth * 3) / 4, size.height / 2)
             )

@@ -35,9 +35,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.talaveracity.app.domain.model.PuntoInteres
 import com.talaveracity.app.domain.model.ZonaGuia
-import com.talaveracity.app.ui.theme.AmarilloAlfarero
-import com.talaveracity.app.ui.theme.CobaltoElectrico
-import com.talaveracity.app.ui.theme.TerracotaCoral
+import com.talaveracity.app.ui.theme.AmarilloEsmalte
+import com.talaveracity.app.ui.theme.CobaltoUltramar
+import com.talaveracity.app.ui.theme.ErrorLight
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -238,11 +238,11 @@ private fun createNeoCeramicPin(context: Context, isSelected: Boolean): Drawable
         style = Paint.Style.FILL
     }
     val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = if (isSelected) TerracotaCoral.toArgb() else CobaltoElectrico.toArgb()
+        color = if (isSelected) ErrorLight.toArgb() else CobaltoUltramar.toArgb()
         style = Paint.Style.FILL
     }
     val centerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = if (isSelected) AmarilloAlfarero.toArgb() else android.graphics.Color.WHITE
+        color = if (isSelected) AmarilloEsmalte.toArgb() else android.graphics.Color.WHITE
         style = Paint.Style.FILL
     }
 
