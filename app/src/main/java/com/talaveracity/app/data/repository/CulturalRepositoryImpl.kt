@@ -21,7 +21,8 @@ import javax.inject.Inject
 data class NewsFeedConfig(
     val url: String,
     val sourceName: String,
-    val defaultCategory: String
+    val defaultCategory: String,
+    val requireLocalRelevance: Boolean = false
 )
 
 const val MAX_NEWS_AGE_DAYS = 15L
@@ -36,6 +37,12 @@ class CulturalRepositoryImpl @Inject constructor(
     private val rssParser = TalaveraRssParser()
 
     private val officialNewsFeeds = listOf(
+        // Fuentes directas locales y comarcales (Talavera, Cultura, Deportes y Comarcas)
+        NewsFeedConfig(
+            url = "https://www.lavozdeltajo.com/rss/seccion/100/",
+            sourceName = "La Voz del Tajo",
+            defaultCategory = "CIUDAD"
+        ),
         NewsFeedConfig(
             url = "https://www.lavozdeltajo.com/rss/seccion/53/",
             sourceName = "La Voz del Tajo",
@@ -45,6 +52,16 @@ class CulturalRepositoryImpl @Inject constructor(
             url = "https://www.lavozdeltajo.com/rss/seccion/12/",
             sourceName = "La Voz del Tajo",
             defaultCategory = "COMARCA"
+        ),
+        NewsFeedConfig(
+            url = "https://www.lavozdeltajo.com/rss/seccion/101/",
+            sourceName = "La Voz del Tajo",
+            defaultCategory = "CULTURA"
+        ),
+        NewsFeedConfig(
+            url = "https://www.lavozdeltajo.com/rss/seccion/14/",
+            sourceName = "La Voz del Tajo",
+            defaultCategory = "DEPORTES"
         ),
         NewsFeedConfig(
             url = "https://www.lavozdeltajo.com/rss/ultimasNoticias/",
@@ -60,6 +77,24 @@ class CulturalRepositoryImpl @Inject constructor(
             url = "https://www.covertalavera.com/feed/",
             sourceName = "Cover Talavera",
             defaultCategory = "CIUDAD"
+        ),
+        NewsFeedConfig(
+            url = "https://toledodiario.es/tag/talavera-de-la-reina/feed/",
+            sourceName = "ToledoDiario",
+            defaultCategory = "CIUDAD"
+        ),
+        // Fuentes provinciales/regionales filtradas automáticamente a Talavera y su comarca
+        NewsFeedConfig(
+            url = "https://www.clm24.es/rss/toledo/",
+            sourceName = "CLM24",
+            defaultCategory = "CIUDAD",
+            requireLocalRelevance = true
+        ),
+        NewsFeedConfig(
+            url = "https://www.elespanol.com/rss/eldigitalcastillalamancha/",
+            sourceName = "El Digital CLM",
+            defaultCategory = "CIUDAD",
+            requireLocalRelevance = true
         )
     )
 
@@ -76,11 +111,22 @@ class CulturalRepositoryImpl @Inject constructor(
                         async {
                             runCatching {
                                 val responseBody = apiService.getRssFeed(config.url)
-                                rssParser.parse(
+                                val parsed = rssParser.parse(
                                     inputStream = responseBody.byteStream(),
                                     sourceName = config.sourceName,
                                     defaultCategory = config.defaultCategory
                                 )
+                                if (config.requireLocalRelevance) {
+                                    parsed.filter { item ->
+                                        rssParser.isTalaveraOrComarcaRelevant(
+                                            title = item.title,
+                                            description = item.description,
+                                            sourceUrl = item.sourceUrl
+                                        )
+                                    }
+                                } else {
+                                    parsed
+                                }
                             }.getOrElse { emptyList() }
                         }
                     }.awaitAll().flatten()

@@ -95,4 +95,54 @@ class CulturalRepositoryImplTest {
         assertEquals("cached-news-1", news.first().id)
         coVerify { eventDao.getCachedNews(match { it > 0L }) }
     }
+
+    @Test
+    fun `feeds provinciales y regionales solo retienen noticias relevantes de Talavera o comarca`() = runTest {
+        val now = System.currentTimeMillis()
+        val recentDateStr = rfcDateFormat.format(Date(now - TimeUnit.HOURS.toMillis(6)))
+
+        val regionalXml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <rss version="2.0">
+                <channel>
+                    <title>CLM24</title>
+                    <item>
+                        <title>Festival de teatro en Talavera de la Reina</title>
+                        <link>https://www.clm24.es/talavera-teatro</link>
+                        <description>Programación cultural de invierno.</description>
+                        <pubDate>$recentDateStr</pubDate>
+                    </item>
+                    <item>
+                        <title>Jornadas artesanales en Oropesa</title>
+                        <link>https://www.clm24.es/oropesa-artesania</link>
+                        <description>Mercado tradicional en la Campana de Oropesa.</description>
+                        <pubDate>$recentDateStr</pubDate>
+                    </item>
+                    <item>
+                        <title>Nuevo centro de salud en Albacete</title>
+                        <link>https://www.clm24.es/albacete-salud</link>
+                        <description>Inversión sanitaria en la provincia de Albacete.</description>
+                        <pubDate>$recentDateStr</pubDate>
+                    </item>
+                </channel>
+            </rss>
+        """.trimIndent()
+
+        val emptyXml = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel></channel></rss>"""
+
+        coEvery { apiService.getRssFeed(any()) } answers {
+            val url = firstArg<String>()
+            val body = if (url.contains("clm24.es") || url.contains("elespanol.com")) regionalXml else emptyXml
+            body.toResponseBody("application/rss+xml".toMediaTypeOrNull())
+        }
+
+        val result = repository.getOfficialNews()
+
+        assertTrue(result.isSuccess)
+        val news = result.getOrNull().orEmpty()
+        assertEquals(2, news.size)
+        assertTrue(news.any { it.id == "https://www.clm24.es/talavera-teatro" })
+        assertTrue(news.any { it.id == "https://www.clm24.es/oropesa-artesania" })
+        assertTrue(news.none { it.id == "https://www.clm24.es/albacete-salud" })
+    }
 }

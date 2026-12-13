@@ -206,4 +206,14 @@ class TalaveraRssParserTest {
             parser.resolveZonaGuia("Exposición en el Museo Ruiz de Luna", "")
         )
     }
+
+    @Test
+    fun `isTalaveraOrComarcaRelevant acepta Talavera y pueblos de comarca y descarta otras provincias`() {
+        assertTrue(parser.isTalaveraOrComarcaRelevant("Obras en Talavera de la Reina", ""))
+        assertTrue(parser.isTalaveraOrComarcaRelevant("Ruta cultural", "Salida desde Belvis de la Jara"))
+        assertTrue(parser.isTalaveraOrComarcaRelevant("Mercado medieval en Oropesa", ""))
+        assertTrue(parser.isTalaveraOrComarcaRelevant("Senderismo en el Pielago", ""))
+        assertFalse(parser.isTalaveraOrComarcaRelevant("Recogida navideña en Albacete", "Organizada en la capital albaceteña"))
+        assertFalse(parser.isTalaveraOrComarcaRelevant("Bargas estrena centro de salud", "Inversión en La Sagra"))
+    }
 }

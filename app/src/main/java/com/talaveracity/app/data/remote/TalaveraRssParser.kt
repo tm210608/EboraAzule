@@ -363,6 +363,34 @@ class TalaveraRssParser {
     }
 
     /**
+     * Comprueba si un titular o descripción de un medio provincial/regional guarda relación
+     * directa con Talavera de la Reina o alguno de los municipios y comarcas de su entorno.
+     */
+    fun isTalaveraOrComarcaRelevant(
+        title: String,
+        description: String,
+        sourceUrl: String = ""
+    ): Boolean {
+        val combined = "$title $description $sourceUrl".lowercase(Locale.ROOT)
+        val normalizedCombined = normalizePlanText(combined)
+        val coreKeywords = listOf(
+            "talavera",
+            "talaveran",
+            "ebora",
+            "tierras de talavera",
+            "cf talavera",
+            "ceramica de talavera",
+            "pielago"
+        )
+        if (coreKeywords.any { combined.contains(it) || normalizedCombined.contains(it) }) {
+            return true
+        }
+        return MUNICIPIOS_COMARCA.keys.any { keyword ->
+            combined.contains(keyword) || normalizedCombined.contains(normalizePlanText(keyword))
+        }
+    }
+
+    /**
      * Resuelve la [ZonaGuia] exacta a partir del título, descripción o localidad detectada.
      */
     fun resolveZonaGuia(
