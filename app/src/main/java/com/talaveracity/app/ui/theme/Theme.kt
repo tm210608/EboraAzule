@@ -98,7 +98,7 @@ data class TuveraExtraColors(
 val LocalTuveraColors = staticCompositionLocalOf { TuveraExtraColors() }
 
 /**
- * Tema oficial de Tuverá basado en el sistema visual "Cobalto Fanzine".
+ * Tema oficial de Tuverah basado en el sistema visual "Cobalto Fanzine".
  * Mantiene `dynamicColor = false` por defecto para preservar la identidad cromática.
  */
 @Composable

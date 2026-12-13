@@ -84,7 +84,7 @@ class PlanDetailViewModel @Inject constructor(
             if (plan == null) {
                 _uiState.value = PlanDetailUiState(
                     isLoading = false,
-                    errorMessage = "Plan no encontrado en Tuverá."
+                    errorMessage = "Plan no encontrado en Tuverah."
                 )
                 return@launch
             }

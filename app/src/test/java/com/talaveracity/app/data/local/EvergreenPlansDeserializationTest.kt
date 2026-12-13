@@ -26,6 +26,14 @@ class EvergreenPlansDeserializationTest {
         return candidates.first { it.exists() }
     }
 
+    private fun locateCatalogFile(): File {
+        val candidates = listOf(
+            File("../catalog/plans.json"),
+            File("catalog/plans.json")
+        )
+        return candidates.first { it.exists() }
+    }
+
     @Test
     fun `evergreen_plans json deserializa completo con al menos 16 planes repartidos en ciudad y 3 comarcas`() {
         val file = locateAssetFile()
@@ -52,6 +60,46 @@ class EvergreenPlansDeserializationTest {
             assertNotNull(plan.localImageRes, "No se resolvió drawable local para ${plan.id}")
             assertFalse(
                 plan.title.contains("TalaveraCity", ignoreCase = true) ||
+                    plan.title.contains("TalaGo", ignoreCase = true) ||
+                    plan.sourceName.contains("Tuverá"),
+                "Resto de marca antigua en ${plan.id}"
+            )
+        }
+
+        val zonasPresentes = plans.map { it.zona }.toSet()
+        assertTrue(ZonaGuia.TALAVERA_CIUDAD in zonasPresentes)
+        assertTrue(ZonaGuia.SIERRA_SAN_VICENTE in zonasPresentes)
+        assertTrue(ZonaGuia.LA_JARA in zonasPresentes)
+        assertTrue(ZonaGuia.CAMPANA_OROPESA in zonasPresentes)
+    }
+
+    @Test
+    fun `catalog plans json remoto deserializa estricto con Tuverah y las 4 zonas`() {
+        val file = locateCatalogFile()
+        val dtos = json.decodeFromString<List<RemotePlanDto>>(file.readText(Charsets.UTF_8))
+
+        assertTrue(dtos.size >= 4, "Se esperan >= 4 planes remotos en catalog/plans.json")
+
+        val plans = dtos.map { it.toDomain(PlanOrigen.CURADO_REMOTO) }
+        val ids = plans.map { it.id }
+        assertEquals(ids.size, ids.distinct().size, "Los IDs de catalog/plans.json deben ser únicos")
+
+        plans.forEach { plan ->
+            assertTrue(plan.id.startsWith("remote_"), "ID remoto inesperado: ${plan.id}")
+            assertTrue(plan.title.isNotBlank(), "Título vacío en ${plan.id}")
+            assertTrue(plan.summary.isNotBlank(), "Resumen vacío en ${plan.id}")
+            assertTrue(plan.description.isNotBlank(), "Descripción vacía en ${plan.id}")
+            assertTrue(plan.vibras.isNotEmpty(), "Vibras vacías en ${plan.id}")
+            assertNotNull(plan.coordinates, "Faltan coordenadas en ${plan.id}")
+            assertTrue(
+                LocalPlanImageResolver.isKnownKey(plan.localImageKey),
+                "localImageKey inválida '${plan.localImageKey}' en ${plan.id}"
+            )
+            assertNotNull(plan.localImageRes, "No se resolvió drawable local para ${plan.id}")
+            assertTrue(plan.sourceName.contains("Tuverah"), "Debe usar branding Tuverah en ${plan.id}")
+            assertFalse(
+                plan.sourceName.contains("Tuverá") ||
+                    plan.title.contains("TalaveraCity", ignoreCase = true) ||
                     plan.title.contains("TalaGo", ignoreCase = true),
                 "Resto de marca antigua en ${plan.id}"
             )

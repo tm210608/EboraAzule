@@ -40,7 +40,7 @@ import com.talaveracity.app.ui.viewmodel.HoyViewModel
 import kotlinx.coroutines.launch
 
 /**
- * Pantalla principal estrella de Tuverá: "¿Qué hago hoy?".
+ * Pantalla principal estrella de Tuverah: "¿Qué hago hoy?".
  */
 @Composable
 fun HoyScreen(
@@ -302,7 +302,7 @@ private fun previewHoyState(): HoyUiState {
         zona = ZonaGuia.TALAVERA_CIUDAD,
         durationLabel = "2h 30m",
         scheduleLabel = "HOY · 19:30",
-        sourceName = "Selección Tuverá",
+        sourceName = "Selección Tuverah",
         origen = PlanOrigen.EVERGREEN,
         isFeatured = true
     )
@@ -319,7 +319,7 @@ private fun previewHoyState(): HoyUiState {
         zona = ZonaGuia.SIERRA_SAN_VICENTE,
         durationLabel = "2h",
         scheduleLabel = "FINDE · TARDE",
-        sourceName = "Selección Tuverá",
+        sourceName = "Selección Tuverah",
         origen = PlanOrigen.EVERGREEN
     )
     val cityPlan = Plan(
@@ -335,7 +335,7 @@ private fun previewHoyState(): HoyUiState {
         zona = ZonaGuia.TALAVERA_CIUDAD,
         durationLabel = "1h 15m",
         scheduleLabel = "HOY · OCASO",
-        sourceName = "Selección Tuverá",
+        sourceName = "Selección Tuverah",
         origen = PlanOrigen.EVERGREEN
     )
     val headline = CulturalEvent(

@@ -61,7 +61,7 @@ import com.talaveracity.app.ui.theme.TuveraTheme
 import com.talaveracity.app.ui.viewmodel.StartupViewModel
 
 /**
- * Bienvenida exprés de 1 pantalla para Tuverá (solo primera apertura).
+ * Bienvenida exprés de 1 pantalla para Tuverah (solo primera apertura).
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -213,7 +213,7 @@ fun WelcomeContent(
     }
 }
 
-@Preview(name = "Bienvenida Tuverá Light", showBackground = true, heightDp = 820)
+@Preview(name = "Bienvenida Tuverah Light", showBackground = true, heightDp = 820)
 @Composable
 private fun WelcomeScreenLightPreview() {
     TuveraTheme(darkTheme = false) {
@@ -221,7 +221,7 @@ private fun WelcomeScreenLightPreview() {
     }
 }
 
-@Preview(name = "Bienvenida Tuverá Dark", showBackground = true, heightDp = 820, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Bienvenida Tuverah Dark", showBackground = true, heightDp = 820, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun WelcomeScreenDarkPreview() {
     TuveraTheme(darkTheme = true) {
@@ -229,7 +229,7 @@ private fun WelcomeScreenDarkPreview() {
     }
 }
 
-@Preview(name = "Bienvenida Tuverá FontScale 1.3", showBackground = true, heightDp = 900, fontScale = 1.3f)
+@Preview(name = "Bienvenida Tuverah FontScale 1.3", showBackground = true, heightDp = 900, fontScale = 1.3f)
 @Composable
 private fun WelcomeScreenLargeFontPreview() {
     TuveraTheme(darkTheme = false) {

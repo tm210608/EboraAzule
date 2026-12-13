@@ -1,7 +1,7 @@
 <resources>
-    <!-- Marca Oficial Tuverá -->
-    <string name="app_name">Tuverá</string>
-    <string name="brand_name">Tuverá</string>
+    <!-- Marca Oficial Tuverah -->
+    <string name="app_name">Tuverah</string>
+    <string name="brand_name">Tuverah</string>
     <string name="brand_tagline">Planes en Talavera y comarca que no fallan.</string>
     <string name="city_name">Talavera y comarca</string>
 
@@ -78,8 +78,8 @@
     <string name="btn_reminder_set">Recordatorio puesto</string>
     <string name="btn_audio_guide">Escuchar audio-guía</string>
     <string name="btn_share">Compartir plan</string>
-    <string name="share_plan_template">Oye, ¿nos apuntamos a esto? 👉 %1$s (%2$s). Visto en Tuverá.</string>
-    <string name="share_footer">Visto en Tuverá.</string>
+    <string name="share_plan_template">Oye, ¿nos apuntamos a esto? 👉 %1$s (%2$s). Visto en Tuverah.</string>
+    <string name="share_footer">Visto en Tuverah.</string>
 
     <!-- Explorar y Ubicación -->
     <string name="map_title">Explorar Talavera y comarca</string>
@@ -97,7 +97,7 @@
     <string name="utility_agenda">Agenda Municipal</string>
     <string name="utility_inbox">Buzón Local: Propón un plan</string>
     <string name="inbox_card_title">¿Falta algún planazo o garito?</string>
-    <string name="inbox_card_subtitle">Cuéntanoslo en 30 segundos y lo sumamos al radar de Tuverá.</string>
+    <string name="inbox_card_subtitle">Cuéntanoslo en 30 segundos y lo sumamos al radar de Tuverah.</string>
     <string name="inbox_card_cta">Proponer plan</string>
     <string name="inbox_submitted_msg">Gracias. Revisamos tu propuesta para las próximas actualizaciones.</string>
 

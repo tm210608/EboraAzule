@@ -47,7 +47,7 @@ class PlanRepositoryImplTest {
             zona = ZonaGuia.TALAVERA_CIUDAD,
             durationLabel = "2h",
             scheduleLabel = "Hoy · 20:00",
-            sourceName = "Tuverá",
+            sourceName = "Tuverah",
             origen = PlanOrigen.EVERGREEN
         )
     )

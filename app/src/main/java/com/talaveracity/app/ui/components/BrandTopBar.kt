@@ -52,8 +52,8 @@ import com.talaveracity.app.ui.theme.TuveraShapes
 import com.talaveracity.app.ui.theme.TuveraTheme
 
 /**
- * Cabecera oficial de Tuverá ("Cobalto Fanzine"):
- * emblema cerámico "T" + wordmark Tuverá a la izquierda (pulsable para reset/inicio)
+ * Cabecera oficial de Tuverah ("Cobalto Fanzine"):
+ * emblema cerámico "T" + wordmark Tuverah a la izquierda (pulsable para reset/inicio)
  * y acciones locales sin cuenta a la derecha (búsqueda, cambio de tema y Buzón Local).
  * Sin avatares, perfil ni login.
  */

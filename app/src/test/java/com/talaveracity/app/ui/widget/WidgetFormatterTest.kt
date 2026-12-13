@@ -38,7 +38,7 @@ class WidgetFormatterTest {
         val plan = samplePlan("p1", PlanMomento.HOY, isFeatured = true)
         val display = WidgetPlanFormatter.formatPlanForWidget(plan)
 
-        assertEquals("TUVERÁ · HOY", display.header)
+        assertEquals("TUVERAH · HOY", display.header)
         assertEquals("Acústico en el Puente Romano", display.title)
         assertTrue(display.metadata.contains("Talavera Ciudad"))
         assertTrue(display.metadata.contains("20:30"))
@@ -50,7 +50,7 @@ class WidgetFormatterTest {
     fun `formatPlanForWidget sin planes devuelve fallback limpio de Tuvera`() {
         val display = WidgetPlanFormatter.formatPlanForWidget(null)
 
-        assertTrue(display.header.contains("TUVERÁ"))
+        assertTrue(display.header.contains("TUVERAH"))
         assertTrue(display.title.contains("Talavera y comarca"))
         assertTrue(display.metadata.isNotBlank())
     }
@@ -68,7 +68,7 @@ class WidgetFormatterTest {
         zona = ZonaGuia.TALAVERA_CIUDAD,
         durationLabel = "2h",
         scheduleLabel = "Hoy · 20:30",
-        sourceName = "Guía Tuverá",
+        sourceName = "Guía Tuverah",
         origen = PlanOrigen.EVERGREEN,
         isFeatured = isFeatured
     )

@@ -272,7 +272,7 @@ private val PreviewSavedPlan = Plan(
     zona = ZonaGuia.TALAVERA_CIUDAD,
     durationLabel = "2h",
     scheduleLabel = "Todo el día",
-    sourceName = "Guía Tuverá",
+    sourceName = "Guía Tuverah",
     origen = PlanOrigen.EVERGREEN
 )
 

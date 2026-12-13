@@ -19,7 +19,7 @@ description: >-
 
 - **Público:** Jóvenes y adultos jóvenes (18–35 años) de Talavera de la Reina y sus tres comarcas (*Sierra de San Vicente*, *La Jara*, *Campana de Oropesa*).
 - **Personalidad híbrida:** Fanzine cultural urbano + cartel de ocio joven + cerámica talaverana contemporánea (papel piedra mate, cobalto ultramar, amarillo esmalte, verde cobre y juntas nítidas en tinta manganeso de `1.5.dp`).
-- **Marca oficial:** Usar **`Tuverá`** centralizado en recursos de texto (`strings.xml`), junto con el monograma cerámico `T` basado en `logo_dir2_cobalto_fanzine.jpg`. (En los mockups de Stitch previos al cierre de naming figuraba el marcador provisional `TALAVERA HOY`).
+- **Marca oficial:** Usar **`Tuverah`** centralizado en recursos de texto (`strings.xml`), junto con el monograma cerámico `T` basado en `logo_dir2_cobalto_fanzine.jpg`. (En los mockups de Stitch previos al cierre de naming figuraba el marcador provisional `TALAVERA HOY`).
 
 ---
 
@@ -89,7 +89,7 @@ description: >-
 ## 5. Patrones de Componentes Clave
 
 1. **TopBar (`64.dp`, sin avatar ni login):**
-   - Izquierda: icono/monograma `logo_dir2_cobalto_fanzine` + wordmark **`Tuverá`** (en `Hoy`, pulsar el logo restablece filtros y scroll).
+   - Izquierda: icono/monograma `logo_dir2_cobalto_fanzine` + wordmark **`Tuverah`** (en `Hoy`, pulsar el logo restablece filtros y scroll).
    - Derecha: únicamente acciones locales sin cuenta (búsqueda, conmutador de tema o acceso directo al **Buzón Local**), con áreas táctiles de `48.dp` y divisor inferior `1.dp`–`1.5.dp`.
    - **Prohibido** incluir avatares de usuario, login o iconos de perfil (alcance MVP sin cuentas).
 2. **Floating Expressive Bottom Bar (`Scaffold.bottomBar`, 4 pestañas):**

@@ -69,7 +69,7 @@ import com.talaveracity.app.ui.theme.TuveraTheme
 import com.talaveracity.app.ui.theme.VerdeCobreFanzine
 
 /**
- * Emblema cerámico oficial de Tuverá ("Cobalto Fanzine"):
+ * Emblema cerámico oficial de Tuverah ("Cobalto Fanzine"):
  * baldosa cuadrada con partición cobalto/amarillo/verde cobre,
  * juntas manganeso y monograma "T" facetado.
  */

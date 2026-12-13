@@ -83,7 +83,7 @@ enum class UtilityActionType {
 }
 
 /**
- * Modelo central de dominio para planes de ocio, escapadas y agenda en Tuverá.
+ * Modelo central de dominio para planes de ocio, escapadas y agenda en Tuverah.
  */
 @Immutable
 data class Plan(
@@ -230,7 +230,7 @@ fun PuntoInteres.toPlan(): Plan {
         localImageRes = imageRes,
         localImageKey = null,
         coordinates = coords,
-        sourceName = "Guía Tuverá",
+        sourceName = "Guía Tuverah",
         sourceUrl = null,
         origen = PlanOrigen.POI_COMARCA,
         linkedPoiId = id,

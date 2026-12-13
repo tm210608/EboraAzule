@@ -7,9 +7,9 @@
 **Dirección visual seleccionada:** **Dirección 2 — `Cobalto Fanzine`** (estética urbano-editorial directa, alto contraste cobalto/amarillo esmalte/tinta manganeso, cero infantilismo).
 
 > ## Decisión Final de Marca (ELEGIDA DEFINITIVAMENTE)
-> - **Nombre definitivo elegido:** **`Tuverá`**
+> - **Nombre definitivo elegido:** **`Tuverah`**
 > - **Tagline oficial:** **`"Planes en Talavera y comarca que no fallan."`**
-> - **Subtítulo Google Play:** **`Tuverá — Planes en Talavera y comarca`**
+> - **Subtítulo Google Play:** **`Tuverah — Planes en Talavera y comarca`**
 > - **Origen y cierre:** Seleccionada por el cliente de entre el Top-3 de la **Ronda 3 — Escucha social** (derivada de la expresión talaverana `#1`, *«¡Tú veráh!»*, sintetizada en 6 letras adultas y gráficas para `Cobalto Fanzine`). Las Rondas 1, 2 y 3 se conservan íntegras abajo como registro histórico.
 
 ---
@@ -141,7 +141,7 @@ Se derivan 12 nombres (1–2 palabras, priorizando **1 palabra <= 8 letras**), d
 | # | Nombre | Hallazgo de origen | Por qué conecta con 18–35 | Verificación de colisión (`search_web` Google Play, marcas y `.com`/`.es`) | Riesgo de envejecer mal | Pros | Contras |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | **Tinglao** *(7 letras)* | Hallazgo #5 (`Tinglao` / *"El Tinglao del Casco"*). | Significa *"lo que está montado hoy"* (tardeo, música, eventos, quedadas). Suena callejero, editorial (*Cobalto Fanzine*) y 100% adulto. | **Limpio en Google Play España** (solo aparece *Tinglo*, app para seguir streamers de Twitch/YouTube). En Talavera existe el ciclo de tardeo *El Tinglao del Casco* en el Mercado de Abastos. | **Muy bajo.** Término español consolidado hace generaciones y muy vivo hoy. | Corto (7 letras), 1 palabra, conecta al segundo con el tardeo real de Talavera sin ser infantil. | Conviene verificar que no haya conflicto comercial local con el ciclo de conciertos *El Tinglao del Casco*. |
-| 2 | **Tuverá** *(6 letras)* | Hallazgo #1 (`¡Tú veráh!`, expresión talaverana #1). | Orgullo talaverano puro convertido en marca gráfica de 6 letras (`TUVERÁ`), adulta, con desparpajo y sin el cliché `Tala-*`. | **Limpio en Google Play España** (solo similitudes lejanas como *TuTorah.Tv* o *Tourah*). Fuera de apps existen `tuverah.com` (tienda online de parafarmacia), `tuvera.ai` / `tuveraexploration.com` y *Restaurante A Tuvera*. | **Muy bajo.** Es la muletilla generacional más duradera de Talavera. | Máxima identidad local auténtica, muy corta (6 letras), imposible de confundir con otra ciudad. | Convivencia SEO con `tuverah.com` (parafarmacia) y con la copla *"A tu vera"*; fuera de la comarca requiere subtítulo claro. |
+| 2 | **Tuverah** *(6 letras)* | Hallazgo #1 (`¡Tú veráh!`, expresión talaverana #1). | Orgullo talaverano puro convertido en marca gráfica de 6 letras (`TUVERAH`), adulta, con desparpajo y sin el cliché `Tala-*`. | **Limpio en Google Play España** (solo similitudes lejanas como *TuTorah.Tv* o *Tourah*). Fuera de apps existen `tuverah.com` (tienda online de parafarmacia), `tuvera.ai` / `tuveraexploration.com` y *Restaurante A Tuvera*. | **Muy bajo.** Es la muletilla generacional más duradera de Talavera. | Máxima identidad local auténtica, muy corta (6 letras), imposible de confundir con otra ciudad. | Convivencia SEO con `tuverah.com` (parafarmacia) y con la copla *"A tu vera"*; fuera de la comarca requiere subtítulo claro. |
 | 3 | **Liarla** *(6 letras)* | Hallazgo #16 (`Liarla` / `Liarse`). | Refleja tal cual cómo se proponen los planes entre amigos de 18–35 años (*"¿salimos a liarla hoy?"*), con naturalidad adulta. | **Limpio en Google Play España** (solo juegos tipo *Liar Liar*). Sin apps de ocio ni marcas en Talavera bajo `liarla.es`. | **Bajo.** Expresión española plenamente estable. | 6 letras, 1 palabra, directa, nada infantil y entendible en 0,5 segundos. | Puede asociarse más a planes de noche/copas que a rutas diurnas por la Sierra de San Vicente o La Jara. |
 | 4 | **Tardear** *(7 letras)* | Hallazgo #11 (`Tardeo`). | Convierte en verbo vivo el fenómeno de ocio #1 en *La Voz del Tajo*, *LOVE Talavera*, *Cover Talavera* y `r/askspain`, esquivando las apps llamadas `Tardeo`. | **Limpio en Google Play España** (no hay app llamada *Tardear*, a diferencia de *Tardeo* que tiene varias). En TV existió el magacín *TardeAR* (Telecinco), finalizado en septiembre de 2025. | **Bajo.** El hábito del tardeo sigue al alza en 18–35 años. | 7 letras, 1 palabra española clara y ligada al formato de ocio estrella de Talavera. | Posible residuo SEO en Google por el programa *TardeAR* (2023–2025) y sesgo hacia planes de tarde frente a mañanas de comarca. |
 | 5 | **Salseo** *(6 letras)* | Hallazgo #15 (`Salseo`). | Transmite movimiento, novedad y estar al día de lo que pasa en la ciudad. | **Limpio en Google Play España** sin app homónima de planes. En España se usa como nombre de macrofiestas/tardeos puntuales (ej. *Salseo Bilbao*). | **Bajo-medio.** Muy asentada, aunque con matiz de cotilleo. | 6 letras, rítmica, fácil de recordar y muy expresiva. | Suena más a cotilleo o fiesta que a guía cultural/comarcal equilibrada. |
@@ -160,9 +160,9 @@ Se derivan 12 nombres (1–2 palabras, priorizando **1 palabra <= 8 letras**), d
 - **Subtítulo Google Play:** `Tinglao — Planes en Talavera y comarca`
 - **Por qué #1:** Es el único candidato que une **evidencia local directa en Talavera** (*El Tinglao del Casco* en *La Voz del Tajo* y *Cover Talavera*), **lenguaje real español adulto** (nada infantil ni forzado), **1 palabra de 7 letras**, **cero colisiones de app de ocio en Google Play España** y encaje visual impecable con el espíritu urbano-editorial de **Cobalto Fanzine** (`TINGLAO` en *Space Grotesk* bold). *(Única cautela recomendada antes del registro definitivo: confirmar que no exista marca registrada conflictiva ligada al ciclo de conciertos homónimo local).*
 
-#### #2 Finalista — **ELEGIDA DEFINITIVAMENTE POR EL CLIENTE: Tuverá**
+#### #2 Finalista — **ELEGIDA DEFINITIVAMENTE POR EL CLIENTE: Tuverah**
 - **Tagline oficial:** **"Planes en Talavera y comarca que no fallan."**
-- **Subtítulo Google Play:** `Tuverá — Planes en Talavera y comarca`
+- **Subtítulo Google Play:** `Tuverah — Planes en Talavera y comarca`
 - **Por qué #2 (y por qué gana en la decisión final):** Es la opción con mayor **ADN talaverano irrepetible**. Convierte la expresión #1 de la ciudad (`¡Tú veráh!`) en una marca compacta de 6 letras, limpia en Google Play España, intergeneracional dentro del rango 18–35 y con un guiño cómplice inmediato para cualquiera de Talavera o su comarca (asumiendo convivencia SEO con `tuverah.com` parafarmacia y el restaurante *A Tuvera*).
 
 #### #3 Finalista: **Liarla**
@@ -172,13 +172,13 @@ Se derivan 12 nombres (1–2 palabras, priorizando **1 palabra <= 8 letras**), d
 
 ---
 
-## 6. Plataforma de Marca *(Actualizada para `Tuverá`)*
+## 6. Plataforma de Marca *(Actualizada para `Tuverah`)*
 
 ### Misión
 Convertir cada día y cada fin de semana en Talavera de la Reina y su comarca en una oportunidad fácil de disfrutar: reunir en un vistazo limpio qué hacer hoy, adónde escaparse por las Tierras de Talavera y qué está pasando en la ciudad, sin ruido publicitario ni registro obligatorio.
 
 ### Propuesta de Valor
-Para jóvenes y adultos jóvenes (18–35) de Talavera de la Reina y comarca que abren tres webs llenas de banners o grupos dispersos para enterarse de un concierto, una ruta o una feria, **`Tuverá`** es la app local gratuita que responde en cinco segundos a **"¿qué hago hoy?"**, combinando planes curados, escapadas cercanas por *Sierra de San Vicente, La Jara y Campana de Oropesa*, y prensa local limpia sin necesidad de crear cuenta.
+Para jóvenes y adultos jóvenes (18–35) de Talavera de la Reina y comarca que abren tres webs llenas de banners o grupos dispersos para enterarse de un concierto, una ruta o una feria, **`Tuverah`** es la app local gratuita que responde en cinco segundos a **"¿qué hago hoy?"**, combinando planes curados, escapadas cercanas por *Sierra de San Vicente, La Jara y Campana de Oropesa*, y prensa local limpia sin necesidad de crear cuenta.
 
 ### Pilares de Personalidad (Equilibrio Urbano + Artesano)
 
@@ -190,7 +190,7 @@ Para jóvenes y adultos jóvenes (18–35) de Talavera de la Reina y comarca que
 
 ---
 
-## 7. Guía de Tono de Voz y Microcopy Real *(Actualizada para `Tuverá`)*
+## 7. Guía de Tono de Voz y Microcopy Real *(Actualizada para `Tuverah`)*
 
 ### Reglas de Voz
 - **Tuteo cercano y adulto:** Como el colega de Talavera que siempre sabe dónde hay música en directo, qué terraza merece la pena o qué sendero de la sierra está mejor este finde — sin exagerar ni hacerse el gracioso.
@@ -227,7 +227,7 @@ Para jóvenes y adultos jóvenes (18–35) de Talavera de la Reina y comarca que
 5. **Botón y Texto de Compartir Plan (WhatsApp / Instagram / Share Sheet)**  
    - **Etiqueta del botón:** `Compartir plan` *(variante contextual en tarjetas rápidas: `Pasar este plan`)*  
    - **Mensaje pre-rellenado al compartir:**  
-     `Oye, ¿nos apuntamos a esto? 👉 [Título del plan] ([Zona/Fecha]). Visto en Tuverá.`
+     `Oye, ¿nos apuntamos a esto? 👉 [Título del plan] ([Zona/Fecha]). Visto en Tuverah.`
 
 6. **Tarjeta de Descubrimiento Comarcal (apoyo en Home / Guía)**  
    - **Badge:** `A 20 min · Comarca`  

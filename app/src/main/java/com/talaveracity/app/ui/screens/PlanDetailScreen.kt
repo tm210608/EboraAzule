@@ -68,7 +68,7 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 /**
- * Ficha completa de un plan en Tuverá ("Cobalto Fanzine").
+ * Ficha completa de un plan en Tuverah ("Cobalto Fanzine").
  */
 @Composable
 fun PlanDetailScreen(
@@ -319,7 +319,7 @@ private fun previewPlan(): Plan = Plan(
     durationLabel = "2h aprox.",
     scheduleLabel = "HOY · 20:30",
     coordinates = CoordenadaGeo(39.9575, -4.8315),
-    sourceName = "Selección Tuverá",
+    sourceName = "Selección Tuverah",
     origen = PlanOrigen.EVERGREEN,
     highlights = listOf(
         "Terraza junto al entarimado de la ribera sur",

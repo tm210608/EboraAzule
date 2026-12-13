@@ -22,7 +22,7 @@ class IntentUtilsTest {
         assertTrue(result.contains("Senda de Viriato"))
         assertTrue(result.contains("Ruta serrana en Castillo de Bayuela."))
         assertTrue(result.contains("https://tuvera.es/senda"))
-        assertTrue(result.contains("Visto en Tuverá."))
+        assertTrue(result.contains("Visto en Tuverah."))
         assertFalse(result.contains("TalaveraCity"))
         assertFalse(result.contains("TalaGo"))
     }
@@ -35,7 +35,7 @@ class IntentUtilsTest {
             schedule = "Hoy · 20:30"
         )
         assertEquals(
-            "Oye, ¿nos apuntamos a esto? 👉 Acústico en el Puente Romano (Talavera Ciudad · Hoy · 20:30). Visto en Tuverá.",
+            "Oye, ¿nos apuntamos a esto? 👉 Acústico en el Puente Romano (Talavera Ciudad · Hoy · 20:30). Visto en Tuverah.",
             formatted
         )
     }
@@ -55,7 +55,7 @@ class IntentUtilsTest {
     fun `formatShareContent nunca devuelve cadena vacia ante entradas en blanco`() {
         val result = IntentUtils.formatShareContent("", "  ", null)
         assertTrue(result.isNotBlank())
-        assertTrue(result.contains("Tuverá"))
+        assertTrue(result.contains("Tuverah"))
     }
 
     @Test

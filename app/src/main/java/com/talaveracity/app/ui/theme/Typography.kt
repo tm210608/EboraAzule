@@ -73,7 +73,7 @@ val MonoTagStyle = TextStyle(
 )
 
 /**
- * Escala tipográfica Cobalto Fanzine para Tuverá.
+ * Escala tipográfica Cobalto Fanzine para Tuverah.
  */
 val TuveraTypography = Typography(
     displayLarge = TextStyle(

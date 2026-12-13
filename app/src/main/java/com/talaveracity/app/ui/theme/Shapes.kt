@@ -5,7 +5,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
 /**
- * Escala de formas y juntas cerámicas del sistema "Cobalto Fanzine" para Tuverá.
+ * Escala de formas y juntas cerámicas del sistema "Cobalto Fanzine" para Tuverah.
  */
 val CobaltoOutlineWidth = 1.5.dp
 val CobaltoHairlineWidth = 1.dp

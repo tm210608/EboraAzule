@@ -262,7 +262,7 @@ class HoyViewModelTest {
         zona = zona,
         durationLabel = "1h 30m",
         scheduleLabel = momento.label,
-        sourceName = "Tuverá",
+        sourceName = "Tuverah",
         origen = PlanOrigen.EVERGREEN,
         isFeatured = isFeatured
     )

@@ -44,7 +44,7 @@ import com.talaveracity.app.ui.viewmodel.StartupDestination
 import kotlinx.coroutines.launch
 
 /**
- * Contenedor con estado del arranque breve (< 500 ms) de Tuverá.
+ * Contenedor con estado del arranque breve (< 500 ms) de Tuverah.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -70,7 +70,7 @@ fun SplashScreen(
 }
 
 /**
- * Contenido visual sin estado del arranque "Cobalto Fanzine" de Tuverá.
+ * Contenido visual sin estado del arranque "Cobalto Fanzine" de Tuverah.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -176,7 +176,7 @@ fun SplashContent(
     }
 }
 
-@Preview(name = "Splash Tuverá Light", showBackground = true)
+@Preview(name = "Splash Tuverah Light", showBackground = true)
 @Composable
 private fun SplashScreenLightPreview() {
     TuveraTheme(darkTheme = false) {
@@ -185,7 +185,7 @@ private fun SplashScreenLightPreview() {
 }
 
 @Preview(
-    name = "Splash Tuverá Dark",
+    name = "Splash Tuverah Dark",
     showBackground = true,
     uiMode = Configuration.UI_MODE_NIGHT_YES
 )

@@ -36,7 +36,7 @@ class Tier4RealWorldScenariosTest {
     @Test
     @DisplayName("Scenario 1: Morning News Reader Journey")
     fun testScenario1MorningNewsReaderJourney() {
-        // Step 1: User opens Tuverá; raw news stream ingested
+        // Step 1: User opens Tuverah; raw news stream ingested
         val ingestedNews = listOf(
             CulturalEvent(
                 id = "news-101",
@@ -93,7 +93,7 @@ class Tier4RealWorldScenariosTest {
         assertFalse(fields.contains("nearbyPuntos"), "Topografía must be absent from news detail")
 
         // Step 7: User shares news article via native share intent
-        val shareText = "${article.title}\n\n${article.description}\n\n${article.sourceUrl}\n\nVisto en Tuverá."
+        val shareText = "${article.title}\n\n${article.description}\n\n${article.sourceUrl}\n\nVisto en Tuverah."
         val sharePayload = SharePayload(
             text = shareText,
             subject = article.title

@@ -3,7 +3,7 @@ package com.talaveracity.app.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Paleta oficial del sistema de diseño "Cobalto Fanzine" (Dirección 2) para Tuverá.
+ * Paleta oficial del sistema de diseño "Cobalto Fanzine" (Dirección 2) para Tuverah.
  * Fanzine cultural urbano + cerámica talaverana contemporánea (18-35 años).
  */
 

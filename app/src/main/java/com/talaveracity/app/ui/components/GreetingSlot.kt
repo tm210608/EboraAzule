@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import com.talaveracity.app.R
 
 /**
- * Franjas horarias del día usadas en cabeceras contextuales de Tuverá.
+ * Franjas horarias del día usadas en cabeceras contextuales de Tuverah.
  */
 enum class GreetingSlot(
     @param:StringRes val greetingRes: Int,

@@ -53,7 +53,7 @@ class PickRandomPlanUseCaseTest {
         zona = ZonaGuia.TALAVERA_CIUDAD,
         durationLabel = "1h",
         scheduleLabel = "Hoy",
-        sourceName = "Tuverá",
+        sourceName = "Tuverah",
         origen = PlanOrigen.EVERGREEN
     )
 }

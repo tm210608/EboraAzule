@@ -58,7 +58,7 @@ class PlanDetailViewModelTest {
         durationLabel = "1h 15m",
         scheduleLabel = "HOY · 20:00",
         coordinates = CoordenadaGeo(39.9575, -4.8315),
-        sourceName = "Selección Tuverá",
+        sourceName = "Selección Tuverah",
         sourceUrl = "https://example.com/plan",
         origen = PlanOrigen.EVERGREEN
     )

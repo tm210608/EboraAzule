@@ -58,7 +58,7 @@ import com.talaveracity.app.ui.theme.TuveraShapes
 import com.talaveracity.app.ui.theme.TuveraTheme
 
 /**
- * Las 4 pestañas oficiales de Tuverá ("Cobalto Fanzine").
+ * Las 4 pestañas oficiales de Tuverah ("Cobalto Fanzine").
  */
 enum class NavSection(
     val label: String,

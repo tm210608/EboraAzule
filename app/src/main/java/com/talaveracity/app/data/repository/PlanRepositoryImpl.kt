@@ -36,7 +36,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
- * Orquestador Offline-First (SSOT Room) para el catálogo unificado de planes de Tuverá.
+ * Orquestador Offline-First (SSOT Room) para el catálogo unificado de planes de Tuverah.
  * Combina cartelera remota estática (opcional), eventos de ocio extraídos del RSS local,
  * catálogo curado embebido (`evergreen_plans.json`) y los 18 enclaves de [PuntoInteres].
  */

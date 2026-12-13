@@ -113,7 +113,7 @@ fun FeedbackContent(
                                 fontWeight = FontWeight.Bold
                             )
                             StampMonoBadge(
-                                text = "TUVERÁ",
+                                text = "TUVERAH",
                                 style = StampBadgeStyle.ENAMEL_YELLOW
                             )
                         }

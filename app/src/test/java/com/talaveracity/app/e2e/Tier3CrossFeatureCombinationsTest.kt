@@ -163,7 +163,7 @@ class Tier3CrossFeatureCombinationsTest {
     @DisplayName("3.5 POI detail screen combined with native share intent formats route details")
     fun testPoiDetailScreenCombinedWithNativeShareIntent() {
         val poi = PuntoInteres.SendaViriatoBayuela
-        val shareText = "${poi.titulo}\n\n${poi.descripcion}\n\nComarca: ${poi.zona.label}\nDificultad: ${poi.dificultad}\nDuración: ${poi.duracionRuta}\n\nVisto en Tuverá."
+        val shareText = "${poi.titulo}\n\n${poi.descripcion}\n\nComarca: ${poi.zona.label}\nDificultad: ${poi.dificultad}\nDuración: ${poi.duracionRuta}\n\nVisto en Tuverah."
 
         assertTrue(shareText.contains("Senda de Viriato y Castillo de Bayuela"))
         assertTrue(shareText.contains("Sierra de San Vicente"))

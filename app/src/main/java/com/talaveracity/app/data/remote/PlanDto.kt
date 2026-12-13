@@ -34,7 +34,7 @@ data class RemotePlanDto(
     @SerialName("localImageKey") val localImageKey: String? = null,
     @SerialName("latitude") val latitude: Double? = null,
     @SerialName("longitude") val longitude: Double? = null,
-    @SerialName("sourceName") val sourceName: String = "Tuverá",
+    @SerialName("sourceName") val sourceName: String = "Tuverah",
     @SerialName("sourceUrl") val sourceUrl: String? = null,
     @SerialName("isFeatured") val isFeatured: Boolean = false,
     @SerialName("publishedOrEventTimestamp") val publishedOrEventTimestamp: Long = 0L,

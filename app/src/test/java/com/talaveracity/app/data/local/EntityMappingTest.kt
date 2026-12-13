@@ -96,7 +96,7 @@ class EntityMappingTest {
             imageUrl = null,
             localImageKey = "bg_talavera_tajo_sunset",
             coordinates = CoordenadaGeo(39.9575, -4.8315),
-            sourceName = "Tuverá",
+            sourceName = "Tuverah",
             sourceUrl = "https://tuvera.es/tajo",
             origen = PlanOrigen.EVERGREEN,
             linkedPoiId = "poi_puente",

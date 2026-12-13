@@ -39,7 +39,7 @@ import com.talaveracity.app.ui.theme.TuveraShapes
 import com.talaveracity.app.ui.theme.TuveraTheme
 
 /**
- * Mini-reproductor flotante discreto de audio-guía para Explorar en Tuverá ("Cobalto Fanzine").
+ * Mini-reproductor flotante discreto de audio-guía para Explorar en Tuverah ("Cobalto Fanzine").
  */
 @Composable
 fun FloatingAudioMiniPlayer(

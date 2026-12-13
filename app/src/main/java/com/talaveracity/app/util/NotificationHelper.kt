@@ -15,11 +15,11 @@ import com.talaveracity.app.R
 class NotificationHelper(private val context: Context) {
     companion object {
         const val CHANNEL_ID = "cultural_events_channel"
-        const val CHANNEL_NAME = "Recordatorios de Tuverá"
+        const val CHANNEL_NAME = "Recordatorios de Tuverah"
         const val CHANNEL_DESCRIPTION = "Avisos para tus planes guardados en Talavera y comarca."
 
         /**
-         * Formatea título y cuerpo de recordatorio de plan siguiendo la voz de Tuverá.
+         * Formatea título y cuerpo de recordatorio de plan siguiendo la voz de Tuverah.
          */
         fun formatScheduledReminderCopy(planTitle: String, zoneLabel: String): Pair<String, String> {
             val cleanTitle = planTitle.trim().ifBlank { "Tu plan guardado" }
@@ -60,7 +60,7 @@ class NotificationHelper(private val context: Context) {
         runCatching {
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle(title.ifBlank { "Tuverá" })
+                .setContentTitle(title.ifBlank { "Tuverah" })
                 .setContentText(message)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)

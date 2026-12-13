@@ -43,7 +43,7 @@ object WidgetPlanFormatter {
     fun formatPlanForWidget(plan: Plan?): WidgetDisplayModel {
         if (plan == null) {
             return WidgetDisplayModel(
-                header = "TUVERÁ · PLANES",
+                header = "TUVERAH · PLANES",
                 title = "Planes en Talavera y comarca que no fallan.",
                 metadata = "Toca para ver qué hacer hoy"
             )
@@ -54,7 +54,7 @@ object WidgetPlanFormatter {
             .filter { it.isNotBlank() }
             .joinToString(" · ")
         return WidgetDisplayModel(
-            header = "TUVERÁ · $momentoTag",
+            header = "TUVERAH · $momentoTag",
             title = plan.title,
             metadata = metadata
         )

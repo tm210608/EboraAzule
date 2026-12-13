@@ -1,14 +1,14 @@
 ---
 name: tuvera-brand-voice
 description: >-
-  Guía oficial de voz, personalidad y catálogo completo de microcopy de Tuverá (app Android de planes y ocio en Talavera de la Reina y su comarca). Úsala al redactar o revisar strings.xml, copys de pantallas Compose, saludos de Home, estados vacíos, avisos offline/error, compartir planes, recordatorios, Buzón Local y textos de comarca (Sierra de San Vicente, La Jara y Campana de Oropesa).
+  Guía oficial de voz, personalidad y catálogo completo de microcopy de Tuverah (app Android de planes y ocio en Talavera de la Reina y su comarca). Úsala al redactar o revisar strings.xml, copys de pantallas Compose, saludos de Home, estados vacíos, avisos offline/error, compartir planes, recordatorios, Buzón Local y textos de comarca (Sierra de San Vicente, La Jara y Campana de Oropesa).
 ---
 
-# Voz de Marca y Microcopy Oficial — `Tuverá`
+# Voz de Marca y Microcopy Oficial — `Tuverah`
 
-**Marca definitiva:** **`Tuverá`** *(evolución de `TalaveraCity` / `TalaGo`, `com.talaveracity.app`)*  
+**Marca definitiva:** **`Tuverah`** *(evolución de `TalaveraCity` / `TalaGo`, `com.talaveracity.app`)*  
 **Tagline oficial:** **`"Planes en Talavera y comarca que no fallan."`**  
-**Subtítulo Google Play:** **`Tuverá — Planes en Talavera y comarca`**  
+**Subtítulo Google Play:** **`Tuverah — Planes en Talavera y comarca`**  
 **Referencia de estrategia y naming:** `docs/rebranding/BRAND.md`  
 **Sistema visual asociado:** `Cobalto Fanzine` (`.agent/skills/cobalto-fanzine-design/SKILL.md` y `docs/rebranding/VISUAL.md`)
 
@@ -24,7 +24,7 @@ description: >-
 
 ## 2. Reglas de Voz (Urbana, Adulta y Cercana)
 
-La voz de **Tuverá** suena como un colega de Talavera con buen criterio: sabe qué concierto hay esta tarde, dónde merece la pena tomar algo y qué ruta de la sierra está mejor este finde. Habla claro, breve y sin postureo.
+La voz de **Tuverah** suena como un colega de Talavera con buen criterio: sabe qué concierto hay esta tarde, dónde merece la pena tomar algo y qué ruta de la sierra está mejor este finde. Habla claro, breve y sin postureo.
 
 ### Lo que SÍ hacemos
 1. **Tuteo adulto y natural:** Directo, cercano y con seguridad tranquila. Humor seco o cómplice en el remate, nunca en chistes largos.
@@ -50,7 +50,7 @@ Al redactar tarjetas, etiquetas o sugerencias, repartir el protagonismo real ent
 
 ---
 
-## 4. Catálogo Completo de Microcopy (`Tuverá`)
+## 4. Catálogo Completo de Microcopy (`Tuverah`)
 
 ### A. Bienvenida Exprés (1 pantalla)
 - **Titular:** `Planes en Talavera y comarca, sin rollos`
@@ -85,7 +85,7 @@ Al redactar tarjetas, etiquetas o sugerencias, repartir el protagonismo real ent
 - **Botón guardar:** `Guardar` / `Guardado`
 - **Botón compartir:** `Compartir plan` *(variante tarjeta rápida: `Pasar este plan`)*
 - **Texto pre-rellenado al compartir:**
-  `Oye, ¿nos apuntamos a esto? 👉 [Título del plan] ([Zona · Fecha/Hora]). Visto en Tuverá.`
+  `Oye, ¿nos apuntamos a esto? 👉 [Título del plan] ([Zona · Fecha/Hora]). Visto en Tuverah.`
 - **Sección enclave/ruta:** `Qué ver y destacar` · `Consejo práctico`
 
 ### D. Explorar (Mapa + Lista y Comarcas)
@@ -155,7 +155,7 @@ Al redactar tarjetas, etiquetas o sugerencias, repartir el protagonismo real ent
 ### J. Buzón Local (Propón un plan / Feedback)
 - **Tarjeta acceso:**
   - **Título:** `¿Falta algún planazo o garito?`
-  - **Subtítulo:** `Cuéntanoslo en 30 segundos y lo sumamos al radar de Tuverá.`
+  - **Subtítulo:** `Cuéntanoslo en 30 segundos y lo sumamos al radar de Tuverah.`
   - **CTA:** `Proponer plan`
 - **Confirmación / retorno:** `Gracias. Revisamos tu propuesta para las próximas actualizaciones.`
 
@@ -163,7 +163,7 @@ Al redactar tarjetas, etiquetas o sugerencias, repartir el protagonismo real ent
 
 ## 5. Checklist Rápida antes de Confirmar Textos
 
-- [ ] ¿Se usa **`Tuverá`** (nunca `TalaveraCity`, `TalaGo`, `TalaPlan` ni `[NOMBRE]`)?
+- [ ] ¿Se usa **`Tuverah`** (nunca `TalaveraCity`, `TalaGo`, `TalaPlan` ni `[NOMBRE]`)?
 - [ ] ¿El texto suena natural para alguien de 18–35 años en Talavera (sin infantilismos ni folclore rancio)?
 - [ ] ¿La acción principal cabe en una sola línea legible incluso con tamaño de fuente grande?
 - [ ] ¿Queda claro cuándo se trabaja sin conexión y sin cuenta de usuario?

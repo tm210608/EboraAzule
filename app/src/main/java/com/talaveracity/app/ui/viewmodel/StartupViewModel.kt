@@ -22,7 +22,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 /**
- * Posibles destinos del flujo de arranque inicial de Tuverá.
+ * Posibles destinos del flujo de arranque inicial de Tuverah.
  */
 enum class StartupDestination {
     WELCOME,
@@ -39,7 +39,7 @@ data class StartupUiState(
 )
 
 /**
- * ViewModel responsable del arranque rápido (< 500 ms) y la bienvenida exprés de Tuverá.
+ * ViewModel responsable del arranque rápido (< 500 ms) y la bienvenida exprés de Tuverah.
  * Lee [SettingsDataStore.isFirstRun] en paralelo con el retardo mínimo visual y guarda
  * intereses y zona de partida únicamente en local sin cuenta de usuario.
  */

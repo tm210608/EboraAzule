@@ -146,7 +146,7 @@ class GetTodayPlansUseCaseTest {
         zona = zona,
         durationLabel = "1h",
         scheduleLabel = "Hoy",
-        sourceName = "Tuverá",
+        sourceName = "Tuverah",
         origen = origen,
         isFeatured = isFeatured,
         isOutdoor = isOutdoor

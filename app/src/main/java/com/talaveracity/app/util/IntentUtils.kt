@@ -10,11 +10,11 @@ import java.nio.charset.StandardCharsets
 
 object IntentUtils {
 
-    private const val SHARE_SIGNATURE = "Visto en Tuverá."
+    private const val SHARE_SIGNATURE = "Visto en Tuverah."
 
     /**
      * Formatea el contenido compartible en texto plano combinando título, descripción y URL opcional
-     * con la firma oficial de Tuverá.
+     * con la firma oficial de Tuverah.
      */
     fun formatShareContent(title: String, text: String, url: String? = null): String {
         val parts = buildList {
@@ -27,7 +27,7 @@ object IntentUtils {
     }
 
     /**
-     * Formatea la invitación directa para compartir un plan con la voz de Tuverá.
+     * Formatea la invitación directa para compartir un plan con la voz de Tuverah.
      */
     fun formatPlanShareText(title: String, zone: String, schedule: String): String {
         val cleanTitle = title.trim().ifBlank { "Plan en Talavera" }
@@ -72,7 +72,7 @@ object IntentUtils {
         subject: String = title
     ): Boolean {
         return runCatching {
-            val shareBody = text.ifBlank { title }.ifBlank { "Tuverá" }
+            val shareBody = text.ifBlank { title }.ifBlank { "Tuverah" }
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, shareBody)
@@ -90,7 +90,7 @@ object IntentUtils {
 
     /**
      * Abre una URL web integrada dentro de la propia app mediante Chrome Custom Tabs,
-     * aplicando el color de barra de Tuverá y con respaldo automático al navegador externo.
+     * aplicando el color de barra de Tuverah y con respaldo automático al navegador externo.
      */
     fun openInAppBrowser(
         context: Context,

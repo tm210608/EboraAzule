@@ -5,17 +5,21 @@
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Stack traces legibles para Google Play Console (junto con mapping.txt)
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# kotlinx.serialization — DTOs remotos y rutas Navigation 3 Type-Safe
+-keepattributes *Annotation*,InnerClasses
+-keep,includedescriptorclasses class com.talaveracity.app.data.remote.**$$serializer { *; }
+-keepclassmembers class com.talaveracity.app.data.remote.** {
+    *** Companion;
+}
+-keep,includedescriptorclasses class com.talaveracity.app.navigation.Route**$$serializer { *; }
+-keepclassmembers class com.talaveracity.app.navigation.Route** {
+    *** Companion;
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# osmdroid — componentes y configuración cartográfica
+-keep class org.osmdroid.** { *; }
+-dontwarn org.osmdroid.**
