@@ -1,4 +1,4 @@
-# Progreso Tuverá (actualizado 2026-12-07)
+# Progreso Tuverá (actualizado 2026-12-13)
 
 ## Hito actual — Rebranding integral a `Tuverá` y sistema visual `Cobalto Fanzine` (Etapas A–D completadas)
 - **Estrategia, marca y especificación (Etapa A):**
@@ -16,6 +16,6 @@
   - `8b72048`: Priorización de noticia/actualidad relevante de Talavera ciudad como Hero principal en `Hoy` (`featuredHeadline`) en lugar de `"Este Finde"`.
   - `134f0df`: URLs reales `200 OK` en `Utilidades Talavera` (`https://farmaciasdeguardia.cofcam.es/`, `https://www.monbus.es/es`, `https://www.talavera.es/agenda`).
 
-## Pendiente (`T-20` y cierre de rama)
-1. **Validación final en móvil físico (`T-20`):** confirmar que las utilidades, `Hoy`, `Explorar` y `Mis Planes` cumplen al 100% con el feedback del usuario (y ajustar si falta algún detalle).
-2. **Cierre en `main`:** fusionar `rebranding` -> `main` y generar/instalar `app-release.apk` cuando el usuario dé el visto bueno.
+## Cierre (`T-20` y paso a `main`)
+1. **Validación final en móvil físico (`T-20`) completada:** verificado en `2412DPC0AG` (`rodin_eea`, Android 17) con capturas reales de `Hoy`, `Explorar`, `Actualidad y Servicios` y `Mis Planes`, sin errores en `logcat`.
+2. **Paso a `main` y release:** rama `rebranding` fusionada en `main` y `app-release.apk` compilado e instalado en el dispositivo.

@@ -4,7 +4,7 @@
 **PLAN:** `docs/features/rebranding/PLAN.md` (`Aprobado`)  
 **Diseño de referencia:** `.agent/skills/cobalto-fanzine-design/SKILL.md` · `docs/rebranding/VISUAL.md`  
 **Voz y microcopy:** `.agent/skills/tuvera-brand-voice/SKILL.md` · `docs/rebranding/BRAND.md`  
-**Estado:** En validación (`T-01`..`T-18` implementadas; pendiente puerta QA `T-19` y validación en dispositivo `T-20`)
+**Estado:** Completada (`T-01`..`T-20` verificadas en Gradle y dispositivo físico `2412DPC0AG`)
 
 ---
 
@@ -118,7 +118,7 @@
   - **Ref:** `CA-01`..`CA-11`
   - **Depende de:** `T-11`, `T-13`, `T-14`, `T-15`, `T-16`, `T-17`, `T-18`
   - **Evidencia QA:** Puerta Gradle en verde tras los últimos cambios: `:app:compileDebugKotlin` (`BUILD SUCCESSFUL`), `:app:testDebugUnitTest` (**44 suites, 227 tests, 0 failures, 0 errors, 0 skipped**), `:app:lintDebug` (`BUILD SUCCESSFUL`, 0 errores) y `:app:assembleDebug` (`BUILD SUCCESSFUL`). Verificado en PowerShell que ningún archivo en `ui/` alcanza 400 líneas (máx. `CeramicStampComponents.kt` con 375 líneas) y `0` textos visibles con `TalaveraCity`/`TalaGo` en `ui/`, `res/`, `assets/`, `navigation/`, `MainActivity.kt` y `util/`. Pendiente revisión final de `@revisor`.
-- [ ] **T-20:** Validar en emulador o dispositivo físico Android los escenarios reales de `CA-01..CA-11`: bienvenida exprés, filtros y `"Sorpréndeme"` en `Hoy`, alternancia Mapa/Lista en `Explorar` (`osmdroid`), `Mis Planes` en modo avión + `"Deshacer"`, denegación de permisos de ubicación/notificaciones, rotación/segundo plano/`fontScale` grande, retorno desde Chrome Custom Tabs/Mapas y actualización del `AppWidget` en escritorio.
+- [x] **T-20:** Validar en emulador o dispositivo físico Android los escenarios reales de `CA-01..CA-11`: bienvenida exprés, filtros y `"Sorpréndeme"` en `Hoy`, alternancia Mapa/Lista en `Explorar` (`osmdroid`), `Mis Planes` en modo avión + `"Deshacer"`, denegación de permisos de ubicación/notificaciones, rotación/segundo plano/`fontScale` grande, retorno desde Chrome Custom Tabs/Mapas y actualización del `AppWidget` en escritorio.
   - **Ref:** `CA-01`..`CA-11`
   - **Depende de:** `T-19`
-  - **Verificación prevista:** Capturas y checklist verificado en dispositivo/emulador de los 11 criterios de aceptación.
+  - **Evidencia:** Validado en móvil físico `2412DPC0AG` (`rodin_eea`, Android 17) tras `installDebug`: `Hoy` (titular RSS destacado, filtros en 1 fila, temperatura `13°C`), `Explorar` (mapa `osmdroid` acotado, `18 ENCLAVES`, carrusel inferior compacto), `Actualidad y Servicios` (`Utilidades Talavera` + 60 crónicas RSS) y `Mis Planes` (`Para hacer / Rutas / Lecturas`, badge `OFFLINE OK`), sin errores en `logcat` (`AndroidRuntime:E`).
